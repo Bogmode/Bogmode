@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<title>RELICS · Worlds · БОГMODE</title>
+<meta name="description" content="Four relics you can poke. A gold sun by day, three skulls by night. Tap a side to turn it. Five quick taps set it off.">
+<script>(function(){try{var k=new URLSearchParams(location.search).get("skin");var m={asiimov:["#ff6a13","#ffb27a","#5a3a26","rgba(255,106,19,.06)"],vulcan:["#19c3e6","#a9e9f5","#24505c","rgba(25,195,230,.06)"],manticore:["#cbff38","#e4f5b8","#4a5a24","rgba(203,255,56,.05)"],donatello:["#ff9be3","#d9c8e3","#57406a","rgba(169,133,220,.06)"],mono:["#f2f1ec","#c9c8c2","#4a4a48","rgba(255,255,255,.05)"]}[k];if(!m)return;var r=document.documentElement.style;r.setProperty("--accent",m[0]);r.setProperty("--muted",m[1]);r.setProperty("--line",m[2]);r.setProperty("--grid",m[3]);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--void:#0a0a0b;--panel:#120e18;--ink:#fff4fd;--muted:#d9c8e3;--line:#57406a;--accent:#ff9be3;--accent-ink:#120e18;--grid:rgba(169,133,220,.06);--relic:#e9b048;
+--edge:clamp(20px,3vw,48px);--display:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+font-family:var(--body);font-weight:500;color:var(--ink);background:var(--void)}
+*{box-sizing:border-box;border-radius:0!important}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--void)}body{min-height:320px;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}button:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
+[hidden]{display:none!important}p,h1{margin:0}kbd{font:inherit;border:1px solid var(--line);padding:0 5px}
+/* engines */
+.stage{position:fixed;inset:0;z-index:0;background:var(--void)}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .7s cubic-bezier(.2,0,0,1)}
+.stage iframe.on{opacity:1}
+/* chrome */
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.55),transparent 24%,transparent 66%,rgba(10,10,11,.78)),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/48px 48px}
+body::after{content:"";position:fixed;inset:-40px;z-index:4;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(prefers-reduced-motion:no-preference){body::after{animation:grain .9s steps(5) infinite}}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-18px,12px)}40%{transform:translate(14px,-20px)}60%{transform:translate(-10px,-8px)}80%{transform:translate(20px,16px)}to{transform:translate(0,0)}}
+.brackets{position:fixed;z-index:2;inset:calc(var(--edge)*.45);pointer-events:none}.brackets i{position:absolute;width:22px;height:22px;border:0 solid var(--accent);opacity:.75}
+.brackets i:nth-child(1){left:0;top:0;border-width:1px 0 0 1px}.brackets i:nth-child(2){right:0;top:0;border-width:1px 1px 0 0}.brackets i:nth-child(3){left:0;bottom:0;border-width:0 0 1px 1px}.brackets i:nth-child(4){right:0;bottom:0;border-width:0 1px 1px 0}
+.burn{position:fixed;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 140px 10px transparent;transition:box-shadow .9s ease}
+.turbo .burn{box-shadow:inset 0 0 140px 10px color-mix(in srgb,var(--relic) 22%,transparent)}
+.masthead{position:fixed;z-index:3;top:max(var(--edge),env(safe-area-inset-top));left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:28px;pointer-events:none}
+.identity{text-shadow:0 2px 14px rgba(0,0,0,.6);min-width:0}
+.eyebrow{color:var(--accent);font:500 .75rem var(--mono);letter-spacing:.18em;text-transform:uppercase}
+h1{margin:10px 0 8px -3px;font:700 clamp(3rem,5.4vw,5.6rem)/.92 var(--display);letter-spacing:-.04em;text-transform:uppercase}
+h1 .dot{color:var(--accent)}
+.subtitle{color:var(--muted);font-size:.9375rem}
+.controls{display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.btn{white-space:nowrap;min-height:42px;padding:0 14px;border:1px solid var(--line);background:rgba(18,14,24,.82);font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;pointer-events:auto;transition:background .18s,border-color .18s,color .18s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn[aria-pressed=true]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.btn--quiet{background:transparent;border-color:transparent;color:var(--muted)}
+.relics{display:flex;align-items:stretch;border:1px solid var(--line);background:rgba(18,14,24,.82);pointer-events:auto}
+.relics .grp{display:flex;align-items:center;padding:0 10px;color:var(--muted);font:500 .625rem var(--mono);letter-spacing:.16em;border-right:1px solid var(--line)}
+.relics .grp+button{border-left:0}
+.relic{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:0;border-right:1px solid var(--line);background:none;font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+.relic:last-child{border-right:0}
+.relic i{width:9px;height:9px;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.relic:hover{color:var(--accent)}
+.relic[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.turn{position:fixed;z-index:3;top:50%;transform:translateY(-50%);pointer-events:none}.turn--left{left:var(--edge)}.turn--right{right:var(--edge)}
+.turn button{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:68px;padding:14px 0;border:0;background:none;color:var(--muted);font:500 .75rem var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-shadow:0 2px 12px #000;pointer-events:auto;transition:color .18s,transform .18s}
+.turn--right button{align-items:flex-end}
+.turn .line{display:block;width:33px;height:2px;background:var(--accent);transition:width .18s}
+.turn button:hover{color:var(--ink)}.turn button:hover .line{width:49px}.turn button:active{transform:scale(.95)}
+.dashboard{position:fixed;z-index:3;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));bottom:max(var(--edge),env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(160px,1fr) minmax(230px,360px) minmax(200px,1fr);align-items:end;gap:clamp(24px,3vw,56px);pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.85)}
+.status{display:flex;align-items:baseline;gap:12px;font:500 .75rem var(--mono);letter-spacing:.16em;color:var(--accent)}
+#turbo-time{color:var(--relic);font-weight:700;letter-spacing:0}#turbo-time:empty{display:none}
+.speed{display:flex;gap:10px;align-items:baseline;margin-top:10px}
+#rpm{font:700 2.375rem/1 var(--display);font-variant-numeric:tabular-nums}
+.unit,.direction{color:var(--muted);font:500 .75rem var(--mono);letter-spacing:.14em;text-transform:uppercase}.direction{margin-top:9px}
+.charge-head{display:flex;gap:12px;justify-content:space-between;align-items:baseline;margin-bottom:12px;font:500 .75rem var(--mono);letter-spacing:.12em}
+#charge-count{white-space:nowrap;color:var(--accent);font-variant-numeric:tabular-nums}
+.track{width:100%;height:4px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
+#fill{width:100%;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .1s linear,background .5s}
+.note{color:var(--muted);font-size:.875rem;margin-top:11px}
+.instructions{text-align:right;font-size:.875rem;line-height:1.65}
+.instructions .sub{margin-top:4px;color:var(--muted)}
+.turbo #state,.turbo #charge-count{color:var(--relic)}.turbo #fill{background:var(--relic)}.paused #state{color:var(--muted)}
+.overlay{position:fixed;z-index:5;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--void);color:var(--accent);font:500 .75rem var(--mono);letter-spacing:.2em;text-transform:uppercase;transition:opacity .5s}
+.overlay.fade{opacity:0;pointer-events:none}
+.spinner{width:28px;height:28px;border:1px solid var(--accent);animation:spin 1.6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.error{position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 40px));padding:28px;border:1px solid var(--line);background:rgba(18,14,24,.97);font-size:1rem;line-height:1.6;text-align:center}
+.error .btn{margin-top:14px}
+.switching .relics{opacity:.6;pointer-events:none}
+@media(max-width:1000px){.dashboard{grid-template-columns:1fr minmax(250px,360px);gap:24px;row-gap:18px}.instructions{grid-column:1 / -1;text-align:center;display:flex;justify-content:center;gap:18px}.instructions .sub{margin:0}.telemetry{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:8px 18px}.status{grid-column:1 / -1}.speed{margin:0}.direction{margin:0 0 3px}}
+@media(max-width:600px){:root{--edge:16px}.masthead{flex-direction:column;gap:12px}.controls{align-items:stretch;width:100%}.row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.btn{padding:0 4px;min-height:38px;font-size:.625rem;letter-spacing:.06em}
+.relics{display:grid;grid-template-columns:repeat(4,1fr)}.relics .grp{display:none}.relic{justify-content:center;padding:0 2px;font-size:.625rem;letter-spacing:.06em;gap:5px}
+h1{font-size:2.9rem;margin:6px 0 4px -2px}.subtitle{font-size:.8125rem}
+.turn{top:64%}.turn button{min-height:50px;gap:9px}.turn .line{width:25px}
+.dashboard{grid-template-columns:1fr;gap:14px}.telemetry{grid-template-columns:1fr auto;gap:7px 14px}.status{grid-column:1;grid-row:1}.speed{grid-column:2;grid-row:1 / 3;align-self:end;gap:8px}#rpm{font-size:2rem}.direction{grid-column:1;grid-row:2;margin:0}.charge-head{margin-bottom:10px}.note,.instructions .sub{display:none}.instructions{display:block;font-size:.8125rem}}
+@media(max-height:600px)and (min-width:601px){:root{--edge:18px}h1{font-size:3rem}.subtitle,.note,.instructions .sub{display:none}#rpm{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important}.spinner{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="burn" aria-hidden="true"></div>
+<div class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="masthead">
+  <div class="identity">
+    <p class="eyebrow" id="eyebrow">Relics · Day</p>
+    <h1><span id="relic-name">Sol</span><span class="dot">.</span></h1>
+    <p class="subtitle" id="subtitle">Gold sun. Daylight.</p>
+  </div>
+  <div class="controls">
+    <nav class="relics" aria-label="Choose a relic">
+      <span class="grp">DAY</span>
+      <button class="relic" data-relic="sol" aria-pressed="true" type="button" style="--c:#e9b048"><i aria-hidden="true"></i>Sol</button>
+      <span class="grp">NIGHT</span>
+      <button class="relic" data-relic="obsidian" aria-pressed="false" type="button" style="--c:#a394e2"><i aria-hidden="true"></i>Obsidian</button>
+      <button class="relic" data-relic="moon" aria-pressed="false" type="button" style="--c:#8ec9d8"><i aria-hidden="true"></i>Moon</button>
+      <button class="relic" data-relic="ember" aria-pressed="false" type="button" style="--c:#d78362"><i aria-hidden="true"></i>Ember</button>
+    </nav>
+    <div class="row">
+      <button class="btn" id="sound" type="button" aria-pressed="true">Sound on</button>
+      <button class="btn" id="pause" type="button" aria-pressed="false">Pause</button>
+      <button class="btn" id="calm" type="button" aria-pressed="false">Calm motion</button>
+      <button class="btn btn--quiet" id="reset" type="button">Reset</button>
+    </div>
+  </div>
+</header>
+
+<div class="turn turn--left"><button id="left" type="button" aria-label="Turn counterclockwise"><span class="line"></span>Turn left</button></div>
+<div class="turn turn--right"><button id="right" type="button" aria-label="Turn clockwise"><span class="line"></span>Turn right</button></div>
+
+<footer class="dashboard" aria-live="off">
+  <section class="telemetry" aria-label="Spin">
+    <p class="status"><span id="state">AT REST</span><span id="turbo-time"></span></p>
+    <p class="speed"><span id="rpm">0.0</span><span class="unit">rpm</span></p>
+    <p class="direction" id="direction">—</p>
+  </section>
+  <section aria-label="Charge">
+    <div class="charge-head"><span id="charge-label">5 QUICK TAPS TO IGNITE</span><span id="charge-count">0 / 5</span></div>
+    <div class="track"><div id="fill"></div></div>
+    <p class="note" id="note">Five quick taps. Ten seconds of fire.</p>
+  </section>
+  <section class="instructions">
+    <p id="instruction">Tap or click either side</p>
+    <p class="sub">Eyes follow you. Keys 1–4 switch relics.</p>
+  </section>
+</footer>
+
+<div class="overlay" id="loading" role="status"><span class="spinner"></span><span id="loading-text">Loading relic</span></div>
+<div class="error" id="error" hidden role="alert"></div>
+<noscript><div class="error">RELICS needs JavaScript.</div></noscript>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const RELICS = {
+    sol:      { engine: "sol",   name: "Sol",      sub: "Gold sun. Daylight.",            time: "Day",   burst: "INFERNO", note: "Five quick taps. Ten seconds of fire.",   color: "#e9b048" },
+    obsidian: { engine: "night", name: "Obsidian", sub: "Black bone. Violet afterlight.", time: "Night", burst: "ECLIPSE", note: "Five quick taps. Ten seconds of eclipse.", color: "#a394e2" },
+    moon:     { engine: "night", name: "Moon",     sub: "Ash bone. Blue silence.",        time: "Night", burst: "REQUIEM", note: "Five quick taps. Ten seconds of requiem.", color: "#8ec9d8" },
+    ember:    { engine: "night", name: "Ember",    sub: "Charred bone. A living ember.",  time: "Night", burst: "PYRE",    note: "Five quick taps. Ten seconds of pyre.",    color: "#d78362" },
+  };
+  const ORDER = ["sol", "obsidian", "moon", "ember"];
+  const qs = new URLSearchParams(location.search);
+  const skin = qs.get("skin");
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const prefersCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const engines = {};             // name -> { frame, ready, state }
+  let relic = ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : (ORDER.includes(qs.get("relic")) ? qs.get("relic") : "sol");
+  let active = null;              // engine name currently shown
+  let sound = true, paused = false, calm = prefersCalm, visible = true, lastV = 0, switching = false;
+  const held = new Set();
+
+  const send = (name, cmd) => engines[name]?.frame.contentWindow?.postMessage(Object.assign({ relicCmd: cmd.cmd }, cmd), "*");
+  const sendActive = (cmd) => active && send(active, cmd);
+  const setText = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+
+  function engine(name) {
+    if (engines[name]) return engines[name];
+    const f = document.createElement("iframe");
+    f.title = name === "sol" ? "Sol, a gold sun with twelve arms" : "A skull with twelve skeletal arms";
+    f.setAttribute("allow", "autoplay");
+    const params = new URLSearchParams({ embed: "1" }); if (skin) params.set("skin", skin);
+    f.src = `${name}.html?${params}${name === "night" && relic !== "sol" ? "#" + relic : ""}`;
+    $("stage").appendChild(f);
+    return (engines[name] = { frame: f, ready: false, state: null, waiters: [] });
+  }
+  const whenReady = (name) => new Promise((res) => engines[name].ready ? res() : engines[name].waiters.push(res));
+
+  function syncSettings(name) {
+    send(name, { cmd: "sound", on: sound });
+    send(name, { cmd: "calm", on: calm });
+  }
+
+  async function show(next) {
+    const r = RELICS[next];
+    relic = next;
+    try { history.replaceState(null, "", location.pathname + location.search + "#" + next); } catch {}
+    paintIdentity();
+    const target = r.engine;
+    engine(target);
+    if (target === "night") send("night", { cmd: "theme", theme: next });
+    if (target === active) return;
+    switching = true; document.body.classList.add("switching");
+    $("loading").classList.toggle("fade", !!active); // first load shows the overlay; later switches crossfade
+    await whenReady(target);
+    if (target === "night") send("night", { cmd: "theme", theme: next });
+    syncSettings(target);
+    send(target, { cmd: "sleep", on: false });
+    if (paused) send(target, { cmd: "pause", on: true });
+    if (active && Math.abs(lastV) > 0.05) send(target, { cmd: "carry", v: lastV });
+    const prev = active; active = target;
+    engines[target].frame.classList.add("on");
+    if (prev) { engines[prev].frame.classList.remove("on"); setTimeout(() => prev !== active && send(prev, { cmd: "sleep", on: true }), 750); }
+    $("loading").classList.add("fade");
+    switching = false; document.body.classList.remove("switching");
+  }
+
+  function paintIdentity() {
+    const r = RELICS[relic];
+    document.documentElement.style.setProperty("--relic", r.color);
+    setText("relic-name", r.name);
+    setText("subtitle", r.sub);
+    setText("eyebrow", "Relics · " + r.time);
+    setText("note", r.note);
+    document.title = `RELICS · ${r.name} · БОГMODE`;
+    document.querySelectorAll("[data-relic]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.relic === relic)));
+  }
+
+  function paintState(s) {
+    const r = RELICS[relic];
+    lastV = s.v;
+    const rpm = Math.abs(s.v) * 60 / (Math.PI * 2);
+    paused = s.paused;
+    setText("rpm", rpm < 10 ? rpm.toFixed(1) : rpm.toFixed(0));
+    setText("direction", rpm < 0.05 ? "—" : s.v > 0 ? "CLOCKWISE" : "COUNTERCLOCKWISE");
+    setText("state", s.paused ? "PAUSED" : s.turbo ? r.burst : Math.abs(s.v) > 5.5 ? "COOLING" : Math.abs(s.v) > 0.4 ? "AWAKE" : rpm >= 0.05 ? "DRIFTING" : "AT REST");
+    setText("turbo-time", s.turbo ? s.rem.toFixed(1) + "s" : "");
+    setText("charge-label", s.turbo ? `TEN SECONDS OF ${r.burst}` : "5 QUICK TAPS TO IGNITE");
+    setText("charge-count", s.turbo ? r.burst : `${s.hits} / 5`);
+    $("fill").style.transform = `scaleX(${s.turbo ? 1 - s.prog : s.charge})`;
+    setText("pause", s.paused ? "Resume" : "Pause");
+    $("pause").setAttribute("aria-pressed", String(s.paused));
+    document.body.classList.toggle("turbo", !!s.turbo);
+    document.body.classList.toggle("paused", !!s.paused);
+    const ins = s.paused ? (coarse ? "Tap Resume to continue." : "Press space or Resume to continue.")
+      : s.turbo ? "Keep steering. Let it burn."
+      : coarse ? "Tap either side · Five quick taps" : "Click either side · Hold ← → · Five quick taps";
+    setText("instruction", ins);
+    if (s.lost) showError("The graphics context paused.");
+  }
+
+  function showError(text) {
+    $("loading").classList.add("fade");
+    const e = $("error"); e.hidden = false;
+    e.innerHTML = "";
+    e.append(document.createTextNode(text + " "));
+    const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "Reload"; b.onclick = () => location.reload();
+    e.append(document.createElement("br"), b);
+  }
+
+  addEventListener("message", (e) => {
+    const d = e.data || {};
+    // from the page that embeds us (bogmode.ca DemoStage): pause when scrolled off-screen
+    if (d.bmVisibility !== undefined && e.source === parent && parent !== window) {
+      visible = !!d.bmVisibility; if (active) send(active, { cmd: "sleep", on: !visible }); return;
+    }
+    if (!d.relic) return;
+    const name = Object.keys(engines).find((n) => engines[n].frame.contentWindow === e.source);
+    if (!name) return;
+    const en = engines[name];
+    if (d.type === "ready" && !en.ready) { en.ready = true; en.waiters.splice(0).forEach((f) => f()); }
+    else if (d.type === "error") { en.ready = true; en.waiters.splice(0).forEach((f) => f()); showError("This relic could not start on this device."); }
+    else if (d.type === "key") onKey({ code: d.code, preventDefault() {} , repeat: false, target: document.body }, true);
+    else if (d.type === "state") {
+      en.state = d;
+      if (name === active) {
+        if (d.engine === "night" && d.theme !== relic && RELICS[d.theme]) { relic = d.theme; paintIdentity(); }
+        paintState(d);
+      }
+    }
+  });
+
+  // controls
+  document.querySelectorAll("[data-relic]").forEach((b) => b.addEventListener("click", () => !switching && show(b.dataset.relic)));
+  $("left").addEventListener("click", () => sendActive({ cmd: "impulse", dir: -1 }));
+  $("right").addEventListener("click", () => sendActive({ cmd: "impulse", dir: 1 }));
+  $("pause").addEventListener("click", () => sendActive({ cmd: "pause", on: !paused }));
+  $("reset").addEventListener("click", () => sendActive({ cmd: "reset" }));
+  $("sound").addEventListener("click", () => {
+    sound = !sound; Object.keys(engines).forEach((n) => send(n, { cmd: "sound", on: sound }));
+    $("sound").setAttribute("aria-pressed", String(sound)); setText("sound", sound ? "Sound on" : "Sound off");
+  });
+  const paintCalm = () => { $("calm").setAttribute("aria-pressed", String(calm)); setText("calm", calm ? "Calm motion on" : "Calm motion"); };
+  $("calm").addEventListener("click", () => { calm = !calm; Object.keys(engines).forEach((n) => send(n, { cmd: "calm", on: calm })); paintCalm(); });
+  paintCalm();
+
+  function onKey(e, fromEngine) {
+    if (e.target.closest && e.target.closest("input,textarea")) return;
+    if (/^Digit[1-4]$/.test(e.code)) { if (!e.repeat && !switching) show(ORDER[+e.code.slice(-1) - 1]); return; }
+    if (fromEngine) return;
+    if (e.code === "ArrowLeft" || e.code === "ArrowRight") {
+      e.preventDefault(); if (e.repeat || held.has(e.code)) return;
+      held.add(e.code); sendActive({ cmd: "hold", code: e.code, down: true });
+    } else if (e.code === "Space" && !(e.target.closest && e.target.closest("button,a"))) {
+      e.preventDefault(); if (!e.repeat) sendActive({ cmd: "pause", on: !paused });
+    } else if (e.code === "KeyR" && !e.repeat && !e.metaKey && !e.ctrlKey) sendActive({ cmd: "reset" });
+  }
+  addEventListener("keydown", (e) => onKey(e, false));
+  addEventListener("keyup", (e) => { if (held.delete(e.code)) sendActive({ cmd: "hold", code: e.code, down: false }); });
+  addEventListener("blur", () => { held.forEach((c) => sendActive({ cmd: "hold", code: c, down: false })); held.clear(); });
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (ORDER.includes(h) && h !== relic) show(h); });
+
+  show(relic);
+  window.getRelicsState = () => ({ relic, active, sound, calm, paused, engines: Object.fromEntries(Object.entries(engines).map(([k, v]) => [k, { ready: v.ready, state: v.state }])) });
+})();
+</script>
+</body>
+</html>

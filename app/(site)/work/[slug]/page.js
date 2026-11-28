@@ -70,7 +70,7 @@ export default async function ProjectDetail({ params }) {
         {p.links?.video?.endsWith(".mp4") && (
           <figure className="demo-video">
             <video src={p.links.video.replace("https://bogmode.ca", "")} controls playsInline preload="metadata" />
-            <figcaption>HOW TO PLAY · 25 SEC</figcaption>
+            <figcaption>HOW TO PLAY</figcaption>
           </figure>
         )}
 
