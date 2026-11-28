@@ -1,0 +1,54 @@
+---
+division: worlds
+title: RELICS
+summary: Four relics you can poke. A gold sun by day, three skulls by night. Tap a side to turn it. Five quick taps set it off.
+category: games
+status: live
+featured: false
+order: 20
+year: 2026
+role: Solo — concept, 3D, physics, sound, build
+stack:
+  - Three.js
+  - WebGL2
+  - Web Audio
+  - Canvas 2D fallback
+links:
+  live: https://bogmode.ca/projects/relics
+  repo: ''
+  video: https://bogmode.ca/videos/relics-how-to.mp4
+demo:
+  kind: embed
+  src: /project-previews/relics/index.html
+  poster: /images/demos/relics.jpg
+related: []
+notes: |
+  One app, two engines: public/project-previews/relics/index.html is the shell (UI, relic switcher, telemetry);
+  sol.html (day) and night.html (Obsidian, Moon, Ember) run underneath in embed mode and talk to the shell by postMessage.
+  Night engine first built in Codex as "Nocturnal Relics"; merged Nov 28 2026.
+---
+
+## How to play
+
+- **Tap or click either side** to turn it that way.
+- **Hold ← or →** on a keyboard to spin it up.
+- **Five quick taps** set it off for ten seconds: inferno, eclipse, requiem or pyre. Keep steering while it burns.
+- **Switch relics** at the top, or with keys 1–4. The spin carries over.
+- The eyes follow your cursor. Space pauses, R resets. Sound and calm motion sit top right.
+
+## The relics
+
+- **Sol** is the day: a gold sun with twelve arms, each hand making a different gesture.
+- **Obsidian, Moon and Ember** are the night: one skull with twelve skeletal arms, in black bone, ash and charcoal. Each has its own light, sky and voice.
+
+## What I built
+
+All of it is built from code with three.js geometry; no imported models.
+
+Both run on one small physics model: drag, torque, speed caps and a turbo mode, stepped at 120 Hz so it feels the same on any screen.
+
+Every sound is made live with Web Audio. Thumps on each tap, then a roar, a choir or a chuckle depending on the relic.
+
+One interface drives two engines. The day engine and the night engine run underneath it, and you never see their seams.
+
+No WebGL2? Each falls back to a flat canvas version.
