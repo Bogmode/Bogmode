@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ammonite rig</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lab instrument for one specimen — quiet, precise.
+   IDEA: a specimen bench: the 9:16 frame is the specimen plate, the panel is the instrument.
+   PICTURE: the live point-cloud ammonite, growing rib by rib, night plate or paper plate.
+   COLOUR and TYPE: black or paper plate, bone/ink dots, one magenta for "alive"; Plex Mono on the plate, Inter on the panel.
+   LAYOUT: plate left at full height, controls right; stacks plate-first under 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#0b0b0c);--ink:light-dark(#141414,#ececec);--mut:light-dark(#66666a,#9a9aa0);--line:light-dark(#d9d9d6,#26262a);--card:light-dark(#fff,#141416);--mag:#c94fc8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;max-width:1240px;margin:auto;padding:clamp(16px,3vw,32px)}
+.stage{position:relative;width:min(100%,calc(90vh * 9 / 16));aspect-ratio:9/16;margin-inline:auto;background:#000;border-radius:6px;overflow:hidden;container-type:inline-size;--plate-ink:#f2f2f2;transition:background .4s}
+.stage.paper{background:#f4f4f1;--plate-ink:#121212;box-shadow:0 0 0 1px var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;color:var(--plate-ink);font-family:"IBM Plex Mono",monospace;pointer-events:none;white-space:pre;transition:color .4s}
+.ttl{top:4cqw;left:4.4cqw;font-size:3.3cqw;font-weight:500;letter-spacing:.6em}
+.ttl small{display:block;margin-top:1.4cqw;font-size:2.3cqw;font-weight:400;letter-spacing:.08em;opacity:.55}
+.cap{left:0;right:0;bottom:20cqw;text-align:center;font-size:3.6cqw;line-height:1.5}
+.leg{left:4.4cqw;bottom:4.4cqw;font-size:2.7cqw;line-height:1.6;opacity:.9}
+.tick{right:4.4cqw;bottom:4.4cqw;font-size:2.4cqw;opacity:.55;text-align:right}
+.panel{display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:600}
+.sub{color:var(--mut);margin:4px 0 0;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mut)}button:focus-visible,input:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:10px 14px 12px;background:var(--card)}
+legend{font-weight:600;font-size:13px;padding:0 6px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr);font-size:13px;color:var(--mut)}
+.ctl label{display:flex;justify-content:space-between;margin-top:6px}
+.ctl output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:26px;accent-color:var(--mag)}
+input[type=range]:disabled{opacity:.35}
+.chks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;margin-top:6px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;min-height:32px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--mag);flex:none}
+input[type=text]{width:100%;font:15px "IBM Plex Mono",monospace;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
+.stat{font:12px "IBM Plex Mono",monospace;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:0}
+kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 5px}
+body.clean .panel{display:none}body.clean .wrap{grid-template-columns:1fr;padding:0;max-width:none}
+body.clean{background:#000}body.clean.paperpage{background:#f4f4f1}
+body.clean .stage{width:min(100vw,calc(100vh * 9 / 16));border-radius:0;box-shadow:none}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.stage{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="ov ttl"><span id="oTitle">AMMONITE</span><small id="oSub"></small></div>
+    <div class="ov cap" id="oCap"></div>
+    <div class="ov leg" id="oLeg"></div>
+    <div class="ov tick" id="oTick"></div>
+  </div>
+  <div class="panel">
+    <div>
+      <h1>Ammonite rig</h1>
+      <p class="sub">A log-spiral shell grown rib by rib, drawn only in dots. Tune it, press Clean frame, screen-record.</p>
+    </div>
+    <div class="row" id="presets"></div>
+    <div class="row">
+      <button id="bPlay">Pause</button>
+      <button id="bRestart">Restart</button>
+      <button id="bClean">Clean frame</button>
+    </div>
+    <div class="stat" id="stat"></div>
+    <div id="groups"></div>
+    <fieldset>
+      <legend>Text</legend>
+      <input type="text" id="tTitle" value="AMMONITE" aria-label="Title">
+      <input type="text" id="tSub" value="specimen 001" aria-label="Subtitle">
+      <input type="text" id="tCap1" value="The shell is a log file." aria-label="Caption line 1">
+      <input type="text" id="tCap2" value="Only the edge is alive." aria-label="Caption line 2">
+      <input type="text" id="tLeg3" value="only the edge is alive" aria-label="Legend line 3">
+      <div class="chks"><label class="chk"><input type="checkbox" id="cLeg" checked> Spec legend</label><label class="chk"><input type="checkbox" id="cTick" checked> Live counter</label></div>
+    </fieldset>
+    <p class="note"><kbd>Space</kbd> pause · <kbd>R</kbd> restart · <kbd>P</kbd> paper · <kbd>H</kbd> clean frame. Record outside the page (macOS: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>5</kbd>).</p>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const PI2 = Math.PI * 2, DEG = Math.PI / 180;
+const BASE = {b:.13,kAuto:true,k:.39,whorls:4,ribs:16,strands:8,T:2,alive:.25,crisp:true,loop:true,arms:10,len:2.2,droop:.45,thick:.6,sway:.35,
+  tilt:16,yaw:22,flat:.55,heading:0,spin:0,size:2.2,paper:false,mono:false,mirror:false,life:true,lock:true,keep:true};
+const PRESETS = {
+  'Life': {},
+  'Paper': {paper:true, mono:true},
+  'Paper + magenta': {paper:true},
+  'As posted': {life:false, lock:false, tilt:52, yaw:0, flat:1, crisp:false, len:3.2, droop:.9, thick:0, sway:.5},
+  'Endless': {keep:true, T:.8},
+  'Tight coil': {b:.085, whorls:5.5, ribs:22, strands:10}
+};
+const P = Object.assign({}, BASE);
+const GROUPS = [
+  ['Look', [['size','Dot size',.8,4,.1,1]], [['paper','Paper (black on white)'],['mono','Monochrome'],['mirror','Mirror'],['crisp','Crisp growing edge']]],
+  ['Shell', [['b','Growth rate b',.06,.24,.005,3],['k','Tube ratio k',.15,.6,.01,2],['whorls','Whorls',2,6,.5,1],['ribs','Ribs per whorl',6,36,1,0],['strands','Strands',0,16,1,0],['flat','Whorl flatness',.3,1,.05,2]], [['kAuto','k: whorls just touch']]],
+  ['Growth', [['T','One rib every (s)',.2,4,.05,2],['alive','Alive span (whorl)',.05,1,.05,2]], [['lock','Lock opening'],['keep','Keep size (zoom)'],['loop','Loop when grown']]],
+  ['Arms', [['arms','Count',0,16,1,0],['len','Length',.5,5,.1,1],['droop','Droop (0 = forward)',0,1,.05,2],['thick','Muscle',0,1,.05,2],['sway','Sway',0,1.5,.05,2]], []],
+  ['Pose', [['tilt','Tilt (°)',0,85,1,0],['yaw','Turn (°)',-70,70,1,0],['heading','Heading (°)',-180,180,1,0],['spin','Spin (°/s)',-30,30,1,0]], [['life','Life position']]]
+];
+const $ = id => document.getElementById(id);
+$('groups').innerHTML = GROUPS.map(([g, sl, ck]) => `<fieldset><legend>${g}</legend>${
+  sl.map(([id,l,mn,mx,st]) => `<div class="ctl"><label for="s_${id}">${l}<output id="o_${id}"></output></label><input type="range" id="s_${id}" min="${mn}" max="${mx}" step="${st}"></div>`).join('')}${
+  ck.length ? `<div class="chks">${ck.map(([id,l]) => `<label class="chk"><input type="checkbox" id="c_${id}"> ${l}</label>`).join('')}</div>` : ''}</fieldset>`).join('');
+$('presets').innerHTML = Object.keys(PRESETS).map(n => `<button data-p="${n}">${n}</button>`).join('');
+const DIG = {}, CKS = []; GROUPS.forEach(g => { g[1].forEach(s => DIG[s[0]] = s[5]); g[2].forEach(c => CKS.push(c[0])); });
+
+function kVal(){ if(!P.kAuto) return P.k; const e = Math.exp(-PI2 * P.b); return (1 - e) / (1 + e); }
+function syncUI(){
+  for(const id in DIG) $('s_'+id).value = P[id];
+  CKS.forEach(id => $('c_'+id).checked = P[id]);
+  $('s_k').disabled = P.kAuto; if(P.kAuto) $('s_k').value = kVal();
+  for(const id in DIG) $('o_'+id).textContent = (id==='k' ? kVal() : P[id]).toFixed(DIG[id]);
+  look(); text(); dirty = true;
+}
+for(const id in DIG) $('s_'+id).addEventListener('input', e => { P[id] = +e.target.value; syncUI(); });
+CKS.forEach(id => $('c_'+id).addEventListener('change', e => { P[id] = e.target.checked; syncUI(); }));
+$('presets').addEventListener('click', e => { const n = e.target.dataset.p; if(!n) return; Object.assign(P, BASE, PRESETS[n]); restart(); syncUI(); });
+
+function text(){
+  $('oTitle').textContent = $('tTitle').value;
+  $('oSub').textContent = $('tSub').value;
+  $('oCap').textContent = $('tCap1').value + '\n' + $('tCap2').value;
+  $('oLeg').style.display = $('cLeg').checked ? '' : 'none';
+  $('oTick').style.display = $('cTick').checked ? '' : 'none';
+  $('oLeg').textContent = `shell    r ∝ e^(${P.b.toFixed(2)} θ)\none rib laid down every ${+P.T.toFixed(2)} s\n${$('tLeg3').value}`;
+}
+['tTitle','tSub','tCap1','tCap2','tLeg3'].forEach(id => $(id).addEventListener('input', text));
+['cLeg','cTick'].forEach(id => $(id).addEventListener('change', text));
+
+/* three.js */
+const cv = $('cv'), stage = $('stage');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 9/16, .1, 50); camera.position.set(0, 0, 6);
+const outer = new THREE.Group(), inner = new THREE.Group(); outer.add(inner); scene.add(outer);
+const MAX = 120000;
+const pos = new Float32Array(MAX*3), col = new Float32Array(MAX*3), siz = new Float32Array(MAX);
+const geo = new THREE.BufferGeometry();
+const aPos = new THREE.BufferAttribute(pos,3), aCol = new THREE.BufferAttribute(col,3), aSiz = new THREE.BufferAttribute(siz,1);
+[aPos,aCol,aSiz].forEach(a => a.setUsage(THREE.DynamicDrawUsage));
+geo.setAttribute('position', aPos); geo.setAttribute('acol', aCol); geo.setAttribute('asz', aSiz);
+const mat = new THREE.ShaderMaterial({
+  uniforms:{uPx:{value:2}, uPaper:{value:0}},
+  vertexShader:`attribute vec3 acol;attribute float asz;uniform float uPx;varying vec3 vC;varying float vF;
+    void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+    float d=clamp((-mv.z-5.2)/1.6,0.,1.);vC=acol;vF=mix(1.,.36,d);gl_PointSize=asz*uPx*mix(1.,.72,d);}`,
+  fragmentShader:`uniform float uPaper;varying vec3 vC;varying float vF;
+    void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q);if(r>.25)discard;float e=1.-smoothstep(.09,.25,r)*.75;
+    if(uPaper>.5) gl_FragColor=vec4(vC,e*vF*.92); else gl_FragColor=vec4(vC*vF*e,1.);}`,
+  transparent:true, depthTest:false, depthWrite:false, blending:THREE.AdditiveBlending
+});
+const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; inner.add(pts);
+
+/* palettes: [old, alive] */
+const PAL = {
+  night:[[.93,.93,.95],[.82,.25,.80]], nightMono:[[.42,.42,.44],[1,1,1]],
+  paper:[[.09,.09,.1],[.76,.1,.58]],   paperMono:[[.66,.66,.64],[0,0,0]]
+};
+let OLD = PAL.night[0], LIVE = PAL.night[1];
+function look(){
+  const key = (P.paper ? 'paper' : 'night') + (P.mono ? 'Mono' : '');
+  [OLD, LIVE] = PAL[key];
+  stage.classList.toggle('paper', P.paper); document.body.classList.toggle('paperpage', P.paper);
+  mat.uniforms.uPaper.value = P.paper ? 1 : 0;
+  const bl = P.paper ? THREE.NormalBlending : THREE.AdditiveBlending;
+  if(mat.blending !== bl){ mat.blending = bl; mat.needsUpdate = true; }
+}
+
+let n = 0, MX = 1;
+function put(x,y,z,c,m,s){ if(n>=MAX) return; const i=n*3; pos[i]=x*MX;pos[i+1]=y;pos[i+2]=z; col[i]=c[0]*m;col[i+1]=c[1]*m;col[i+2]=c[2]*m; siz[n]=s*(.86+.28*hash(n)); n++; }
+function hash(i){ const x = Math.sin(i*12.9898)*43758.5453; return x - Math.floor(x); }
+const mix3 = (t) => [OLD[0]+(LIVE[0]-OLD[0])*t, OLD[1]+(LIVE[1]-OLD[1])*t, OLD[2]+(LIVE[2]-OLD[2])*t];
+
+let thc = Math.PI, playing = true, hold = 0, spinA = 0, ribCount = 0;
+let firstRun = true;
+function restart(){ thc = RM ? P.whorls*PI2 : firstRun ? P.whorls*PI2*.55 : (P.whorls > 1 ? Math.PI : 0); firstRun = false; hold = 0; dirty = true; }
+const q = new THREE.Quaternion(), D = new THREE.Vector3();
+
+function build(time){
+  n = 0; MX = P.mirror ? -1 : 1;
+  const b = P.b, k = kVal(), thEnd = P.whorls*PI2, R = P.life ? .9 : .82;
+  const a = R / ((1+k) * Math.exp(b*(P.keep ? thc : thEnd)));
+  const span = Math.max(.01, P.alive*PI2);
+  const tint = age => { let t = 1 - Math.min(1, Math.max(0, age/span)); return mix3(t*t*(3-2*t)); };
+  const surf = (th, ph) => { const r = a*Math.exp(b*th), rho = k*r, cp = Math.cos(ph);
+    return [(r+rho*cp)*Math.cos(th), (r+rho*cp)*Math.sin(th), rho*P.flat*Math.sin(ph)]; };
+  /* ribs: the newest one is laid down as a sweep */
+  const dth = PI2 / P.ribs, ARC = Math.PI*.85, F0 = -Math.PI*.22, F1 = Math.PI*.85, GHOST = P.paper ? .35 : .2; ribCount = 0;
+  for(let i = 1; i*dth <= thc + 1e-6; i++){
+    const th = i*dth, rho = k*a*Math.exp(b*th), age = thc - th;
+    ribCount++; if(rho < .005) continue;
+    const c = tint(age), grow = Math.min(1, age/(dth*.55) + .02);
+    const m = Math.min(260, Math.max(6, Math.ceil((F1-F0)*rho/.0052)));
+    for(let j = 0, sh = Math.ceil(m*grow); j < sh; j++){ const p = surf(th, F1 - j/(m-1)*(F1-F0)); put(p[0],p[1],p[2],c,1,1); }
+    const mb = Math.max(3, Math.ceil((F0+ARC)*rho/.011));
+    for(let j = 0; j < mb*grow; j++){ const p = surf(th, F0 - (j+1)/mb*(F0+ARC)); put(p[0],p[1],p[2],c,GHOST,.8); }
+  }
+  /* strands */
+  for(let j = 0; j < P.strands; j++){
+    const ph = -ARC + (j+.5)/P.strands*2*ARC, cp = Math.cos(ph);
+    for(let th = .05; th <= thc; ){
+      const r = a*Math.exp(b*th), p = surf(th, ph);
+      put(p[0],p[1],p[2],tint(thc - th),ph < F0 ? GHOST : .88,.8);
+      th += Math.min(.25, .021/(r*(1+k*cp) + 1e-5));
+    }
+  }
+  /* opening ring */
+  const rA = a*Math.exp(b*thc), rhoA = k*rA;
+  const mA = Math.min(1000, Math.ceil(PI2*rhoA/(P.crisp ? .0021 : .0052)));
+  for(let j = 0; j < mA; j++){ const p = surf(thc, j/mA*PI2); put(p[0],p[1],p[2],LIVE,P.crisp?1.1:.95,P.crisp?1.45:1); }
+  /* arms, built in un-mirrored space with gravity mirrored to match */
+  if(P.arms > 0){
+    inner.updateMatrixWorld(); inner.getWorldQuaternion(q); D.set(0,-1,0).applyQuaternion(q.invert()); D.x *= MX;
+    const c = Math.cos(thc), s = Math.sin(thc);
+    let tx = b*c - s, ty = b*s + c; const tl = Math.hypot(tx,ty); tx/=tl; ty/=tl;
+    const L = 64, seg = P.len*rhoA/L;
+    for(let j = 0; j < P.arms; j++){
+      const ph = j/P.arms*PI2 + .3, cp = Math.cos(ph), sp = Math.sin(ph);
+      const ux = cp*c, uy = cp*s, uz = sp;
+      let px = rA*c + rhoA*.5*ux, py = rA*s + rhoA*.5*uy, pz = rhoA*.5*uz*P.flat;
+      for(let st = 0; st < L; st++){
+        const u = st/L, g = P.droop*Math.pow(u,.7), sp2 = Math.max(-.14, .22 - .5*u);
+        let dx = tx*(1-g) + D.x*g*1.2 + ux*sp2, dy = ty*(1-g) + D.y*g*1.2 + uy*sp2, dz = D.z*g*1.2 + uz*sp2;
+        let qx = dy*uz - dz*uy, qy = dz*ux - dx*uz, qz = dx*uy - dy*ux;
+        const ql = Math.hypot(qx,qy,qz) || 1; qx/=ql; qy/=ql; qz/=ql;
+        const w = (Math.sin(time*1.1 + j*1.9 + st*.16) + .4*Math.sin(time*2.3 + j*.7 + st*.31)) * P.sway * u * .7;
+        dx += qx*w; dy += qy*w; dz += qz*w;
+        const dl = Math.hypot(dx,dy,dz); px += dx/dl*seg; py += dy/dl*seg; pz += dz/dl*seg;
+        const br = 1 - .5*u, sz = 1.05 - .45*u;
+        const cnt = 1 + Math.round(P.thick*4*(1-u)), rad = P.thick*rhoA*.1*(1-u);
+        for(let e = 0; e < cnt; e++){
+          const an = e/cnt*PI2 + st*.7, rr = cnt > 1 ? rad : 0;
+          const jx = (hash(j*997+st*13+e)-.5)*rhoA*.028, jy = (hash(j*541+st*7+e)-.5)*rhoA*.028;
+          put(px + (ux*Math.cos(an)+qx*Math.sin(an))*rr + jx, py + (uy*Math.cos(an)+qy*Math.sin(an))*rr + jy,
+              pz + (uz*Math.cos(an)+qz*Math.sin(an))*rr, LIVE, br, sz);
+        }
+      }
+    }
+  }
+  geo.setDrawRange(0, n);
+  aPos.needsUpdate = aCol.needsUpdate = aSiz.needsUpdate = true;
+}
+
+function pxScale(){ return P.size * Math.min(1.5, devicePixelRatio || 1) * (stage.clientHeight/900) * 1.6; }
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.setSize(w, h, false);
+  camera.aspect = w/h; camera.updateProjectionMatrix(); dirty = true;
+}
+const ro = new ResizeObserver(resize); ro.observe(stage);
+
+/* site motion rules: pause off-screen and in background tabs, still frame for reduced motion, 20 fps on phones */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SLOW = matchMedia('(pointer: coarse), (max-width: 760px)').matches;
+let onScreen = true, dirty = true, lastDraw = 0;
+const io = new IntersectionObserver(es => { onScreen = es[0].isIntersecting; }); io.observe(stage);
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+let last = performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!onScreen || document.hidden){ last = now; return; }
+  if(SLOW && now - lastDraw < 50) return;
+  if(RM && !dirty) return;
+  lastDraw = now; dirty = false;
+  const dt = Math.min(.1, (now - last)/1000); last = now;
+  const thEnd = P.whorls*PI2;
+  if(playing){
+    if(thc < thEnd) thc = Math.min(thEnd, thc + dt/P.T*(PI2/P.ribs));
+    else if(P.loop){ hold += dt; if(hold > 3) restart(); }
+    spinA += P.spin*DEG*dt;
+  }
+  if(thc > thEnd) thc = thEnd;
+  /* life position: opening at the bottom, coil arching over it; otherwise opening at the right */
+  const target = (P.life ? -90 : -15) + P.heading;
+  outer.position.set(P.life ? -0.1 : -0.12, P.life ? 0.38 : 0.62, 0); outer.scale.setScalar(P.life ? 1.22 : 1);
+  outer.rotation.set(-P.tilt*DEG, P.yaw*DEG, 0);
+  inner.rotation.z = target*DEG - (P.lock ? thc : thEnd) + spinA;
+  mat.uniforms.uPx.value = pxScale();
+  build(RM ? 0 : now/1000);
+  renderer.render(scene, camera);
+  $('oTick').textContent = `rib ${String(ribCount).padStart(3,'0')}\nwhorl ${(thc/PI2).toFixed(2)}`;
+  $('stat').textContent = `whorl ${(thc/PI2).toFixed(2)} / ${P.whorls} · ${ribCount} ribs · ${n.toLocaleString()} dots · k ${kVal().toFixed(3)}`;
+}
+
+const setPlay = v => { playing = v; $('bPlay').textContent = v ? 'Pause' : 'Play'; };
+$('bPlay').addEventListener('click', () => setPlay(!playing));
+$('bRestart').addEventListener('click', restart);
+const clean = () => document.body.classList.toggle('clean');
+$('bClean').addEventListener('click', clean);
+stage.addEventListener('dblclick', () => { if(document.body.classList.contains('clean')) clean(); });
+addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if(e.code === 'Space'){ e.preventDefault(); setPlay(!playing); }
+  else if(e.key === 'r' || e.key === 'R') restart();
+  else if(e.key === 'p' || e.key === 'P'){ P.paper = !P.paper; syncUI(); }
+  else if(e.key === 'h' || e.key === 'H' || (e.key === 'Escape' && document.body.classList.contains('clean'))) clean();
+});
+window.__rig = {P, syncUI, restart, setTh: v => { thc = v; dirty = true; }, setPlay};
+if(RM){ P.loop = false; setPlay(false); }
+syncUI(); restart(); resize(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
