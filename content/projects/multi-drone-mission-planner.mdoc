@@ -8,15 +8,19 @@ featured: true
 order: 25
 year: 2026
 role: Solo — product, design, build
-stack: []
+stack:
+  - React
+  - TypeScript
+  - MapLibre
+  - three.js
 links:
-  live: ''
+  live: /planner
   repo: ''
   video: ''
 related:
   - drone-sim
 notes: |
-  Current prototype is a Claude artifact (private link). TODO: stack, screenshots.
+  Lite build lives in public/planner (from Bogmode/drone-sim planner-app, `npm run build:lite`). Rebuild and copy to update.
 ---
 
 ## The problem
@@ -29,4 +33,8 @@ A planning and modelling playground for multi-drone routes. It is built for Cana
 
 ## Outcome
 
-TODO — what a user can plan today, what's next (e.g. hand-off to Drone Sim for testing).
+A lite version is live at [/planner](/planner). You can draw a survey area or points, split the job across several drones, route around no-fly zones, plan battery swaps, check separation, replay the mission in 3D and run the plan through a Transport Canada rules check. Missions stay in your browser.
+
+It is a planning aid, not flight authorization. The pilot is responsible for every flight, and controlled airspace still goes through NAV Drone.
+
+Next: field mode, real-flight review and syncing across devices, which stay in the full version for now.
