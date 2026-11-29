@@ -42,6 +42,7 @@ export default async function Home() {
             <div className="hero-actions">
               <Link href="#systems" className="action primary">SEE THE WORK →</Link>
               <Link href="/about" className="action secondary">ABOUT ME →</Link>
+              <a href="/scales" className="action secondary">SCALES OF EXISTENCE →</a>
             </div>
           </Rise>
         </div>

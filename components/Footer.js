@@ -15,6 +15,7 @@ export default function Footer({ site }) {
           <Link href="/playground">Playground</Link>
           <Link href="/feeds">Feeds</Link>
           <Link href="/fit">Fit engine</Link>
+          <a href="/scales">Scales of Existence</a>
           <Link href="/privacy">Privacy & cookies</Link>
           <Link href="/terms">Site terms</Link>
         </div>
