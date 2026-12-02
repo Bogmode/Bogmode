@@ -737,7 +737,153 @@ build(g){
   cl.forEach((m,i)=>{m.position.set(i%2?3.2:-3.2,9-frac(i*.37+co)*18,i%3-1);m.visible=c>=3});
   for(let i=0;i<N;i++){const v=frac(i/N+off),q=frac(i*.618),an=i*2.39996,r=(.4+v*1.3)*Math.sqrt(q);setI(pl,i,V(r*Math.cos(an)+rk.position.x,-1.1-v*4.6*thr,r*Math.sin(an)),thr>0?(1.3-v*.6)*(.4+.6*thr):.001);
    cc.copy(c1).lerp(c2,clamp(v*2.2,0,1)).lerp(c3,clamp(v*1.6-.6,0,1));pl.setColorAt(i,cc)}pl.instanceMatrix.needsUpdate=true;pl.instanceColor.needsUpdate=true;
-  th.len(.2+1.9*thr);return[TX[k],k]}}}}
+  th.len(.2+1.9*thr);return[TX[k],k]}}}},
+{id:'pendulum-clock',title:'Pendulum clock',sec:'Measurement',ref:'Book entry: Clocks and Watches, p. 214',
+lede:'A falling weight supplies the power; a swinging pendulum lets it out one tooth at a time, at a steady beat.',
+body:['The weight hangs on a cord wound round a drum. Left alone it would spin the wheels and fall in a moment. The escape wheel at the top of the train is held by the two pallets of the anchor, which rocks with the pendulum.','Each time the pendulum swings, one pallet lifts clear and the escape wheel jumps forward half a tooth before the other pallet catches it: that is the tick. A pendulum of a given length always takes the same time per swing, so the hands advance at an even rate. The tooth also gives the pallet a small push, which keeps the pendulum swinging.'],
+key:'The pendulum keeps time; the weight only keeps it going.',steps:['Swing left: tick','Swing right: tock','Winding up'],zoom:.9,fitT:[0,1,20],cam:{p:[3.2,1.6,9.4],t:[0,.9,0]},
+build(g){
+ add(g,B(4.2,6.6,.12),0x5a3a28,{p:[0,.9,-.75]});add(g,Cy(1.45,1.45,.06,48).rotateX(Math.PI/2),P.cream,{p:[0,1.2,-.62]});
+ for(let i=0;i<12;i++){const a=i/12*TAU;add(g,B(.05,.2,.02),P.ink,{p:[1.28*Math.sin(a),1.2+1.28*Math.cos(a),-.58],r:[0,0,-a]})}
+ for(const z of[-.45,.55])add(g,B(2.2,3.8,.06),P.brass,{op:.22,p:[0,1.3,z],edges:true});
+ const ew=new T.Group();ew.position.set(0,2.2,0);g.add(ew);add(ew,gearGeo(.55,30,.12,.1,.06),P.brass);add(ew,CyZ(.05,.05,1.1,10),P.steel);
+ const gw=new T.Group();gw.position.set(0,.4,0);g.add(gw);add(gw,gearGeo(1.1,48,.14,.1,.06),P.brass);add(gw,CyZ(.06,.06,1.4,10),P.steel);add(gw,CyZ(.32,.32,.4,24),0x6b4a3a,{p:[0,0,.75]});
+ const hand=add(gw,B(.09,1.25,.04).translate(0,.55,0),P.ink,{p:[0,0,1.02]});add(g,CyZ(.2,.2,.12,20),P.steel,{p:[1.85,3.45,.75]});
+ const cord=rod(g,.02,P.cream),cord2=rod(g,.02,P.cream),wt=add(g,Cy(.3,.3,1.1,24),P.brass,{p:[2.05,-1.6,.75]});
+ const pv=new T.Group();pv.position.set(0,3.15,0);g.add(pv);add(pv,CyZ(.06,.06,.9,10),P.steel);
+ const an=new T.Group();pv.add(an);for(const s of[-1,1]){tube(an,[V(0,0,0),V(.52*s,-.38,0),V(.46*s,-.6,0)],.05,P.steel);add(an,B(.12,.16,.16),P.red,{p:[.46*s,-.62,0],r:[0,0,s*.5]})}
+ const pd=new T.Group();pv.add(pd);add(pd,Cy(.035,.035,5,8).translate(0,-2.5,0),P.steel,{p:[0,0,-.28]});const bob=add(pd,Cy(.42,.42,.16,32).rotateX(Math.PI/2),P.brass,{p:[0,-5,-.28]});
+ const tick=add(g,Sp(.12,10),0,{mat:basic(0xffc94a,0),edges:false,p:[0,2.65,.2]});
+ let drop=0;
+ return{labels:[['Pendulum',V(0,-.4,-.28)],['Bob',bob,'l'],['Anchor and pallets',V(-.5,2.55,0),'l'],['Escape wheel',V(.5,2.4,.1)],['Great wheel and drum',V(-.9,.2,.1),'l'],['Hand',hand],['Driving weight',wt]],
+ update(t,dt){const c=t%24,run=c<21,th=.13*Math.sin(Math.PI*t);pd.rotation.z=th;an.rotation.z=th*.9;
+  const n=Math.floor(t),fr=t-n,jump=ease(Math.min(1,fr*6)),ea=-(n+jump)*TAU/60;ew.rotation.z=ea;gw.rotation.z=-ea*.55/1.1;
+  tick.material.opacity=Math.max(0,.9-fr*4);const k=run?(Math.cos(Math.PI*t)>0?0:1):2;
+  const wy=run?2.6-3.8*(c/21):2.6-3.8*(1-ease((c-21)/3));wt.position.y=wy-.55;link(cord,V(.22,.65,.75),V(1.75,3.6,.75));link(cord2,V(2.05,3.45,.75),V(2.05,wy,.75));
+  return[['Swinging left — one pallet lifts and the escape wheel jumps half a tooth: tick','Swinging right — the other pallet releases the next half tooth: tock','Winding — the weight is drawn back up; it will run the clock again'][k],k]}}}},
+
+{id:'toaster',title:'Automatic toaster',sec:'Household appliances',ref:'Book entry: Electric Heating Appliances (Immersion Heater, Toaster), p. 270',
+lede:'Glowing wires on each side of the slot brown the bread, and a strip of two metals decides when it is done.',
+body:['Pushing the lever down lowers the bread into the slot, latches it there and switches on the current. Nichrome ribbon wound on mica boards either side has high resistance, so it gets red hot and toasts both faces by radiant heat.','A bimetal strip near the elements is made of two metals that expand by different amounts. As it warms it bends, and when it has bent far enough it trips the latch: a spring throws the bread up and the current is cut. A control knob sets how far the strip must bend, and so how dark the toast is.'],
+key:'Heat bends the bimetal strip; the strip trips the latch.',steps:['Lever down','Toasting','Pop up','Cooling'],cam:{p:[4.2,3,7.4],t:[0,.9,0]},
+build(g){
+ add(g,B(3.2,2.3,1.8),P.steel,{op:.16,p:[0,.85,0],edges:true});add(g,B(3.2,.08,1.8),0x4a4a50,{p:[0,-.3,0]});
+ const em=new T.MeshStandardMaterial({color:0x5a4030,emissive:0xff3a10,emissiveIntensity:0,roughness:.6}),glows=[];
+ for(const z of[-.34,.34]){add(g,B(2.5,1.6,.03),0xd8d0b8,{op:.3,p:[0,.78,z*1.4],edges:true});const pts=[];for(let i=0;i<=22;i++)pts.push(V(-1.15+i*2.3/22,i%2?1.5:.06,z));const w=tube(g,pts,.025,0,{mat:em,edges:false,seg:220});glows.push(w)}
+ const bm=new T.MeshStandardMaterial({color:0xe9d9a8,roughness:.95}),bc=add(g,B(2,1.5,.2),0,{mat:bm});
+ add(bc,B(2.04,.16,.22),0,{mat:new T.MeshStandardMaterial({color:0x9a6a38,roughness:.9}),p:[0,.8,0],edges:false});
+ const lev=add(g,B(.5,.16,.5),P.ink,{p:[1.85,1.5,.3]});add(g,B(.06,1.9,.06),P.steel,{p:[1.62,.8,.3]});
+ const bi=new T.Group();bi.position.set(1.35,-.15,.62);g.add(bi);add(bi,B(.08,1.1,.05).translate(-.04,.55,0),P.cop);add(bi,B(.08,1.1,.05).translate(.04,.55,0),P.steel);
+ const latch=add(g,B(.32,.1,.12),P.red,{p:[1.45,.95,.62]});
+ const N=40,hp=inst(g,N,.04,0,basic(0xffa060,.8));
+ const brown=new T.Color(),c0=new T.Color(0xe9d9a8),c1=new T.Color(0x8a5428);
+ return{labels:[['Bread',V(-.6,1.6,0),'l'],['Nichrome element',V(-1.1,.3,.38),'l'],['Bimetal strip',V(1.35,.5,.62)],['Lever',lev],['Latch',latch]],
+ update(t){const c=t%12;let y,heat,k,tone;
+  if(c<1.5){y=1.95-1.2*ease(c/1.5);heat=0;k=0;tone=0}else if(c<9){y=.75;heat=Math.min(1,(c-1.5)/1.5);k=1;tone=(c-1.5)/7.5}else if(c<9.5){y=.75+1.2*ease((c-9)/.5);heat=Math.max(0,1-(c-9)*2);k=2;tone=1}else{y=1.95;heat=0;k=3;tone=1}
+  bc.position.y=y;lev.position.y=y-.45;bm.color.copy(c0).lerp(c1,tone*.85);em.emissiveIntensity=2.6*heat;em.color.setHex(heat>.1?0x8a3a20:0x5a4030);
+  const bend=k===1?tone:k===2?1-((c-9)*2):0;bi.rotation.z=.42*bend;latch.position.x=1.45+.18*(k===1&&tone>.97?1:0);
+  for(let i=0;i<N;i++){const v=frac(i/N+t*.35),z=(i%2?.34:-.34)*1.05;setI(hp,i,V(-1.1+2.2*frac(i*.618),.1+v*2.4,z),heat*(1-v))}hp.instanceMatrix.needsUpdate=true;
+  return[['Lever down — bread lowered, latched, current on','Toasting — the elements glow red and the bimetal strip slowly bends','Pop up — the bent strip trips the latch; the spring lifts the toast and cuts the current','Cooling — ready for the next slice'][k],k]}}}},
+
+{id:'vacuum-cleaner',title:'Vacuum cleaner',sec:'Household appliances',ref:'Book entry: Vacuum Cleaner, p. 278',
+lede:'A fast fan pulls air through the machine; the dust rides in with the air and is left behind in the bag.',
+body:['An electric motor drives a fan at very high speed. The fan throws air out of the back of the machine, which lowers the pressure inside, and the outside air rushes in through the nozzle and hose to make up the difference.','Dust and grit lifted from the floor travel with this airstream into a porous paper or cloth bag. The air passes through the bag wall and a final filter, but the dirt is too coarse to follow, so it stays in the bag. Only clean air reaches the fan and leaves at the exhaust.'],
+key:'Low pressure inside; the air outside pushes the dust in.',steps:['Fan spins','Air rushes in','Dust stays in the bag','Clean air out'],zoom:.9,cam:{p:[1.2,3.6,9.2],t:[0,.6,0]},
+build(g){
+ add(g,B(1.5,.18,.55),P.dark,{p:[-3.3,-.02,0]});
+ const hp=[V(-3.3,.05,0),V(-3.05,.9,0),V(-2.7,1.9,0),V(-1.9,2.2,.2),V(-.9,1.6,.3),V(-.3,.95,0),V(.25,.95,0)],cv=new T.CatmullRomCurve3(hp);
+ add(g,new T.TubeGeometry(cv,90,.17,12),0x3a3732,{op:.3});
+ const cx=1.6;halfSolid(g,[[.82,-1.4],[.9,-1.4],[.9,1.4],[.82,1.4]],P.red,{axis:'x',p:[cx,.95,0]});
+ for(const x of[cx-1.4,cx+1.4])add(g,new T.CircleGeometry(.9,40,-Math.PI/2,Math.PI).rotateY(Math.PI/2),P.red,{p:[x,.95,0],mat:new T.MeshStandardMaterial({color:P.red,side:T.DoubleSide,roughness:.5})});
+ for(const x of[cx-1,cx+1])add(g,CyX(.35,.35,.28,24),0x2b2b2e,{p:[x,.08,.7]});
+ add(g,Sp(1,24).scale(.75,.62,.62),0xf4eedc,{op:.35,p:[cx-.55,.95,0],edges:false});add(g,CyX(.78,.78,.06,32),P.cream,{op:.6,p:[cx+.35,.95,0]});
+ add(g,CyX(.38,.38,.6,24),P.steel,{p:[cx+.95,.95,0]});const fan=new T.Group();fan.position.set(cx+.5,.95,0);g.add(fan);add(fan,CyX(.1,.1,.2,12),P.dark);for(let i=0;i<8;i++){const o=new T.Group();o.rotation.x=i/8*TAU;fan.add(o);add(o,B(.08,.6,.05).translate(0,.35,0),P.mus,{r:[0,.4,0]})}
+ const ND=70,dust=inst(g,ND,.05,0,basic(0x7a5a3a)),NA=36,air=inst(g,NA,.04,0,basic(0x5aa9e6,.8));
+ const bag=[];for(let i=0;i<ND;i++){const a=frac(i*.618)*Math.PI,r=.5*Math.sqrt(frac(i*.37));bag.push(V(cx-.55+(frac(i*.73)-.5)*.9,.95-r*Math.cos(a)*.9,-r*Math.sin(a)*.8))}
+ return{labels:[['Nozzle',V(-3.6,.05,.28),'l'],['Hose',V(-2.7,1.9,0),'l'],['Dust bag',V(cx-.5,1.4,-.3)],['Filter',V(cx+.35,1.6,0)],['Motor and fan',V(cx+.6,.5,0)],['Exhaust',V(cx+1.45,.95,0)]],
+ update(t){const k=Math.floor(t/3)%4,tp=new T.Vector3();
+  fan.rotation.x=t*30;
+  for(let i=0;i<ND;i++){const ph=frac(i/ND+t*.12),u=Math.min(1,ph/.35);if(ph<.35){cv.getPointAt(u,tp);setI(dust,i,tp,1)}else{const b=bag[i],j=Math.min(1,(ph-.35)/.08);tp.set(cx-1.35,.95,0).lerp(b,ease(j));setI(dust,i,tp,ph>.97?(1-ph)*33:1)}}
+  dust.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<NA;i++){const v=frac(i/NA+t*.9),a=i*2.39996,r=.6*Math.sqrt(frac(i*.618));setI(air,i,V(cx+.2+v*1.8,.95+r*Math.cos(a)*(v<.55?1:1+(v-.55)*2),r*Math.sin(a)),1-v*.6)}air.instanceMatrix.needsUpdate=true;
+  return[['The motor spins the fan at high speed','Air rushes in at the nozzle, carrying the dust with it','The bag lets the air through but holds back the dust','Clean air is blown out at the exhaust'][k],k]}}}},
+
+{id:'sewing-machine',title:'Sewing machine',sec:'Household appliances',ref:'Book entry: Sewing Machine, p. 280',
+lede:'Two threads, one from above and one from a bobbin below, are locked together inside the cloth at every stitch.',
+body:['The needle carries the top thread through the cloth. As it starts to rise, the thread forms a small loop under the plate, which the point of the rotating hook catches and carries right round the bobbin, wrapping the top thread about the lower one. The take-up lever then pulls the knot tight, buried in the middle of the cloth.','While the needle is up, the toothed feed dog rises through the plate, grips the cloth and pushes it back by one stitch length, then drops and returns for the next. Everything is driven from one shaft turned by the handwheel, so needle, hook and feed always keep in step.'],
+key:'Needle above, hook below, one turn of the shaft per stitch.',steps:['Needle down','Hook catches the loop','Feed moves the cloth'],zoom:.85,fitT:[0,.5],cam:{p:[4.6,3.4,8.2],t:[-.4,1,0]},
+build(g){
+ add(g,B(5.4,.5,2),P.green,{op:.3,p:[0,-.3,0],edges:true});add(g,B(1.4,.04,1.2),P.steel,{p:[-2,-.03,0]});
+ add(g,B(1,2.6,1.3),P.green,{p:[2,1.25,0]});add(g,B(4.6,.85,1.2),P.green,{p:[-.1,2.55,0]});add(g,B(1,1.35,1.3),P.green,{p:[-2.2,2.3,0]});
+ const hw=add(g,CyX(.75,.75,.25,32),P.dark,{p:[2.62,2.3,0]});add(g,CyX(.12,.12,.35,10),P.steel,{p:[2.85,2.6,.5]});
+ add(g,Cy(.22,.22,.6,24),P.red,{p:[.6,3.3,0]});add(g,Cy(.05,.05,.7,8),P.steel,{p:[.6,3.3,0]});
+ const nb=add(g,Cy(.07,.07,1.6,10),P.steel),nd=add(g,Cy(.02,.012,.9,8),P.steel);
+ const tk=add(g,B(.12,.5,.06),P.red,{p:[-2.3,2.7,.68]});const th=rod(g,.012,P.red);const th2=rod(g,.012,P.red);
+ const hook=new T.Group();hook.position.set(-2,-.3,0);g.add(hook);add(hook,Cy(.42,.42,.16,32),P.steel,{op:.7});add(hook,B(.5,.08,.06).translate(.25,0,0),P.dark,{p:[0,.1,0]});add(hook,Cy(.22,.22,.14,24),P.brass,{p:[0,.02,0]});
+ const fd=add(g,B(.25,.08,.6),P.dark,{p:[-2,-.06,0]});
+ const fc=document.createElement('canvas');fc.width=fc.height=64;const fx=fc.getContext('2d');fx.fillStyle='#e8e2d4';fx.fillRect(0,0,64,64);fx.fillStyle='rgba(63,127,196,.45)';fx.fillRect(0,0,64,22);fx.fillRect(0,0,22,64);const ft=new T.CanvasTexture(fc);ft.wrapS=ft.wrapT=T.RepeatWrapping;ft.repeat.set(5,3);ft.encoding=T.sRGBEncoding;
+ add(g,new T.PlaneGeometry(5,3).rotateX(-Math.PI/2),0,{mat:new T.MeshStandardMaterial({map:ft,roughness:1}),p:[-.2,.04,0],edges:false});const cl=new T.Group();g.add(cl);
+ const ST=.24,NS=24,sts=[];for(let i=0;i<NS;i++){const m=add(cl,B(.05,.04,ST*.72),P.red,{p:[-2,.07,i*ST+ST/2],edges:false});sts.push(m)}
+ return{labels:[['Needle',V(-2,.5,0),'l'],['Handwheel',hw],['Spool',V(.6,3.6,0)],['Take-up lever',tk,'l'],['Rotary hook and bobbin',V(-2.35,-.45,.35),'l'],['Feed dog',fd],['Stitches',V(-2,.08,-1.5)]],
+ update(t){const s=t*1.1%NS,n=Math.floor(s),u=s-n,ny=1.3+.7*Math.cos(TAU*u);
+  nb.position.set(-2,ny+.8,0);nd.position.set(-2,ny-.45,0);hw.rotation.x=-TAU*s;tk.position.y=2.75+.25*Math.cos(TAU*u+1);hook.rotation.y=-2*TAU*s;
+  const f=u<.75?0:ease((u-.75)/.25),off=(n+f)*ST;cl.position.z=-off;ft.offset.y=-off;fd.position.set(-2,u>.72?-.01:-.09,.15-.3*f);
+  sts.forEach((m,i)=>m.visible=i<n&&i*ST+ST/2-off>-1.4);
+  link(th,V(.6,3.55,0),tk.position.clone().add(V(0,.2,0)));link(th2,tk.position.clone().add(V(0,.2,0)),V(-2,ny-.75,0));
+  const k=u>.35&&u<.72?1:u>=.72?2:0;
+  return[[`Needle down — the top thread goes through the cloth (stitch ${n+1})`,'Hook catches the loop and wraps it round the bobbin thread','Feed dog moves the cloth back one stitch length'][k],k]}}}},
+
+{id:'zip',title:'Zip fastener',sec:'Household mechanisms',ref:'Book entry: Zip Fastener (Zipper), p. 396',
+lede:'A slider forces two rows of staggered teeth together so each tooth locks into the gap between two on the other side.',
+body:['Each tooth has a small bump on top and a matching hollow underneath, and the teeth on the two tapes are offset by half a tooth. Inside the slider the channels bring the rows together at an angle, so every tooth nests into the hollow of the one opposite and they hold as a single chain.','Pulled the other way, the wedge in the upper part of the slider pushes between the teeth and levers them apart one by one. A zip is strong when closed but needs very little force to open, because the slider only ever has to deal with one tooth at a time.'],
+key:'The slider joins or parts the teeth one pair at a time.',steps:['Closing','Closed','Opening','Open'],zoom:.95,ground:false,cam:{p:[2.4,3.4,7.8],t:[0,3.4,0]},
+build(g){
+ const NT=34,PT=.2,teeth=[];
+ for(let i=0;i<NT;i++)for(const s of[-1,1]){const o=new T.Group();g.add(o);add(o,B(.42,.1,.2),P.brass,{p:[-s*.1,0,0]});add(o,Sp(.06,10),P.brass,{p:[-s*.27,0,.06],edges:false});add(o,B(.55,PT,.04),s<0?P.blue:P.red,{p:[s*.38,0,0],edges:false});o.userData={s,y:i*PT+(s>0?PT/2:0)};teeth.push(o)}
+ const sl=new T.Group();g.add(sl);for(const z of[-.18,.18]){const sh=new T.Shape();[[-.5,.45],[.5,.45],[.3,-.45],[-.3,-.45]].forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));add(sl,new T.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false}),P.steel,{p:[0,0,z-.03]})}
+ add(sl,B(.1,.5,.34),P.dark,{p:[0,.25,0],r:[0,0,0]});const tab=new T.Group();tab.position.set(0,0,.25);sl.add(tab);add(tab,B(.3,.9,.05).translate(0,-.45,0),P.steel);
+ return{labels:[['Teeth',V(-.1,.8,.1),'l'],['Tape',V(.8,.6,0)],['Slider',V(.45,0,.22)],['Wedge',V(0,.5,.2),'l'],['Pull tab',V(0,-.8,.3)]],
+ update(t){const c=t%12;let ys,k;if(c<5){ys=.4+6*ease(c/5);k=0}else if(c<6){ys=6.4;k=1}else if(c<11){ys=6.4-6*ease((c-6)/5);k=2}else{ys=.4;k=3}
+  sl.position.y=ys;tab.rotation.x=.25*Math.sin(t*2);
+  for(const o of teeth){const{y,s}=o.userData,d=y-ys,sep=d>-.1?Math.min(1.4,(d+.1)*.45):0;o.position.set(s*(.12+sep),y,0);o.rotation.z=-s*Math.min(.35,sep*.6)}
+  return[['Closing — the slider squeezes the two rows together and each tooth locks into the other side','Closed — a continuous interlocked chain','Opening — the wedge levers the teeth apart one pair at a time','Open'][k],k]}}}},
+
+{id:'washing-machine',title:'Automatic washing machine',sec:'Household appliances',ref:'Book entry: Washing Machines, p. 402',
+lede:'A drum turning on its side lifts the clothes and drops them through soapy water, then spins them almost dry.',
+body:['The programme opens a valve to let water into the tub, then turns the perforated drum slowly, first one way then the other. Paddles on the inside lift the clothes until they tumble back into the water, which works the detergent through the fabric.','After rinsing, the pump empties the tub and the motor runs the drum very fast. The clothes are pressed against the drum wall while the water, free to move, is flung outward through the holes and pumped away.'],
+key:'Tumble slowly to wash; spin fast to throw the water out.',steps:['Fill','Wash','Drain','Spin'],zoom:.95,cam:{p:[3.6,2.6,8.2],t:[0,0,0]},
+build(g){
+ R.localClippingEnabled=true;
+ add(g,B(3.4,3.8,3.2),P.cream,{op:.14,p:[0,.1,-.1],edges:true});add(g,B(3.4,.5,.1),P.cream,{p:[0,1.75,1.5]});add(g,CyZ(.12,.12,.1,20),P.dark,{p:[1.1,1.75,1.56]});
+ add(g,new T.CylinderGeometry(1.42,1.42,2.4,48,1,true).rotateX(Math.PI/2),P.steel,{op:.2,p:[0,0,-.1],edges:false});
+ const dr=new T.Group();dr.position.z=-.1;g.add(dr);
+ add(dr,new T.CylinderGeometry(1.25,1.25,2.2,40,1,true).rotateX(Math.PI/2),0,{mat:new T.MeshStandardMaterial({color:0xc8cbd0,metalness:.8,roughness:.35,side:T.DoubleSide,transparent:true,opacity:.35,depthWrite:false})});
+ add(dr,CyZ(1.25,1.25,.05,40),P.steel,{p:[0,0,-1.1]});for(let i=0;i<3;i++){const o=new T.Group();o.rotation.z=i*TAU/3;dr.add(o);add(o,B(.28,.3,2.1),P.steel,{p:[0,-1.1,0]})}
+ for(let i=0;i<6;i++){const o=new T.Group();o.rotation.z=i*TAU/6;dr.add(o);add(o,B(.12,1.6,.08).translate(0,.8,0),P.dark,{p:[0,0,-1.5]})}
+ const door=add(g,new T.TorusGeometry(1.05,.12,12,40),P.steel,{p:[0,0,1.48]});add(g,CyZ(.98,.98,.06,40),0x9cc9ee,{op:.25,p:[0,0,1.5]});
+ const mp=add(g,CyZ(.18,.18,.25,16),P.dark,{p:[.9,-1.45,-1.5]});add(g,CyZ(.3,.3,.6,20),P.steel,{p:[.9,-1.45,-1.1]});
+ add(g,CyX(.25,.25,.5,16),P.blue,{p:[-1.1,-1.55,.6]});tube(g,[V(-1.35,-1.55,.6),V(-1.9,-1.55,.6),V(-1.9,1.2,.6),V(-2.2,1.5,.6)],.07,0x3a3732);
+ tube(g,[V(1,2.4,-1.2),V(.6,1.95,-1.2),V(.6,1.4,-.6)],.06,0x3a3732);
+ const wp=new T.Plane(V(0,-1,0),-1),wm=new T.MeshPhysicalMaterial({color:0x5aa9e6,transparent:true,opacity:.42,roughness:.1,clearcoat:1,clippingPlanes:[wp],depthWrite:false,side:T.DoubleSide});
+ add(g,new T.CylinderGeometry(1.38,1.38,2.3,48).rotateX(Math.PI/2),0,{mat:wm,p:[0,0,-.1],edges:false});
+ const CC=[0xf0564a,0xf2b23a,0x3f7fc4,0x86c79a,0xffffff,0xd2894f,0x9a6ad0],cl=CC.map((c,i)=>add(g,Sp(.32,14).scale(1.2,.7,1),c,{edges:false}));
+ const NP=60,sp=inst(g,NP,.04,0,basic(0x8cc0ec,.85));
+ let rot=0,w=0;const tp=V(0,0,0);
+ return{labels:[['Drum',V(.9,.9,-.6)],['Paddle',V(0,-1.1,.6),'l'],['Tub',V(-1.4,.4,-.6),'l'],['Door glass',door],['Motor and belt',mp],['Drain pump',V(-1.1,-1.55,.6),'l']],
+ update(t,dt){const c=t%20;let lvl,k,tw;
+  if(c<3){lvl=-1.42+1.1*ease(c/3);k=0;tw=0}else if(c<9){lvl=-.32;k=1;tw=Math.sin((c-3)/6*TAU*3)>0?1.6:-1.6}else if(c<11.5){lvl=-.32-1.1*ease((c-9)/2.5);k=2;tw=0}else if(c<17){lvl=-1.5;k=3;tw=Math.min(14,(c-11.5)*7)}else{lvl=-1.5;k=3;tw=Math.max(0,14*(1-(c-17)/2))}
+  if(dt>0){w+=(tw-w)*Math.min(1,dt*3);rot+=w*dt}else{w=tw}
+  dr.rotation.z=rot;mp.rotation.z=rot*4;wp.constant=lvl;
+  const spin=Math.abs(w)>4;
+  cl.forEach((m,i)=>{const z=-.9+i*.27;if(spin){const a=rot+i*TAU/7;m.position.set(1.02*Math.cos(a),1.02*Math.sin(a),z);m.rotation.z=a}
+   else if(k===1){const p=frac(t*.32+i/7),a=-Math.PI/2+(p<.7?(p/.7)*2.1*Math.sign(w||1):0);if(p<.7){m.position.set(.95*Math.cos(a),.95*Math.sin(a),z)}else{const q=ease((p-.7)/.3),a0=-Math.PI/2+2.1*Math.sign(w||1),x0=.95*Math.cos(a0),y0=.95*Math.sin(a0);m.position.set(x0*(1-q),y0+(-.95-y0)*q*q,z)}m.rotation.z=a}
+   else{m.position.set((i-3)*.18,-.92+(i%2)*.12,z);m.rotation.z=0}});
+  for(let i=0;i<NP;i++){const v=frac(i/NP+t*1.4),a=i*2.39996+rot;let s=0;
+   if(k===0){tp.set(.6+(frac(i*.618)-.5)*.2,1.4-v*(1.4-lvl),-.6+(frac(i*.37)-.5)*.3);s=1}
+   else if(k===3&&spin){const r=1.25+v*.15;tp.set(r*Math.cos(a),r*Math.sin(a),-1+frac(i*.618)*2);s=1-v}
+   else if(k===2){tp.set(-1.35-v*.55,-1.55,.6);s=1}
+   setI(sp,i,tp,s)}sp.instanceMatrix.needsUpdate=true;
+  return[['Fill — the valve lets water into the tub','Wash — the drum turns slowly back and forth; paddles lift and drop the clothes','Drain — the pump empties the tub','Spin — the clothes are held to the wall while the water flies out through the holes'][k],k]}}}}
 ];
 E.forEach((e,i)=>e.n=i+1);
 
