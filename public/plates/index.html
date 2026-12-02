@@ -401,8 +401,12 @@ build(g){
  const spid=[1,-1].map(sy=>{const o=new T.Group();o.position.y=.78*sy;if(sy>0)o.rotation.x=Math.PI;car.add(o);const s=new T.Group();o.add(s);bevel(s,.46,.3,.32,10,P.blue);return s});
  const pin=add(g,gearGeo(.42,12,.3),P.mus,{p:[-1.82,0,1.35]});add(g,CyZ(.13,.13,3.4,12),P.steel,{p:[-1.82,0,3.1]});
  const wh=[1,-1].map(sx=>{const w=new T.Group();w.position.x=3.6*sx;g.add(w);add(w,new T.TorusGeometry(.85,.3,12,36).rotateY(Math.PI/2),0x3b3833);add(w,CyX(.58,.58,.28,24),P.cream);for(let i=0;i<5;i++)add(w,B(.32,.08,.5).translate(0,0,.25),P.red,{r:[i/5*TAU,0,0]});add(g,CyX(.1,.1,2.6,10),P.steel,{p:[2.2*sx,0,0]});return w});
+ const CS=0x6e706b,hm=hatch(CS);add(g,new T.SphereGeometry(2.1,48,24,Math.PI,Math.PI),CS,{p:[-.25,0,0],edges:false});add(g,new T.SphereGeometry(1.98,48,24,Math.PI,Math.PI),CS,{p:[-.25,0,0],edges:false,mat:new T.MeshStandardMaterial({color:0x2f2f33,roughness:.9,side:T.BackSide})});
+ add(g,new T.RingGeometry(1.98,2.1,64),CS,{p:[-.25,0,0],mat:hm});
+ for(const sx of [1,-1]){const x0=sx>0?1.75:-2.2,x1=3.05*sx,L=Math.abs(x1-x0),cx=(x0+x1)/2;add(g,new T.CylinderGeometry(.3,.3,L,28,1,true,Math.PI/2,Math.PI).rotateZ(Math.PI/2),CS,{p:[cx,0,0],edges:false,mat:new T.MeshStandardMaterial({color:0x6e706b,roughness:.7,metalness:.4,side:T.DoubleSide})});add(g,new T.PlaneGeometry(L,.06).translate(0,.3,0),CS,{p:[cx,0,0],mat:hm,edges:false});add(g,new T.PlaneGeometry(L,.06).translate(0,-.3,0),CS,{p:[cx,0,0],mat:hm,edges:false});add(g,CyX(.42,.42,.12,28),CS,{p:[x1,0,0]})}
+ add(g,CyZ(.36,.42,.5,28),CS,{p:[-1.82,0,2.05]});add(g,CyZ(.5,.5,.1,28),P.steel,{p:[-1.82,0,4.75]});
  let D=0;
- return{labels:[['Drive pinion',pin],['Crown wheel',V(-1.2,-1.35,.4)],['Planet gears',V(0,.85,.45)],['Side gears',V(.9,-.35,.45)],['Left wheel',wh[1]],['Right wheel',wh[0],'l']],
+ return{labels:[['Axle casing (cut away)',V(-2.1,1.2,-1.1),'l'],['Drive pinion',pin],['Crown wheel',V(-1.2,-1.35,.4)],['Planet gears',V(0,.85,.45)],['Side gears',V(.9,-.35,.45)],['Left wheel',wh[1]],['Right wheel',wh[0],'l']],
  update(t,dt){const C=1.6*t,s=Math.sin(.3*t),turn=Math.abs(s)<.35?0:Math.sign(s)*Math.min(1,(Math.abs(s)-.35)*2.5),dD=.2*turn;D+=dD*dt;
   car.rotation.x=C;pin.rotation.z=C*3.2;side[0].rotation.y=-(C-D);side[1].rotation.y=C+D;wh[0].rotation.x=C-D;wh[1].rotation.x=C+D;spid.forEach(s=>s.rotation.y=D*1.35);
   const wl=1.6+dD,wr=1.6-dD;return [dD===0?'Straight ahead — the planets ride round with the cage without spinning; both wheels turn together':`In a bend — ${wl>wr?'left':'right'} wheel turning ${Math.round(Math.abs(wl-wr)/Math.min(wl,wr)*100)}% faster; the planets spin on their pins`,dD===0?0:1]}}}},
@@ -641,10 +645,13 @@ lede:'Spinning rotor blades are wings that move even when the aircraft does not,
 body:['Each rotor blade is an aerofoil. Increasing the pitch of all blades together, the collective, makes them bite harder into the air and lifts the helicopter straight up; less pitch lets it sink. Tilting the whole rotor disc with the cyclic control tips the lift forwards, so the machine leans and flies forwards.','Turning the big rotor makes the fuselage want to spin the other way. The small tail rotor pushes sideways to cancel that twist, and changing its pitch with the pedals swings the nose left or right.'],
 key:'Lift from blades, direction from tilting the disc.',steps:['On the pad','Lift-off','Hover','Forward flight','Landing'],zoom:.85,cam:{p:[5,3.4,9],t:[0,1.2,0]},
 build(g){
- add(g,B(5.2,.06,4),0x3a3a3e,{p:[0,-1.23,0]});add(g,B(.18,.01,1.3),P.mus,{p:[-.45,-1.19,0]});add(g,B(.18,.01,1.3),P.mus,{p:[.45,-1.19,0]});add(g,B(.9,.01,.18),P.mus,{p:[0,-1.19,0]});
+ add(g,B(5.2,.06,4),0x2b2b2e,{p:[0,-1.23,0]});add(g,B(.18,.01,1.3),P.mus,{p:[-.45,-1.19,0]});add(g,B(.18,.01,1.3),P.mus,{p:[.45,-1.19,0]});add(g,B(.9,.01,.18),P.mus,{p:[0,-1.19,0]});
  const H=new T.Group();g.add(H);add(H,Sp(1,28).scale(1.45,.95,.85),P.red);add(H,Sp(.9,24).scale(1.05,.75,.78),0x9cc9ee,{op:.55,p:[-.62,.08,0],edges:true});
  add(H,CyX(.2,.08,3.4,16),P.red,{p:[2.75,.25,0]});add(H,B(.5,.9,.06),P.red,{p:[4.3,.6,0],r:[0,0,-.3]});
  for(const z of [-.62,.62]){add(H,CyX(.05,.05,2.7,8),P.dark,{p:[0,-1.15,z]});for(const x of [-.6,.6])add(H,Cy(.04,.04,.55,6),P.dark,{p:[x,-.9,z*.85]})}
+ add(H,Sp(.6,24).scale(1.3,.62,.72),P.cream,{p:[.3,.86,0]});add(H,CyX(.13,.17,.55,16),P.dark,{p:[1.12,.98,0]});for(const z of[-.36,.36])add(H,Sp(.15,12).scale(.6,1,.5),0x2b2b2e,{p:[-.2,1.02,z]});
+ add(H,B(.7,.05,1.1),P.red,{p:[3.6,.3,0]});for(const z of[-.84,.84])add(H,Sp(.35,20).scale(.9,1.1,.08),0x9cc9ee,{op:.5,p:[-.1,.05,z],edges:true});
+ add(H,Sp(.05,8),0x22cc55,{p:[0,-.2,.86],edges:false,mat:basic(0x22cc55)});add(H,Sp(.05,8),0xdd2222,{p:[0,-.2,-.86],edges:false,mat:basic(0xdd2222)});
  add(H,Cy(.08,.08,.6,10),P.steel,{p:[0,1.1,0]});const sw=add(H,Cy(.3,.3,.08,20),P.mus,{p:[0,1.05,0]});
  const R=new T.Group();R.position.set(0,1.45,0);H.add(R);add(R,Sp(.15,12),P.steel);const bl=[];for(let i=0;i<3;i++){const o=new T.Group();o.rotation.y=i*TAU/3;R.add(o);const b=add(o,B(4,.04,.28).translate(2.15,0,0),0x2b2b2e);bl.push(b)}
  const TR=new T.Group();TR.position.set(4.45,.55,.14);H.add(TR);for(let i=0;i<2;i++)add(TR,B(.07,1.1,.12),0x2b2b2e,{r:[0,0,i*Math.PI/2]});
