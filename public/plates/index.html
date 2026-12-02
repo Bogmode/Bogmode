@@ -276,11 +276,17 @@ build(g){
  const spk=add(g,Sp(.18,12),0,{mat:new T.MeshBasicMaterial({color:0xffd24a}),p:[0,-1.38,-.45]});
  const hr=new Float32Array(360);for(let i=0;i<3000;i++){const [x,y]=cp(i/3000*TAU,R);const d=(Math.round(Math.atan2(y,x)*180/Math.PI)+360)%360;hr[d]=Math.hypot(x,y)}
  const PC=[0x8f897e,0x8fbf9a,0x5e9670,0xe0742f],PN=['exhaust — shrinking, pushing burnt gas out of the port','intake — growing, drawing fresh mixture in','compression — shrinking, squeezing the charge toward the plugs','power — the plugs fire and the expanding gas pushes the rotor round'];
- const puffs=[0,1,2].map(()=>add(g,Sp(1,16),0,{mat:matU(0xffffff,.55),edges:false}));
+ const NA=26,NB=26,NP=NA+NB,cham=[0,1,2].map(()=>{const gg=new T.BufferGeometry();gg.setAttribute('position',new T.BufferAttribute(new Float32Array(NP*9),3));const m=new T.Mesh(gg,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide}));m.position.z=-.14;m.frustumCulled=false;m.renderOrder=3;g.add(m);return m});
+ const cring=[],ctr=[0,0];
  return{labels:[['Rotor',V(-.7,.4,0)],['Housing (trochoid)',V(-2.1,-.6,0)],['Intake port',ports[0]],['Exhaust port',ports[1]],['Spark plugs',plugs[1]],['Eccentric shaft (3× speed)',arm]],
  update(t){const f=t*.7,cx=e*Math.cos(3*f),cy=e*Math.sin(3*f);rotor.position.set(cx,cy,0);rotor.rotation.z=f;arm.rotation.z=3*f;let fire=false,s0='',q0=0;
-  puffs.forEach((m,k)=>{const a=f+k*TAU/3+Math.PI/3,mx=cx+1.02*Math.cos(a),my=cy+1.02*Math.sin(a),ps=Math.atan2(my,mx),deg=((ps*180/Math.PI)%360+360)%360,gap=Math.max(.02,hr[Math.round(deg)%360]-Math.hypot(mx,my)),q=Math.floor(deg/90);
-   m.position.set(mx+Math.cos(ps)*gap/2,my+Math.sin(ps)*gap/2,-.45);m.rotation.z=ps;m.scale.set(gap*.48,.7,.22);m.material.color.setHex(PC[q]);if(deg>266&&deg<284)fire=true;if(k===0){s0=PN[q];q0=[3,0,1,2][q]}});
+  const cf=Math.cos(f),sf=Math.sin(f),rw=(x,y)=>[cx+x*cf-y*sf,cy+x*sf+y*cf];
+  cham.forEach((m,k)=>{cring.length=0;const t0=f+k*TAU/3,t1=f+(k+1)*TAU/3;for(let i=0;i<NA;i++)cring.push(cp(t0+(t1-t0)*i/(NA-1),R));
+   const a0=(k+1)*TAU/3,a2=k*TAU/3,am=k*TAU/3+Math.PI/3,P0=[R*.995*Math.cos(a0),R*.995*Math.sin(a0)],P2=[R*.995*Math.cos(a2),R*.995*Math.sin(a2)],Cc=[1.2*Math.cos(am),1.2*Math.sin(am)];
+   for(let i=0;i<NB;i++){const u=i/(NB-1),w0=(1-u)*(1-u),w1=2*(1-u)*u,w2=u*u;cring.push(rw(w0*P0[0]+w1*Cc[0]+w2*P2[0],w0*P0[1]+w1*Cc[1]+w2*P2[1]))}
+   ctr[0]=0;ctr[1]=0;cring.forEach(p=>{ctr[0]+=p[0]/NP;ctr[1]+=p[1]/NP});const pa=m.geometry.attributes.position;
+   for(let i=0;i<NP;i++){const p=cring[i],q2=cring[(i+1)%NP];pa.setXYZ(i*3,ctr[0],ctr[1],0);pa.setXYZ(i*3+1,p[0],p[1],0);pa.setXYZ(i*3+2,q2[0],q2[1],0)}pa.needsUpdate=true;
+   const deg=((Math.atan2(ctr[1],ctr[0])*180/Math.PI)%360+360)%360,q=Math.floor(deg/90);m.material.color.setHex(PC[q]);m.material.opacity=q===3?.75:.6;if(deg>266&&deg<284)fire=true;if(k===0){s0=PN[q];q0=[3,0,1,2][q]}});
   spk.visible=fire;return['Marked chamber (●): '+s0,q0]}}}},
 
 {id:'dynamo',title:'Electric generator (dynamo)',sec:'Electricity',ref:'Book entry: Electric Generator, p. 64',
@@ -343,7 +349,7 @@ lede:'A lens gathers the light from each point of the subject and brings it back
 body:['Rays from the top of the subject cross in the lens and meet below the axis, so the image on the film is upside down. Only at one lens-to-film distance do all the rays from a point meet exactly; anywhere else they spread into a blur.','The nearer the subject, the farther behind the lens its image forms, so focusing moves the lens forward for close subjects and back for distant ones. The iris diaphragm sets how wide the bundle of rays is, and with it how much light reaches the film.'],
 key:'1/f = 1/subject distance + 1/image distance.',ground:false,cam:{p:[-1,2.2,11],t:[-1.1,0,0]},
 build(g){
- const f=1.4;add(g,B(3.6,2.8,2.4),0x3a3732,{op:.1,p:[1.4,0,0],edges:true});const film=add(g,B(.05,2.2,2),P.cream,{p:[3.08,0,0]});
+ const f=1.4;add(g,B(3.6,2.8,.12),0x2b2b2e,{p:[1.4,0,-1.2]});add(g,B(3.6,.14,2.4),P.steel,{p:[1.4,1.43,0]});add(g,B(3.6,.14,2.4),P.steel,{p:[1.4,-1.43,0]});add(g,B(.14,2.8,2.4),0x2b2b2e,{p:[3.36,0,0]});add(g,B(1.3,.55,1.3),P.steel,{p:[1.6,1.78,-.1]});add(g,Cy(.12,.12,.16,16),P.dark,{p:[2.7,1.58,.6]});add(g,Cy(.3,.3,2,24),P.brass,{p:[3.18,0,-.95]});add(g,Cy(.26,.26,2,24),P.steel,{p:[3.18,0,.95]});add(g,B(.02,2,1.9),0x5a3a28,{p:[3.13,0,0]});const film=add(g,B(.05,2.2,2),P.cream,{p:[3.08,0,0]});
  const lg=new T.Group();g.add(lg);add(lg,Sp(1,32).scale(.24,1.05,1.05),0,{mat:matU(0xa9cfd8,.45),edges:false});add(lg,new T.TorusGeometry(1.05,.04,8,40).rotateY(Math.PI/2),P.dark);
  const iris=add(lg,new T.RingGeometry(.86,1.28,36).rotateY(Math.PI/2),P.ink,{p:[-.38,0,0]});halfSolid(lg,[[1.1,-.55],[1.25,-.55],[1.25,.5],[1.1,.5]],P.dark,{axis:'x'});
  const mk=c=>{const o=new T.Group();add(o,Cy(.08,.08,.9,10).translate(0,.45,0),c);add(o,Cy(0,.22,.34,14),c,{p:[0,1.05,0]});return o};
