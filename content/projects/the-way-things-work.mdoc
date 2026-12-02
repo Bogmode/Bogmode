@@ -1,0 +1,41 @@
+---
+division: lab
+title: The Way Things Work
+summary: Twenty-four machines from a 1967 encyclopedia, rebuilt as live 3D cutaways you can turn, slow down and read part by part.
+category: interactive
+status: live
+featured: false
+order: 12
+year: 2026
+role: Solo — concept, design, build, copy
+stack:
+  - three.js
+  - WebGL
+  - procedural geometry and textures
+links:
+  live: 'https://bogmode.ca/plates'
+  repo: 'https://github.com/Bogmode/the-way-things-work'
+  video: ''
+related:
+  - scales-of-existence
+notes: |
+  Self-contained static page in public/plates, served at /plates by a Next rewrite. Follows the site skin (bm-skin).
+  TODO: record a 30s screen capture.
+---
+
+## The problem
+
+Machines are easy to use and hard to picture. A diagram in a book is frozen, so you never see the valve open at the moment the piston turns.
+
+## What I built
+
+A catalogue of animated plates following the entries of *The Way Things Work* (1967). Each machine is built from code as a cutaway: engines, gearboxes, brakes, a jet, a rocket, a ship's propeller.
+
+- Every plate runs its real cycle and names the current step (intake, compression, power, exhaust).
+- Parts are labelled on the drawing; you can turn, zoom, slow to ¼× or pause.
+- The ratios are real where it matters: gear speeds, rack-and-pinion steering geometry, slider-crank motion.
+- Drawings and explanations are original; only the list of entries comes from the book.
+
+## Outcome
+
+TODO — which plates people open most, what to add next.

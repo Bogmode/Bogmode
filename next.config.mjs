@@ -11,6 +11,8 @@ const nextConfig = {
     { source: "/fuel/:path*", destination: "https://bogmode.github.io/human-fuel/:path*" },
     // Scales of Existence is a self-contained static page in public/scales.
     { source: "/scales", destination: "/scales/index.html" },
+    // The Way Things Work plates: self-contained static page in public/plates (source: Bogmode/the-way-things-work).
+    { source: "/plates", destination: "/plates/index.html" },
   ]; },
   async headers() { return [{ source: "/:path*", headers: [
     { key: "X-Content-Type-Options", value: "nosniff" },
