@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" class="bm" data-skin="asiimov">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Way Things Work — Animated Plates · БОГMODE</title>
+<meta name="description" content="Twenty-four machines from the 1967 illustrated encyclopedia, rebuilt as live 3D cutaways you can turn, slow down and read part by part.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try{var s=localStorage.getItem('bm-skin');if(['asiimov','vulcan','manticore','donatello','mono'].indexOf(s)>-1)document.documentElement.dataset.skin=s}catch(e){}</script>
+<style>
+/* VOICE: a БОГMODE lab exhibit — calm, precise, one machine at a time.
+   IDEA: an engineer's specimen plate pinned inside the БОГMODE frame (corner brackets, faint grid, grain).
+   PICTURE: the live 3D cutaway fills a large stage; status and controls sit on quiet panels.
+   COLOUR and TYPE: the site's five skins and CSS variables; Space Grotesk display, Inter body, JetBrains Mono caps labels.
+   LAYOUT: centred title, full-width stage, two text columns, plate carousel. Zero radius. */
+.bm{--paper:#EDEDE8;--panel:#F7F6F2;--ink:#131317;--block:#16161A;--muted:#6E6D66;--line:#CFCCC3;--accent:#FF5A1F;--accent-ink:#131317;--glow:rgba(255,90,31,.16);
+ --stage:radial-gradient(110% 85% at 50% 30%,#FBFAF7 0%,#EFEEE9 55%,#E2E0D9 100%);--hud:rgba(247,246,242,.78);
+ --display:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+.bm[data-skin=vulcan]{--accent:#05B6CB;--glow:rgba(5,182,203,.18)}
+.bm[data-skin=manticore]{color-scheme:dark;--paper:#25282a;--panel:#303537;--ink:#f0f4e8;--block:#191c1e;--muted:#b6c0ae;--line:#50594e;--accent:#cbff38;--accent-ink:#19200b;--glow:#cbff3829}
+.bm[data-skin=donatello]{color-scheme:dark;--paper:#1d1726;--panel:#2a2135;--ink:#fff4fd;--block:#120e18;--muted:#d9c8e3;--line:#57406a;--accent:#ff9be3;--accent-ink:#2a0f25;--glow:#ff9be330}
+.bm[data-skin=mono]{color-scheme:dark;--paper:#0e0e0e;--panel:#171717;--ink:#ededeb;--block:#060606;--muted:#8d8d8a;--line:#2e2e2d;--accent:#ffffff;--accent-ink:#0e0e0e;--glow:rgba(255,255,255,.07)}
+.bm:is([data-skin=manticore],[data-skin=donatello],[data-skin=mono]){--stage:radial-gradient(110% 85% at 50% 28%,#1b1b1f 0%,#0e0e10 60%,#08080a 100%);--hud:rgba(14,14,16,.72)}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+.bm::after{content:"";position:fixed;inset:-60px;z-index:90;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.bm:is([data-skin=manticore],[data-skin=donatello],[data-skin=mono])::after{opacity:.13;mix-blend-mode:screen;filter:invert(1)}
+@media (prefers-reduced-motion:no-preference){.bm::after{animation:grain .9s steps(5) infinite}}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-18px,12px)}40%{transform:translate(14px,-20px)}60%{transform:translate(-10px,-8px)}80%{transform:translate(20px,16px)}100%{transform:translate(0,0)}}
+.grid-bg{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;opacity:.25;-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 75%)}
+.frame{position:fixed;inset:14px;pointer-events:none;z-index:40}.frame span{position:absolute;width:18px;height:18px;border:2px solid var(--accent)}
+.frame .tl{top:0;left:0;border-right:0;border-bottom:0}.frame .tr{top:0;right:0;border-left:0;border-bottom:0}.frame .bl{bottom:0;left:0;border-right:0;border-top:0}.frame .br{bottom:0;right:0;border-left:0;border-top:0}
+button{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid transparent;min-height:40px;min-width:40px;padding:0 12px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+button:hover{border-color:var(--accent);color:var(--accent)}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,22px);position:relative;z-index:1}
+nav{position:sticky;top:0;z-index:30;background:var(--block);color:#EFEFEA;border-bottom:2px solid var(--accent)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:54px;gap:12px}
+.mark{font:700 17px/1 var(--mono);letter-spacing:.02em;color:#EFEFEA;text-decoration:none;display:flex;gap:9px;align-items:center}.mark .cy{color:var(--accent)}
+.mark .g{display:none}.mark:hover .n{display:none}.mark:hover .g{display:inline;animation:gl .35s steps(2) 2}
+@keyframes gl{0%{transform:translate(1px,0);text-shadow:-2px 0 #05B6CB,2px 0 #FF5A1F}50%{transform:translate(-1px,1px);text-shadow:2px 0 #05B6CB,-2px 0 #FF5A1F}100%{transform:none;text-shadow:none}}
+.skins{display:flex;gap:6px;align-items:center}.skins button{min-width:0;min-height:0;width:18px;height:18px;padding:0;border:1px solid #3a3a3e}
+.skins button[aria-pressed=true]{outline:1px solid #EFEFEA;outline-offset:2px}
+.hero{text-align:center;padding:clamp(52px,8vw,100px) 0 clamp(26px,4vw,40px)}
+.eyebrow{font:500 12px/1.2 var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+h1{font:700 clamp(40px,6.4vw,74px)/.98 var(--display);letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
+.sub{font-size:clamp(17px,1.8vw,19px);color:var(--muted);max-width:42ch;margin:0 auto;line-height:1.5}
+.plate-head{text-align:center;margin:0 auto 24px;max-width:740px}
+h2{font:600 clamp(28px,3.8vw,44px)/1.04 var(--display);letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
+.lede{font-size:17px;color:var(--muted);margin:0;line-height:1.5}
+.stage{position:relative;height:clamp(440px,70vh,720px);background:var(--stage);overflow:hidden;touch-action:pan-y;cursor:grab;border:1px solid var(--line)}
+.stage:active{cursor:grabbing}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;opacity:.28;-webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 55%,transparent 30%,#000 90%);mask-image:radial-gradient(ellipse 75% 70% at 50% 55%,transparent 30%,#000 90%)}
+.stage .br4 span{position:absolute;width:16px;height:16px;border:2px solid var(--accent);z-index:3;pointer-events:none}
+.stage .br4 .tl{top:10px;left:10px;border-right:0;border-bottom:0}.stage .br4 .tr{top:10px;right:10px;border-left:0;border-bottom:0}.stage .br4 .bl{bottom:10px;left:10px;border-right:0;border-top:0}.stage .br4 .br{bottom:10px;right:10px;border-left:0;border-top:0}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .5s ease}
+.hud{position:absolute;left:24px;top:24px;max-width:min(430px,calc(100% - 48px));padding:12px 14px;z-index:2;background:var(--hud);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid var(--line);border-left:2px solid var(--accent)}
+.status{margin:0;font:500 14px/1.45 var(--body);min-height:2.9em}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0;padding:0;list-style:none}
+.steps li{font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;color:var(--muted);border:1px solid var(--line);transition:background .3s,color .3s}
+.steps li.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.steps[hidden]{display:none}
+.count{position:absolute;right:28px;top:26px;font:500 11px/1 var(--mono);letter-spacing:.08em;color:var(--muted);z-index:2;pointer-events:none}
+.bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;z-index:2;max-width:calc(100% - 32px);overflow-x:auto;scrollbar-width:none;background:var(--hud);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line)}
+.bar .sep{width:1px;height:20px;background:var(--line);margin:0 4px;flex:none}.bar button{flex:none}.sp{display:contents}
+.lbls{position:absolute;inset:0;pointer-events:none;z-index:1}
+.lbls svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.lbls line{stroke:var(--ink);stroke-opacity:.45;stroke-width:1}
+.lb{position:absolute;left:0;top:0;font:500 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);white-space:nowrap;padding:6px 8px;background:var(--hud);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line)}
+.dt{position:absolute;left:0;top:0;width:8px;height:8px;background:var(--accent);box-shadow:0 0 0 2px var(--paper)}
+.lbls.off{display:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.text{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);padding:clamp(34px,5vw,54px) 0 clamp(52px,7vw,88px)}
+.body p{margin:0 0 14px;line-height:1.65}
+.key{margin:0;font:600 clamp(23px,2.5vw,30px)/1.16 var(--display);letter-spacing:-.02em}
+.key span{display:block;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.ref{margin:18px 0 0;font:400 11px/1.5 var(--mono);color:var(--muted)}
+.idx{border-top:1px solid var(--line);padding:clamp(38px,6vw,60px) 0 8px}
+.idx-h{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.idx h3{font:600 22px/1.1 var(--display);letter-spacing:-.01em;margin:0}.idx h3 small{font:500 11px var(--mono);color:var(--muted);letter-spacing:.06em;margin-left:10px}
+.arrows{display:flex;gap:6px}.arrows button{border-color:var(--line);width:44px;padding:0}
+.grid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 24px;scrollbar-width:none}
+.card{flex:0 0 clamp(210px,24vw,250px);scroll-snap-align:start;display:flex;flex-direction:column;text-align:left;padding:0;min-height:0;background:var(--panel);border:1px solid var(--line);overflow:hidden;text-transform:none;letter-spacing:0;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-2px);border-color:var(--accent);color:var(--ink)}
+.card img,.card .ph{width:100%;aspect-ratio:3/2;display:block;background:var(--stage);object-fit:cover}
+.card div{padding:12px 14px 14px;font:600 15px/1.25 var(--display)}
+.card small{display:block;font:500 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.card[aria-current=true]{border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+footer{color:var(--muted);font:400 11px/1.6 var(--mono);padding:26px 0 54px}
+footer a{color:var(--muted)}
+@media(max-width:820px){.text{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stage{height:clamp(420px,120vw,560px)}.hud{left:12px;top:12px;padding:10px 12px}.status{font-size:13px;min-height:0}.count{display:none}.bar{bottom:12px}.sp{display:none}.frame{inset:8px}}
+</style>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div><div class="frame" aria-hidden="true"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+<nav><div class="wrap"><a class="mark" href="/" aria-label="БОГMODE home"><span class="n">БОГ</span><span class="g">GOD</span><span class="cy" style="margin-left:-9px">MODE</span></a>
+ <div class="skins" role="group" aria-label="Skin"><button data-skin="asiimov" style="background:#FF5A1F" aria-label="Asiimov skin" title="Asiimov"></button><button data-skin="vulcan" style="background:#05B6CB" aria-label="Vulcan skin" title="Vulcan"></button><button data-skin="manticore" style="background:#cbff38" aria-label="Manticore skin" title="Manticore"></button><button data-skin="donatello" style="background:#ff9be3" aria-label="Donatello skin" title="Donatello"></button><button data-skin="mono" style="background:#ffffff" aria-label="Mono skin" title="Mono"></button></div></div></nav>
+<header class="hero wrap"><p class="eyebrow">Lab / interactive · 24 plates</p><h1>The Way Things Work</h1><p class="sub">Twenty-four machines from the 1967 encyclopedia, rebuilt as live cutaways.</p></header>
+<main class="wrap">
+ <section>
+  <div class="plate-head"><p class="eyebrow" id="sec"></p><h2 id="tt"></h2><p class="lede" id="lede"></p></div>
+  <div class="stage" id="stage"><canvas id="cv"></canvas><div class="lbls" id="lbls"></div><div class="br4" aria-hidden="true"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+   <div class="hud"><p class="status" id="st" aria-live="polite"></p><ol class="steps" id="steps" aria-label="Cycle"></ol></div>
+   <div class="count" id="pn"></div>
+   <div class="bar">
+    <button id="prev" aria-label="Previous plate">‹</button><button id="play" aria-label="Pause">❚❚</button><span class="sep"></span>
+    <span class="sp"><button data-s="0.25">¼×</button><button data-s="0.5">½×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2">2×</button><span class="sep"></span></span>
+    <button id="lab" aria-pressed="true">Labels</button><button id="rv" aria-label="Reset view">Reset</button><span class="sep"></span><button id="next" aria-label="Next plate">›</button>
+   </div>
+   <div class="loading" id="ld">Loading plates…</div></div>
+  <div class="text"><div class="body" id="bd"></div><div><p class="key" id="key"></p><p class="ref" id="ref"></p></div></div>
+ </section>
+ <section class="idx"><div class="idx-h"><h3>All plates<small>24 / ~285</small></h3><div class="arrows"><button id="gl" aria-label="Scroll plates left">‹</button><button id="gr" aria-label="Scroll plates right">›</button></div></div><div class="grid" id="grid"></div></section>
+ <footer>Drawings and explanations are original; the selection and order follow the contents of <i>The Way Things Work</i> (Simon and Schuster, 1967). Drag a drawing to turn it, scroll to zoom.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const T=THREE,TAU=Math.PI*2,V=(x,y,z)=>new T.Vector3(x,y,z),Y=V(0,1,0);
+const frac=x=>x-Math.floor(x),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+T.ColorManagement.legacyMode=false;
+const P={ink:0x1d1d1f,blue:0x3f7fc4,sky:0xbcd6ea,mus:0xf2b23a,red:0xf0564a,steel:0xc8cbd0,dark:0x86888e,cop:0xd2894f,cream:0xf4f1ea,green:0x86c79a,water:0x5aa9e6,brass:0xdcb45c};
+const METAL=new Set([0xc8cbd0,0x86888e,0xd2894f,0xdcb45c,0x6e706b]);
+const LM=new T.LineBasicMaterial({color:0x000000,transparent:true,opacity:.18});
+const GM=(()=>{const t=new T.DataTexture(new Uint8Array([72,150,225,255]),4,1,T.RedFormat);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
+const mats={};
+/* Procedural surface maps (no files): brushed metal, cast iron, orange-peel paint. Data textures, so no colour encoding. */
+const TX=(()=>{const mk=(w,h,draw,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=4;return t};
+ let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const brushed=mk(512,512,(x,w,h)=>{x.fillStyle='#7a7a7a';x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const y=r()*h,l=40+r()*260,g=90+r()*90|0;x.strokeStyle=`rgba(${g},${g},${g},${.25+r()*.35})`;x.lineWidth=.5+r()*1.2;const x0=r()*w;x.beginPath();x.moveTo(x0,y);x.lineTo(x0+l,y+(r()-.5)*1.5);x.stroke()}},[2,2]);
+ const noise=(x,w,h,base,amp,blobs)=>{const d=x.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=base+(r()-.5)*amp;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);for(let i=0;i<blobs;i++){const g=base+(r()-.5)*amp*1.4|0;x.fillStyle=`rgba(${g},${g},${g},.18)`;x.beginPath();x.arc(r()*w,r()*h,2+r()*14,0,7);x.fill()}x.filter='blur(1px)';x.drawImage(x.canvas,0,0);x.filter='none'};
+ const cast=mk(256,256,(x,w,h)=>noise(x,w,h,140,120,900),[3,3]);
+ const peel=mk(256,256,(x,w,h)=>{noise(x,w,h,128,60,0);x.filter='blur(2px)';x.drawImage(x.canvas,0,0);x.filter='none'},[4,4]);
+ return{brushed,cast,peel}})();
+const CAST=new Set([0x86888e,0x6e706b,0x55555c,0x3a3a3e,0x2f3a4a]),RUBBER=new Set([0x3b3833,0x2b2b2e,0x3a3732,0x6b4a3a]);
+const std=(c,o=1,x={})=>{const base={color:c,side:T.DoubleSide,transparent:o<1,opacity:o,depthWrite:o>=1};
+ if(o<1)return new T.MeshPhysicalMaterial(Object.assign(base,{roughness:.08,metalness:0,clearcoat:1,clearcoatRoughness:.05,ior:1.45,envMapIntensity:1.1},x));
+ if(CAST.has(c))return new T.MeshStandardMaterial(Object.assign(base,{roughness:.72,metalness:.45,roughnessMap:TX.cast,bumpMap:TX.cast,bumpScale:.035,envMapIntensity:.6},x));
+ if(METAL.has(c))return new T.MeshStandardMaterial(Object.assign(base,{roughness:.36,metalness:.82,roughnessMap:TX.brushed,bumpMap:TX.brushed,bumpScale:.012,envMapIntensity:.9},x));
+ if(RUBBER.has(c))return new T.MeshStandardMaterial(Object.assign(base,{roughness:.92,metalness:0,bumpMap:TX.cast,bumpScale:.02,envMapIntensity:.25},x));
+ return new T.MeshPhysicalMaterial(Object.assign(base,{roughness:.48,metalness:0,clearcoat:.65,clearcoatRoughness:.22,bumpMap:TX.peel,bumpScale:.01,envMapIntensity:.55},x))};
+const mat=(c,o=1)=>mats[c+'_'+o]||(mats[c+'_'+o]=std(c,o));
+const matU=(c,o=1,x={})=>std(c,o,x);
+const basic=(c,o=1)=>new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1});
+const hatches={};
+function hatch(c){if(hatches[c])return hatches[c];if(true)return hatches[c]=new T.MeshStandardMaterial({color:new T.Color(c).lerp(new T.Color(0xffffff),.1),roughness:.55,metalness:.3,roughnessMap:TX.brushed,bumpMap:TX.brushed,bumpScale:.01,side:T.DoubleSide,envMapIntensity:.7});const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.fillStyle='#'+new T.Color(c).multiplyScalar(.92).getHexString();x.fillRect(0,0,64,64);x.strokeStyle='rgba(42,36,28,.55)';x.lineWidth=1.4;for(let i=-64;i<128;i+=8){x.beginPath();x.moveTo(i,64);x.lineTo(i+64,0);x.stroke()}const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(1.6,1.6);return hatches[c]=new T.MeshToonMaterial({map:tx,gradientMap:GM,side:T.DoubleSide})}
+function add(par,geo,c,o={}){const m=new T.Mesh(geo,o.mat||mat(c,o.op??1));if(o.p)m.position.set(...o.p);if(o.r)m.rotation.set(...o.r);if(o.edges===true||(o.edges!==false&&(o.op??1)>=1&&!o.mat?.isMeshBasicMaterial))m.add(new T.LineSegments(new T.EdgesGeometry(geo,o.ea||28),LM));par.add(m);return m}
+const B=(w,h,d)=>new T.BoxGeometry(w,h,d),Cy=(a,b,h,s=28)=>new T.CylinderGeometry(a,b,h,s),Sp=(r,s=18)=>new T.SphereGeometry(r,s,Math.max(8,s/2|0));
+const CyX=(a,b,h,s)=>Cy(a,b,h,s).rotateZ(Math.PI/2),CyZ=(a,b,h,s)=>Cy(a,b,h,s).rotateX(Math.PI/2);
+function halfSolid(par,prof,c,o={}){const g=new T.Group(),pts=prof.map(([r,y])=>new T.Vector2(r,y));pts.push(pts[0].clone());add(g,new T.LatheGeometry(pts,40,Math.PI/2,Math.PI),c,{ea:40,op:o.op});if((o.op??1)>=1)for(const s of [1,-1])add(g,new T.ShapeGeometry(new T.Shape(prof.map(([r,y])=>new T.Vector2(s*r,y)))),0,{mat:hatch(c)});if(o.axis==='x')g.rotation.z=-Math.PI/2;if(o.p)g.position.set(...o.p);par.add(g);return g}
+const tubeP=(r,a,b,c,o)=>halfSolid(o.par,[[r,a],[r+.08,a],[r+.08,b],[r,b]],c,o);
+function link(m,a,b){const d=b.clone().sub(a),l=d.length();m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(Y,d.divideScalar(l||1))}
+function rod(par,r,c,o){return add(par,Cy(r,r,1,12),c,o)}
+function path(pts){const p=new T.CurvePath();for(let i=0;i<pts.length-1;i++)p.add(new T.LineCurve3(pts[i],pts[i+1]));return p}
+function tube(par,pts,r,c,o={}){return add(par,new T.TubeGeometry(o.smooth?new T.CatmullRomCurve3(pts):path(pts),o.seg||80,r,8),c,o)}
+function gearGeo(r,n,d,t=.11,hole=.12){const s=new T.Shape(),st=TAU/n;for(let i=0;i<n;i++){const a=i*st;[[r-t,a],[r+t,a+st*.2],[r+t,a+st*.45],[r-t,a+st*.65]].forEach(([q,b],j)=>{const x=q*Math.cos(b),y=q*Math.sin(b);i||j?s.lineTo(x,y):s.moveTo(x,y)})}if(hole){const h=new T.Path();h.absarc(0,0,hole,0,TAU,true);s.holes.push(h)}return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:8}).translate(0,0,-d/2)}
+function bevel(par,ro,ri,h,n,c){const g=new T.Group();add(g,Cy(ri,ro,h,32),c);const b=Math.atan((ro-ri)/h);for(let i=0;i<n;i++){const k=new T.Group();k.rotation.y=i/n*TAU;add(k,B(.11,h*1.05,.1),c,{p:[(ro+ri)/2+.04,0,0],r:[0,0,b]});g.add(k)}par.add(g);return g}
+function bulb(par,p){const g=new T.Group();g.position.set(...p);add(g,Cy(.16,.16,.3,16),P.steel,{p:[0,-.42,0]});add(g,Sp(.34,20),0xf4eedc,{op:.35});const fm=basic(0x6b5a3a),f=add(g,Sp(.09,10),0,{mat:fm});const hm=new T.MeshBasicMaterial({color:0xffc94a,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}),h=add(g,Sp(.75,20),0,{mat:hm});par.add(g);const a=new T.Color(0x6b5a3a),b=new T.Color(0xffe27a);return{g,set(k){fm.color.copy(a).lerp(b,k);hm.opacity=.42*k}}}
+function arrow(par,c,o={}){const g=new T.Group();add(g,Cy(.07,.07,1,12).translate(0,.5,0),c);const h=add(g,Cy(0,.2,.38,16),c);par.add(g);return{g,len(l){g.children[0].scale.y=Math.max(.01,l);h.position.y=l+.15}}}
+function inst(par,n,r,c,m){const im=new T.InstancedMesh(Sp(r,8),m||mat(c),n);im.instanceMatrix.setUsage(T.DynamicDrawUsage);par.add(im);return im}
+const dm=new T.Object3D();
+function setI(im,i,p,s=1){dm.position.copy(p);dm.scale.setScalar(s);dm.rotation.set(0,0,0);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)}
+function sliderCrank(th,r,L){const ps=r*Math.sin(th),pa=r*Math.cos(th);return{ps,pa,s:pa+Math.sqrt(L*L-ps*ps)}}
+
+/* ---------- 12 plates ---------- */
+const E=[
+{id:'piston-pump',title:'Piston pump',sec:'Pumps and pressure',ref:'Book entry: Pumps, p. 24',
+lede:'A piston pulls water in on one stroke and pushes it out on the next. Two one-way valves decide which way it can flow.',
+body:['As the crank lifts the piston, the space beneath it grows and its pressure falls. The air pressing on the water supply pushes water up the inlet, lifting the inlet flap, while the water above holds the outlet flap shut.','On the way down the piston squeezes the trapped water. The pressure slams the inlet flap closed and forces the outlet flap open, so the water can only go onward. Two simple flaps turn back-and-forth motion into one-way flow.'],
+key:'Changing volume plus one-way valves makes a pump.',steps:['Suction','Delivery'],cam:{p:[6,4.4,9.2],t:[0,2.7,0]},
+build(g){
+ halfSolid(g,[[1,0],[1.15,0],[1.15,3.3],[1,3.3]],P.steel);
+ halfSolid(g,[[0,-.16],[1.15,-.16],[1.15,0],[0,0]],P.dark);
+ for(const x of [-.45,.45])halfSolid(g,[[.24,-.85],[.32,-.85],[.32,-.16],[.24,-.16]],P.green,{p:[x,0,0]});
+ halfSolid(g,[[.24,-3.4],[.32,-3.4],[.32,-.6],[.24,-.6]],P.green,{axis:'x',p:[0,-.6,0]});
+ halfSolid(g,[[.24,.6],[.32,.6],[.32,3.4],[.24,3.4]],P.green,{axis:'x',p:[0,-.6,0]});
+ add(g,CyX(.23,.23,2.8,16),P.water,{op:.3,p:[-2,-.6,0]});add(g,CyX(.23,.23,2.8,16),P.water,{op:.3,p:[2,-.6,0]});
+ add(g,B(3.4,.3,2),P.dark,{p:[0,-1.05,-.2]});
+ const wm=matU(P.water,.32),water=add(g,Cy(.99,.99,1,32).translate(0,.5,0),0,{mat:wm,edges:false});
+ const fi=new T.Group();fi.position.set(-.7,.03,0);g.add(fi);const flapI=add(fi,B(.5,.05,.55),P.red,{p:[.25,0,0]});
+ const fo=new T.Group();fo.position.set(.2,-.2,0);g.add(fo);const flapO=add(fo,B(.5,.05,.55),P.red,{p:[.25,0,0]});
+ const piston=add(g,Cy(.98,.98,.4,32),P.red),prod=rod(g,.08,P.steel),cross=add(g,B(.4,.25,.4),P.mus),con=rod(g,.09,P.steel);
+ for(const x of [-.32,.32])add(g,B(.08,1.9,.4),P.steel,{p:[x,4.15,-.1]});
+ for(const x of [-1.35,1.35])add(g,B(.3,3,.3),P.dark,{p:[x,4.8,-.75]});add(g,B(3,.3,.3),P.dark,{p:[0,6.25,-.75]});
+ const crank=new T.Group();crank.position.set(0,6.2,0);g.add(crank);add(crank,CyZ(.95,.95,.18,36),P.mus,{p:[0,0,-.05]});const pin=add(crank,CyZ(.1,.1,.4,12),P.steel,{p:[0,-.7,.15]});add(g,CyZ(.14,.14,1.6,12),P.steel,{p:[0,6.2,-.5]});
+ const pin_=add(crank,Sp(.01),P.ink,{p:[0,-.7,.3],edges:false});
+ const pI=path([V(-3.2,-.6,0),V(-.45,-.6,0),V(-.45,.4,0)]),pO=path([V(.45,.3,0),V(.45,-.6,0),V(3.2,-.6,0)]);
+ const N=14,pm=inst(g,2*N,.075,0,matU(0x1f5f86));let oi=0,oo=0,last=null;
+ const py=th=>{const k=sliderCrank(th,.7,2.2);return 6.2-k.s-2.6};
+ return{labels:[['Crank',pin],['Piston',piston],['Inlet valve',flapI,'l'],['Outlet valve',flapO],['Water in',V(-3,-.6,0)],['Water out',V(3,-.6,0)]],
+ update(t){const th=t*2.2,k=sliderCrank(th,.7,2.2),y=6.2-k.s-2.6;crank.rotation.z=th;
+  piston.position.y=y;link(prod,V(0,y+.2,0),V(0,y+2.6,0));cross.position.y=y+2.6;link(con,V(.7*Math.sin(th),6.2-.7*Math.cos(th),.25),V(0,y+2.6,.25));
+  water.scale.y=y-.2;const up=py(th+.02)>y;const v=Math.abs(py(th+.02)-y)*30;
+  fi.rotation.z=up?Math.min(.9,v*.9):0;fo.rotation.z=up?0:-Math.min(.9,v*.9);
+  if(last!==null){const d=y-last;if(d>0)oi+=d*.22;else oo-=d*.22}last=y;
+  for(let i=0;i<N;i++){setI(pm,i,pI.getPointAt(frac(i/N+oi)));setI(pm,N+i,pO.getPointAt(frac(i/N+oo)))}pm.instanceMatrix.needsUpdate=true;
+  return [up?'Suction stroke — piston rising, inlet flap lifted, outlet held shut':'Delivery stroke — piston falling, outlet forced open, inlet slammed shut',up?0:1]}}}},
+
+{id:'steam-engine',title:'Double-acting steam engine',sec:'Heat engines',ref:'Book entry: Steam Engine, p. 42',
+lede:'Steam pushes the piston from alternate sides; the crank turns that push into rotation.',
+body:['Live steam enters the cylinder through a port uncovered by the slide valve and presses the piston along. At the same time the steam on the other side, its work done, escapes through the hollow of the valve to the exhaust.','An eccentric on the crankshaft drives the slide valve a quarter-turn ahead of the crank, so the steam is switched just before the piston reaches the end of its travel. The heavy flywheel carries the shaft past the two dead points where the connecting rod lines up with the crank.'],
+key:'One valve, two ports: every stroke is a power stroke.',steps:['Outstroke','Return stroke'],cam:{p:[2.6,4.2,10.5],t:[2.8,.2,0]},
+build(g){
+ halfSolid(g,[[.85,4.5],[1,4.5],[1,7.1],[.85,7.1]],P.steel,{axis:'x'});
+ halfSolid(g,[[.1,4.35],[1,4.35],[1,4.5],[.1,4.5]],P.dark,{axis:'x'});halfSolid(g,[[0,7.1],[1,7.1],[1,7.25],[0,7.25]],P.dark,{axis:'x'});
+ const live=matU(0xf3d37f,.55),ex=matU(0xb9b3a6,.3),ch=new T.CylinderGeometry(.84,.84,1,32).rotateZ(Math.PI/2).translate(.5,0,0);
+ const cL=add(g,ch,0,{mat:live,edges:false}),cR=add(g,ch,0,{mat:ex,edges:false});
+ const piston=add(g,CyX(.84,.84,.3,32),P.red),prod=add(g,CyX(.07,.07,2.6,12),P.steel);
+ add(g,B(2.6,.8,1.2),P.sky,{op:.2,p:[5.8,1.45,0],edges:true});
+ for(const x of [4.75,6.85])add(g,B(.24,.32,.6),P.dark,{p:[x,.95,0]});add(g,B(.3,.32,.6),P.dark,{p:[5.8,.95,0]});
+ const valve=add(g,B(1.05,.3,.7),P.mus),vrod=add(g,CyX(.05,.05,1.7,10),P.steel);
+ add(g,Cy(.18,.18,1,16),P.steel,{p:[5.3,2.35,0]});const exP=add(g,Cy(.16,.16,1,16),0x7a6f62,{p:[6.35,2.35,0]});
+ const fw=new T.Group();fw.position.z=-1.1;g.add(fw);add(fw,new T.TorusGeometry(1.9,.18,10,44),P.dark);add(fw,CyZ(.3,.3,.3,16),P.steel);for(let i=0;i<6;i++)add(fw,B(.12,1.9,.1).translate(0,.95,0),P.dark,{r:[0,0,i*Math.PI/3]});
+ add(g,CyZ(.15,.15,2.3,12),P.steel,{p:[0,0,-.3]});
+ const cr=new T.Group();cr.position.z=.15;g.add(cr);add(cr,B(1.25,.35,.15),P.mus,{p:[.45,0,0]});const pin=add(cr,CyZ(.1,.1,.35,12),P.steel,{p:[.9,0,.1]});
+ const ecc=add(g,CyZ(.45,.45,.15,24),P.cop),erod=rod(g,.05,P.steel),con=rod(g,.1,P.steel),cross=add(g,B(.4,.4,.5),P.mus);
+ for(const y of [-.28,.28])add(g,B(2.4,.08,.5),P.steel,{p:[3.2,y,.1]});
+ add(g,B(7,.3,2.4),P.dark,{p:[4.3,-2.35,-.3]});add(g,B(.5,2,.4),P.dark,{p:[0,-1.3,-.45]});add(g,B(.5,1.2,.9),P.dark,{p:[5.8,-1.6,-.2]});
+ return{labels:[['Flywheel',V(-1.4,1.4,-1.1)],['Crank',pin],['Connecting rod',con],['Crosshead',cross],['Piston',piston],['Slide valve',V(5.8,1.2,.35),'l'],['Steam in',V(5.3,2.8,0),'l'],['Exhaust',V(6.35,2.8,0)]],
+ update(t){const th=t*2,k=sliderCrank(th,.9,3.2),s=k.s,px=s+2.6;fw.rotation.z=th;cr.rotation.z=th;
+  piston.position.x=px;prod.position.x=s+1.3;cross.position.set(s,0,.1);link(con,V(.9*Math.cos(th),.9*Math.sin(th),.3),V(s,0,.3));
+  cL.position.x=4.5;cL.scale.x=px-.15-4.5;cR.position.x=px+.15;cR.scale.x=7.1-px-.15;
+  const vx=-.3*Math.sin(th);valve.position.set(5.8+vx,1.2,0);vrod.position.set(4.45+vx,1.2,0);
+  const e=V(-.3*Math.sin(th),.3*Math.cos(th),.6);ecc.position.copy(e);link(erod,e,V(3.6+vx,1.2,0));
+  const out=Math.sin(th)<0;cL.material=out?live:ex;cR.material=out?ex:live;
+  return [out?'Outstroke — live steam behind the piston drives it away from the crank; the far side exhausts':'Return stroke — valve has shifted, steam now enters at the far end and drives the piston back',out?0:1]}}}},
+
+{id:'four-stroke',title:'Four-stroke petrol engine',sec:'Motor vehicles',ref:'Book entry: Four-stroke Petrol Engine, p. 466',
+lede:'Intake, compression, power, exhaust: two turns of the crankshaft for every power stroke.',
+body:['Intake: the inlet valve opens and the falling piston draws in a mist of petrol and air. Compression: both valves close and the rising piston squeezes the charge into a small fraction of its volume.','Power: the spark plug fires, the burning gas expands and drives the piston down, the only stroke that delivers work. Exhaust: the exhaust valve opens and the rising piston pushes the burnt gas out. The camshaft turns at half crankshaft speed, so each valve opens once every two revolutions.'],
+key:'Suck, squeeze, bang, blow.',steps:['Intake','Compression','Power','Exhaust'],cam:{p:[5,4.2,8.6],t:[0,2.9,0]},
+build(g){
+ halfSolid(g,[[.82,1.9],[1,1.9],[1,3.95],[.82,3.95]],P.steel);halfSolid(g,[[.95,3.95],[1.2,3.95],[1.2,4.5],[.95,4.5]],P.dark);
+ add(g,B(1.9,.55,.9),P.dark,{p:[0,4.22,-.5]});
+ add(g,CyX(.2,.2,1,16),P.green,{p:[-1.45,4.2,0]});add(g,CyX(.2,.2,1,16),0x7a6f62,{p:[1.45,4.2,0]});
+ const gm=matU(0x9cc3a0,.45),gas=add(g,Cy(.81,.81,1,32).translate(0,.5,0),0,{mat:gm,edges:false});
+ const piston=add(g,Cy(.8,.8,.8,32),P.red),con=rod(g,.1,P.steel);
+ const valves=[-.42,.42].map(x=>{const v=new T.Group();v.position.x=x;add(v,Cy(.28,.2,.08,20),P.steel);add(v,Cy(.05,.05,1.45,8).translate(0,.72,0),P.steel);g.add(v);return v});
+ const plug=new T.Group();plug.position.set(0,4.45,0);g.add(plug);add(plug,Cy(.12,.12,.5,12),0xf2ecdd,{p:[0,.25,0]});add(plug,Cy(.16,.16,.15,6),P.steel,{p:[0,.05,0]});
+ const spk=add(g,Sp(.2,14),0,{mat:new T.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.95}),p:[0,3.85,0]});
+ add(g,CyX(.08,.08,1.6,10),P.steel,{p:[0,5.6,0]});
+ const cams=[-.42,.42].map(x=>{const c=new T.Group();c.position.set(x,5.6,0);add(c,CyX(.25,.25,.18,20),P.mus);add(c,B(.18,.24,.24),P.mus,{p:[0,-.24,0],r:[Math.PI/4,0,0]});g.add(c);return c});
+ const cr=new T.Group();g.add(cr);add(cr,CyZ(.2,.2,2.2,16),P.steel);for(const z of [-.3,.3]){add(cr,B(.5,1.1,.14),P.mus,{p:[0,.25,z]});add(cr,B(1.1,.45,.14),P.mus,{p:[0,-.38,z]})}const cpin=add(cr,CyZ(.13,.13,.6,12),P.steel,{p:[0,.7,0]});
+ add(g,B(2.8,2.3,.9),P.dark,{p:[0,-.2,-1]});
+ const C={i:new T.Color(0x9cc3a0),c:new T.Color(0x5e9670),p:new T.Color(0xe0742f),e:new T.Color(0x8a857c)};
+ const S=['Intake — piston falls, inlet valve open, petrol–air mixture drawn in','Compression — both valves shut, the rising piston squeezes the charge','Power — the spark ignites the charge; expanding gas drives the piston down','Exhaust — exhaust valve open, the rising piston pushes burnt gas out'];
+ return{labels:[['Spark plug',V(0,4.95,0)],['Inlet valve',valves[0],'l'],['Exhaust valve',valves[1]],['Camshaft (half speed)',cams[1]],['Piston',piston],['Connecting rod',con],['Crankshaft',cpin]],
+ update(t){const th=t*2.4,k=sliderCrank(th,.7,2.3),s=k.s,c=frac(th/(2*TAU))*2*TAU,st=Math.floor(c/Math.PI);
+  cr.rotation.z=-th;piston.position.y=s+.3;const top=s+.7;gas.position.y=top;gas.scale.y=3.95-top;link(con,V(k.ps,k.pa,0),V(0,s,0));
+  const li=st===0?.28*Math.sin(c):0,le=st===3?.28*Math.sin(c-3*Math.PI):0;valves[0].position.y=3.95-li;valves[1].position.y=3.95-le;
+  cams[0].rotation.x=th/2-Math.PI/4;cams[1].rotation.x=th/2-1.75*Math.PI;
+  const pw=c-2*Math.PI;spk.visible=pw>-.04&&pw<.3;
+  if(st===0){gm.color.copy(C.i);gm.opacity=.4}else if(st===1){gm.color.copy(C.i).lerp(C.c,(c-Math.PI)/Math.PI);gm.opacity=.4+.25*(c-Math.PI)/Math.PI}else if(st===2){gm.color.copy(C.p).lerp(C.e,clamp(pw/Math.PI,0,1));gm.opacity=.75-.25*pw/Math.PI}else{gm.color.copy(C.e);gm.opacity=.45}
+  return [S[st],st]}}}},
+
+{id:'wankel',title:'Rotary piston engine (Wankel)',sec:'Motor vehicles',ref:'Book entry: Rotary Piston Engine, p. 472',
+lede:'A three-cornered rotor turning in a waisted oval housing does the work of pistons, with no back-and-forth motion.',
+body:['The rotor’s three tips stay in contact with the housing wall, sealing off three separate chambers. As the rotor turns, each chamber grows and shrinks in turn, giving intake, compression, power and exhaust in the same order as a piston engine.','The rotor rides on an eccentric of the output shaft and is guided by a fixed gear, so the shaft makes three turns for each turn of the rotor. Every face fires once per rotor revolution.'],
+key:'Three chambers, three power strokes per rotor turn.',steps:['Intake','Compression','Power','Exhaust'],cam:{p:[1.1,.9,7.4],t:[0,0,-.4]},
+build(g){
+ const R=1.7,e=.28,cp=(t,r)=>[e*Math.cos(3*t)+r*Math.cos(t),e*Math.sin(3*t)+r*Math.sin(t)];
+ const ring=(r,n)=>{const a=[];for(let i=0;i<n;i++)a.push(new T.Vector2(...cp(i/n*TAU,r)));return a};
+ const so=new T.Shape(ring(R+.55,160)),hole=new T.Path(ring(R+.02,220).reverse());so.holes.push(hole);
+ const rim=new T.ExtrudeGeometry(so,{depth:.9,bevelEnabled:false}).translate(0,0,-.9);add(g,rim,0,{mat:[hatch(P.steel),mat(P.steel)]}).add(new T.LineSegments(new T.EdgesGeometry(rim,30),LM));
+ add(g,new T.ExtrudeGeometry(new T.Shape(ring(R+.55,160)),{depth:.1,bevelEnabled:false}).translate(0,0,-1),0xd9cfb6);
+ const rs=new T.Shape(),Vt=k=>new T.Vector2(R*.995*Math.cos(k*TAU/3),R*.995*Math.sin(k*TAU/3));rs.moveTo(Vt(0).x,Vt(0).y);
+ for(let k=0;k<3;k++){const a=k*TAU/3+Math.PI/3,c=Vt(k+1);rs.quadraticCurveTo(1.2*Math.cos(a),1.2*Math.sin(a),c.x,c.y)}
+ const rh=new T.Path();rh.absarc(0,0,.84,0,TAU,true);rs.holes.push(rh);
+ const rotor=new T.Group();g.add(rotor);add(rotor,new T.ExtrudeGeometry(rs,{depth:.7,bevelEnabled:false,curveSegments:16}).translate(0,0,-.8),P.mus);
+ add(rotor,new T.TorusGeometry(.84,.05,6,40),P.dark,{p:[0,0,-.1]});add(rotor,Sp(.1,10),P.ink,{p:[.95*Math.cos(Math.PI/3),.95*Math.sin(Math.PI/3),-.06]});
+ add(g,gearGeo(.5,16,.6),P.steel,{p:[0,0,-.45]});
+ add(g,CyZ(.2,.2,1.5,16),P.steel,{p:[0,0,-.1]});const arm=add(g,B(.7,.12,.08).translate(.3,0,0),P.red,{p:[0,0,.62]});
+ const ports=[[125,P.green],[55,0x7a6f62]].map(([d,c])=>{const a=d*Math.PI/180,m=add(g,Cy(.24,.24,1,16),c,{p:[2.35*Math.cos(a),2.35*Math.sin(a),-.45]});m.rotation.z=a-Math.PI/2;return m});
+ const plugs=[262,278].map(d=>{const a=d*Math.PI/180,m=add(g,Cy(.09,.09,.9,10),0xf2ecdd,{p:[1.95*Math.cos(a),1.95*Math.sin(a),-.45]});m.rotation.z=a-Math.PI/2;return m});
+ const spk=add(g,Sp(.18,12),0,{mat:new T.MeshBasicMaterial({color:0xffd24a}),p:[0,-1.38,-.45]});
+ const hr=new Float32Array(360);for(let i=0;i<3000;i++){const [x,y]=cp(i/3000*TAU,R);const d=(Math.round(Math.atan2(y,x)*180/Math.PI)+360)%360;hr[d]=Math.hypot(x,y)}
+ const PC=[0x8f897e,0x8fbf9a,0x5e9670,0xe0742f],PN=['exhaust — shrinking, pushing burnt gas out of the port','intake — growing, drawing fresh mixture in','compression — shrinking, squeezing the charge toward the plugs','power — the plugs fire and the expanding gas pushes the rotor round'];
+ const NA=26,NB=26,NP=NA+NB,cham=[0,1,2].map(()=>{const gg=new T.BufferGeometry();gg.setAttribute('position',new T.BufferAttribute(new Float32Array(NP*9),3));const m=new T.Mesh(gg,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide}));m.position.z=-.14;m.frustumCulled=false;m.renderOrder=3;g.add(m);return m});
+ const cring=[],ctr=[0,0];
+ return{labels:[['Rotor',V(-.7,.4,0)],['Housing (trochoid)',V(-2.1,-.6,0)],['Intake port',ports[0]],['Exhaust port',ports[1]],['Spark plugs',plugs[1]],['Eccentric shaft (3× speed)',arm]],
+ update(t){const f=t*.7,cx=e*Math.cos(3*f),cy=e*Math.sin(3*f);rotor.position.set(cx,cy,0);rotor.rotation.z=f;arm.rotation.z=3*f;let fire=false,s0='',q0=0;
+  const cf=Math.cos(f),sf=Math.sin(f),rw=(x,y)=>[cx+x*cf-y*sf,cy+x*sf+y*cf];
+  cham.forEach((m,k)=>{cring.length=0;const t0=f+k*TAU/3,t1=f+(k+1)*TAU/3;for(let i=0;i<NA;i++)cring.push(cp(t0+(t1-t0)*i/(NA-1),R));
+   const a0=(k+1)*TAU/3,a2=k*TAU/3,am=k*TAU/3+Math.PI/3,P0=[R*.995*Math.cos(a0),R*.995*Math.sin(a0)],P2=[R*.995*Math.cos(a2),R*.995*Math.sin(a2)],Cc=[1.2*Math.cos(am),1.2*Math.sin(am)];
+   for(let i=0;i<NB;i++){const u=i/(NB-1),w0=(1-u)*(1-u),w1=2*(1-u)*u,w2=u*u;cring.push(rw(w0*P0[0]+w1*Cc[0]+w2*P2[0],w0*P0[1]+w1*Cc[1]+w2*P2[1]))}
+   ctr[0]=0;ctr[1]=0;cring.forEach(p=>{ctr[0]+=p[0]/NP;ctr[1]+=p[1]/NP});const pa=m.geometry.attributes.position;
+   for(let i=0;i<NP;i++){const p=cring[i],q2=cring[(i+1)%NP];pa.setXYZ(i*3,ctr[0],ctr[1],0);pa.setXYZ(i*3+1,p[0],p[1],0);pa.setXYZ(i*3+2,q2[0],q2[1],0)}pa.needsUpdate=true;
+   const deg=((Math.atan2(ctr[1],ctr[0])*180/Math.PI)%360+360)%360,q=Math.floor(deg/90);m.material.color.setHex(PC[q]);m.material.opacity=q===3?.75:.6;if(deg>266&&deg<284)fire=true;if(k===0){s0=PN[q];q0=[3,0,1,2][q]}});
+  spk.visible=fire;return['Marked chamber (●): '+s0,q0]}}}},
+
+{id:'dynamo',title:'Electric generator (dynamo)',sec:'Electricity',ref:'Book entry: Electric Generator, p. 64',
+lede:'Turn a coil of wire inside a magnetic field and a current flows in it.',
+body:['As the coil turns between the poles, the amount of magnetic field passing through it rises and falls. Every change drives electrons along the wire, and the faster the change, the higher the voltage. It peaks when the coil sides cut straight across the field lines and drops to nothing as they slide along them.','Left alone the current would reverse every half-turn. The split-ring commutator swaps the coil’s connections to the brushes at exactly that moment, so the lamp always receives current the same way round: pulsing, but direct.'],
+key:'Moving wire + magnetic field = voltage.',cam:{p:[4.2,3.6,8],t:[0,.75,.6]},
+build(g){
+ add(g,B(1.2,2.6,2.8),P.red,{p:[-2.1,-.1,0]});add(g,B(1.2,2.6,2.8),P.blue,{p:[2.1,-.1,0]});add(g,B(5.4,.45,2.8),P.dark,{p:[0,-1.65,0]});
+ const fl=new T.Group();g.add(fl);for(const y of [-.8,0,.8])for(const z of [-.9,0,.9]){add(fl,CyX(.012,.012,3,4),0xffffff,{op:.35});fl.children.at(-1).position.set(0,y,z);add(fl,Cy(0,.06,.16,8).rotateZ(-Math.PI/2),P.ink,{op:.5,p:[.6,y,z]})}
+ const coil=new T.Group();g.add(coil);for(let k=0;k<3;k++){const y=(k-1)*.07;for(const x of [-1.05,1.05])add(coil,B(.07,.07,2.4),P.cop,{p:[x,y,0]});for(const z of [-1.2,1.2])add(coil,B(2.17,.07,.07),P.cop,{p:[0,y,z]})}
+ add(coil,CyZ(.08,.08,4.4,10),P.steel,{p:[0,0,.6]});
+ const cm=new T.Group();cm.position.z=1.95;coil.add(cm);for(const s of [0,Math.PI])add(cm,new T.CylinderGeometry(.3,.3,.5,24,1,false,s+.18,Math.PI-.36).rotateX(Math.PI/2),P.cop);
+ add(coil,B(.05,.05,.8),P.cop,{p:[.22,.12,1.55]});add(coil,B(.05,.05,.8),P.cop,{p:[-.22,-.12,1.55]});
+ const br=[-.45,.45].map(x=>add(g,B(.25,.2,.3),0x3a3732,{p:[x,0,1.95]}));
+ tube(g,[V(.58,0,1.95),V(1.4,.3,2.3),V(1.2,2.3,2.4),V(.18,2.5,2.4)],.03,P.cop,{smooth:true,edges:false});tube(g,[V(-.58,0,1.95),V(-1.4,.3,2.3),V(-1.2,2.3,2.4),V(-.18,2.5,2.4)],.03,P.cop,{smooth:true,edges:false});
+ const lamp=bulb(g,[0,2.95,2.4]);
+ return{labels:[['N pole',V(-2.1,1.2,1.4)],['S pole',V(2.1,1.2,1.4)],['Rotating coil',V(1.05,0,-.6)],['Commutator',cm,'l'],['Brushes',br[1]],['Lamp',V(.35,3.1,2.4)],['Magnetic field',V(-.4,.8,.9)]],
+ update(t){const th=t*1.6;coil.rotation.z=th;const k=Math.abs(Math.cos(th));lamp.set(k);
+  return`Output ${Math.round(k*100)}% — `+(k>.7?'coil sides cutting straight across the field':k<.25?'coil sides sliding along the field; commutator switching over':'coil sides cutting the field at a slant')}}}},
+
+{id:'transformer',title:'Transformer',sec:'Electricity',ref:'Book entry: Transformer, p. 92',
+lede:'Alternating current in one coil makes a changing magnetism that induces a current in a second coil, with no wire between them.',
+body:['The primary coil’s alternating current builds up a magnetic field, lets it collapse and builds it the other way, many times a second. The iron core guides that field round the loop and through the secondary coil.','The voltage induced in each coil is proportional to its number of turns. Fewer turns on the secondary step the voltage down and make more current available; more turns step it up. A steady current gives a steady field, and a steady field induces nothing, so transformers only work on alternating current.'],
+key:'Voltage ratio = turns ratio. Here 9 : 4.',cam:{p:[1.6,2.2,8.6],t:[0,.3,0]},
+build(g){
+ for(const [w,h,x,y] of [[.7,4,-1.65,0],[.7,4,1.65,0],[2.6,.7,0,1.65],[2.6,.7,0,-1.65]])add(g,B(w,h,.8),0x6e706b,{p:[x,y,0]});
+ const pm=matU(P.cop),sm=matU(P.cop),tor=new T.TorusGeometry(.62,.075,8,32).rotateX(Math.PI/2);
+ for(let i=0;i<9;i++)add(g,tor,0,{mat:pm,p:[-1.65,-1.2+i*.3,0]});for(let i=0;i<4;i++)add(g,new T.TorusGeometry(.62,.075,8,32).rotateX(Math.PI/2),0,{mat:sm,p:[1.65,-.9+i*.6,0]});
+ tube(g,[V(-2.27,1.2,0),V(-3.2,1.4,0),V(-3.7,.6,0)],.035,P.cop,{smooth:true,edges:false});tube(g,[V(-2.27,-1.2,0),V(-3.2,-1.4,0),V(-3.7,-.6,0)],.035,P.cop,{smooth:true,edges:false});
+ const sup=add(g,B(.8,1.6,.8),P.dark,{p:[-4,0,0]});
+ tube(g,[V(2.27,.9,0),V(3,1.4,0),V(3.4,1.75,0)],.035,P.cop,{smooth:true,edges:false});tube(g,[V(2.27,-.9,0),V(3.6,-.7,0),V(3.62,1.7,0)],.035,P.cop,{smooth:true,edges:false});
+ const lamp=bulb(g,[3.55,2.15,0]);
+ const L=path([V(-1.65,-1.65,.45),V(-1.65,1.65,.45),V(1.65,1.65,.45),V(1.65,-1.65,.45),V(-1.65,-1.65,.45)]),N=40,fx=inst(g,N,.07,0,basic(0xffb23a));
+ return{labels:[['Iron core',V(0,1.65,.4)],['Primary coil — 9 turns',V(-1.65,-1.4,.6)],['Secondary coil — 4 turns',V(1.65,-1.2,.6)],['Magnetic flux',V(0,-1.65,.45)],['AC supply',sup],['Lamp',V(3.9,2.3,0)]],
+ update(t){const w=t*2.2,s=Math.sin(w),c=Math.cos(w);for(let i=0;i<N;i++)setI(fx,i,L.getPointAt(frac(i/N+.04*s)),.4+.8*Math.abs(s));fx.instanceMatrix.needsUpdate=true;
+  pm.emissive.setRGB(.45*Math.abs(c),.18*Math.abs(c),0);sm.emissive.setRGB(.45*Math.abs(c),.18*Math.abs(c),0);lamp.set(Math.abs(c));
+  return`Flux ${s>0?'clockwise':'anticlockwise'} and ${s*c>0?'building':'collapsing'} — secondary voltage ${Math.round(Math.abs(c)*100)}% of its peak`}}}},
+
+{id:'loudspeaker',title:'Moving-coil loudspeaker',sec:'Electricity and sound',ref:'Book entry: Loudspeaker, p. 86',
+lede:'An electrical signal shakes a paper cone, and the cone shakes the air.',
+body:['The voice coil hangs in a narrow ring-shaped gap of a permanent magnet. When the signal current flows, the coil is pushed one way or the other depending on the direction of the current, dragging the cone with it.','The cone presses on the air in front, sending out alternate bands of slightly higher and lower pressure: sound. The flexible surround and the corrugated spider let the cone move in and out freely while keeping the coil centred in its gap.'],
+key:'Current in a magnetic field feels a force.',cam:{p:[4.8,2.8,7.6],t:[2.7,.2,0]},
+build(g){
+ halfSolid(g,[[0,-1.2],[.35,-1.2],[.35,.1],[0,.1]],P.dark,{axis:'x'});halfSolid(g,[[.35,-1.2],[1.45,-1.2],[1.45,-.95],[.35,-.95]],P.dark,{axis:'x'});
+ halfSolid(g,[[.75,-.95],[1.45,-.95],[1.45,-.25],[.75,-.25]],P.red,{axis:'x'});halfSolid(g,[[.47,-.25],[1.45,-.25],[1.45,.1],[.47,.1]],P.dark,{axis:'x'});
+ halfSolid(g,[[1.4,.1],[1.5,.1],[2.62,1.72],[2.52,1.72]],P.steel,{axis:'x',op:.35});
+ const mv=new T.Group();g.add(mv);
+ halfSolid(mv,[[.38,-.3],[.42,-.3],[.42,.55],[.38,.55]],P.cream,{axis:'x'});const coil=halfSolid(mv,[[.42,-.25],[.47,-.25],[.47,.08],[.42,.08]],P.cop,{axis:'x'});
+ const cone=halfSolid(mv,[[.42,.5],[2.3,1.62],[2.3,1.69],[.42,.57]],0xcbbd98,{axis:'x'});
+ halfSolid(mv,[[0,.56],[.45,.56],[.36,.72],[.2,.82],[0,.85]],0xb3a47c,{axis:'x'});
+ halfSolid(mv,[[.42,.38],[.6,.42],[.8,.38],[1,.42],[1.25,.38],[1.25,.42],[1,.46],[.8,.42],[.6,.46],[.42,.42]],P.mus,{axis:'x'});
+ halfSolid(mv,[[2.28,1.62],[2.36,1.76],[2.48,1.74],[2.54,1.66],[2.5,1.66],[2.45,1.71],[2.37,1.71],[2.32,1.62]],P.ink,{axis:'x'});
+ const NX=26,NY=9,dots=inst(g,NX*NY,.045,0,basic(0x9cc9ee));
+ return{labels:[['Magnet',V(-.6,-1.45,0)],['Pole piece',V(-.6,0,.25)],['Voice coil',V(.1,.46,0)],['Spider',V(.4,1.1,0)],['Cone',V(1.1,1.2,0)],['Surround',V(1.7,2.45,0)],['Pressure waves',V(6.9,1.9,0),'l']],
+ update(t){const w=t*4.5,d=.12*Math.sin(w);mv.position.x=d;let i=0;for(let a=0;a<NX;a++)for(let b=0;b<NY;b++){const x0=2.9+a*.17;setI(dots,i++,V(x0+.13*Math.sin(w-2.2*(x0-2.9)),-1.6+b*.4,.05))}dots.instanceMatrix.needsUpdate=true;
+  return Math.cos(w)>0?'Current one way: the coil is pushed out, the cone squeezes the air into a compression':'Current reversed: the coil is pulled back, leaving a rarefaction behind the last compression'}}}},
+
+{id:'camera-lens',title:'Camera lens and focusing',sec:'Light and optics',ref:'Book entry: Photographic Lenses, p. 152',
+lede:'A lens gathers the light from each point of the subject and brings it back together as a point on the film.',
+body:['Rays from the top of the subject cross in the lens and meet below the axis, so the image on the film is upside down. Only at one lens-to-film distance do all the rays from a point meet exactly; anywhere else they spread into a blur.','The nearer the subject, the farther behind the lens its image forms, so focusing moves the lens forward for close subjects and back for distant ones. The iris diaphragm sets how wide the bundle of rays is, and with it how much light reaches the film.'],
+key:'1/f = 1/subject distance + 1/image distance.',ground:false,cam:{p:[-1,2.2,11],t:[-1.1,0,0]},
+build(g){
+ const f=1.4;add(g,B(3.6,2.8,.12),0x2b2b2e,{p:[1.4,0,-1.2]});add(g,B(3.6,.14,2.4),P.steel,{p:[1.4,1.43,0]});add(g,B(3.6,.14,2.4),P.steel,{p:[1.4,-1.43,0]});add(g,B(.14,2.8,2.4),0x2b2b2e,{p:[3.36,0,0]});add(g,B(1.3,.55,1.3),P.steel,{p:[1.6,1.78,-.1]});add(g,Cy(.12,.12,.16,16),P.dark,{p:[2.7,1.58,.6]});add(g,Cy(.3,.3,2,24),P.brass,{p:[3.18,0,-.95]});add(g,Cy(.26,.26,2,24),P.steel,{p:[3.18,0,.95]});add(g,B(.02,2,1.9),0x5a3a28,{p:[3.13,0,0]});const film=add(g,B(.05,2.2,2),P.cream,{p:[3.08,0,0]});
+ const lg=new T.Group();g.add(lg);add(lg,Sp(1,32).scale(.24,1.05,1.05),0,{mat:matU(0xa9cfd8,.45),edges:false});add(lg,new T.TorusGeometry(1.05,.04,8,40).rotateY(Math.PI/2),P.dark);
+ const iris=add(lg,new T.RingGeometry(.86,1.28,36).rotateY(Math.PI/2),P.ink,{p:[-.38,0,0]});halfSolid(lg,[[1.1,-.55],[1.25,-.55],[1.25,.5],[1.1,.5]],P.dark,{axis:'x'});
+ const mk=c=>{const o=new T.Group();add(o,Cy(.08,.08,.9,10).translate(0,.45,0),c);add(o,Cy(0,.22,.34,14),c,{p:[0,1.05,0]});return o};
+ const obj=mk(P.red);g.add(obj);const img=mk(P.red);g.add(img);img.position.x=3.04;
+ const rm=basic(0xe8a020,.95),rays=Array.from({length:10},()=>rod(g,.016,0,{mat:rm,edges:false}));const fp=add(g,Sp(.06,10),0,{mat:basic(P.red)});
+ const u=t=>5+2.4*Math.sin(.45*t);
+ return{labels:[['Subject',obj],['Lens',V(0,1.1,0)],['Iris diaphragm',iris],['Film',V(3.08,1.1,0),'l'],['Image (upside down)',V(3.08,-.7,0),'l']],
+ update(t){const ul=u(t-.7),vl=ul*f/(ul-f),lx=3-vl;lg.position.x=lx;const ox=lx-u(t);obj.position.x=ox;const ut=lx-ox,vt=ut*f/(ut-f),h=1.2,yi=-h*vt/ut;
+  const ys=[.8,.4,0,-.4,-.8];ys.forEach((yl,i)=>{const L=V(lx,yl,0),yf=yl+(yi-yl)*(3.04-lx)/vt;link(rays[2*i],V(ox,h,0),L);link(rays[2*i+1],L,V(3.04,yf,0))});
+  fp.position.set(lx+vt,yi,0);const err=vt-(3.04-lx);img.scale.set(1,-vt/ut,1);
+  return`Subject ${u(t).toFixed(1)} units away · image forms ${vt.toFixed(2)} behind the lens · `+(Math.abs(err)<.04?'sharp on the film':err>0?'focus falls behind the film — lens moving out':'focus falls in front of the film — lens moving in')}}}},
+
+{id:'cylinder-lock',title:'Cylinder lock',sec:'Household mechanisms',ref:'Book entry: Cylinder Lock, p. 254',
+lede:'Spring-loaded pin pairs stop the plug from turning until the right key lines up every gap at once.',
+body:['Each hole holds a lower key pin and an upper driver pin, pressed down by a spring. With no key, the pins straddle the joint between the plug and the housing and lock the two together.','The key’s cuts lift every pin pair by a different amount. With the right key, the split between each key pin and its driver pin lands exactly on the shear line, and the plug is free to turn. A single wrong cut leaves a pin across the line.'],
+key:'Five correct heights, one shear line.',fitT:[4.5,6],zoom:1.3,steps:['Insert','Align','Turn','Open','Return','Withdraw'],cam:{p:[.6,1.6,11],t:[.9,.7,0]},
+build(g){
+ const X=[.9,1.8,2.7,3.6,4.5],H=[.05,.3,-.1,.2,0],Lk=H.map(h=>.8-h),hs=hatch(P.steel),hb=hatch(P.brass);
+ add(g,B(5.8,.5,.6),0,{mat:hs,p:[2.5,-1.05,0]});add(g,B(.4,3.9,.6),0,{mat:hs,p:[5.4,.65,0]});
+ const ed=[-.3,...X.flatMap(x=>[x-.17,x+.17]),5.2];for(let i=0;i<ed.length;i+=2)add(g,B(ed[i+1]-ed[i],1.8,.6),0,{mat:hs,p:[(ed[i]+ed[i+1])/2,1.7,0]});
+ const plug=new T.Group();g.add(plug);add(plug,B(5,.2,.6),0,{mat:hb,p:[2.5,-.7,0]});const ep=[0,...X.flatMap(x=>[x-.17,x+.17]),5];for(let i=0;i<ep.length;i+=2)add(plug,B(ep[i+1]-ep[i],.35,.6),0,{mat:hb,p:[(ep[i]+ep[i+1])/2,.625,0]});
+ const top=[[0,.42]];X.forEach((x,i)=>{top.push([x-.16,H[i]],[x+.16,H[i]]);top.push([i<4?(x+X[i+1])/2:4.72,i<4?.42:.32])});top.push([4.85,.2],[5,-.2]);
+ const kt=u=>{if(u<0||u>5)return null;for(let i=1;i<top.length;i++)if(u<=top[i][0]){const [a,b]=top[i-1],[c,d]=top[i];return b+(d-b)*(u-a)/(c-a)}return -.55};
+ const ks=new T.Shape();ks.moveTo(-1.9,-.9);ks.lineTo(-.15,-.9);ks.lineTo(-.15,-.55);ks.lineTo(5,-.55);for(let i=top.length-1;i>=0;i--)ks.lineTo(top[i][0],top[i][1]);ks.lineTo(-.15,.42);ks.lineTo(-.15,1.05);ks.lineTo(-1.9,1.05);ks.closePath();
+ const kh=new T.Path();kh.absarc(-1.3,.08,.3,0,TAU,true);ks.holes.push(kh);
+ const key=add(plug,new T.ExtrudeGeometry(ks,{depth:.2,bevelEnabled:false}).translate(0,0,-.1),0xc9cbc4);
+ const pg=Cy(.15,.15,1,16).translate(0,.5,0),kp=X.map((x,i)=>{const m=add(plug,pg,P.cop);m.scale.y=Lk[i];m.position.x=x;return m}),dp=X.map(x=>{const m=add(g,pg,P.steel);m.scale.y=.55;m.position.x=x;return m});
+ class Hx extends T.Curve{getPoint(t){return V(.12*Math.cos(t*TAU*7),t,.12*Math.sin(t*TAU*7))}}const sg=new T.TubeGeometry(new Hx(),140,.022,5),spr=X.map(x=>{const m=new T.Mesh(sg,mat(P.dark));m.position.x=x;g.add(m);return m});
+ const shm=new T.MeshBasicMaterial({color:0xe8a020,transparent:true,opacity:.4}),shear=add(g,B(5.6,.03,.02),0,{mat:shm,p:[2.5,.8,.32]});
+ return{labels:[['Key',V(-1.6,.9,0)],['Plug',V(2.25,-.7,.3)],['Housing',V(4.95,2.2,.3)],['Key pins',kp[0]],['Driver pins',dp[2]],['Springs',spr[4]],['Shear line',V(5.25,.8,.3)]],
+ update(t){const c=t%13;let kx,rot=0,s,k=c<4?0:c<5?1:c<6.5?2:c<8?3:c<9.5?4:5;
+  if(c<4){kx=-5.4+5.4*ease(c/4);s='Inserting the key — each cut lifts its pin pair as it slides under'}else if(c<5){kx=0;s='Key home — every pin split sits exactly on the shear line'}else if(c<6.5){kx=0;rot=-1.15*ease((c-5)/1.5);s='Turning — the plug rotates; driver pins stay up in the housing'}else if(c<8){kx=0;rot=-1.15;s='Unlocked — the cam on the plug draws the bolt back'}else if(c<9.5){kx=0;rot=-1.15*(1-ease((c-8)/1.5));s='Turning back to the key-out position'}else{kx=-5.4*ease((c-9.5)/3.5);s='Withdrawing — springs push the pins back across the shear line: locked'}
+  key.position.x=kx;plug.rotation.x=rot;let ok=rot===0;
+  X.forEach((x,i)=>{const k=kt(x-kx),b=k===null?-.1:Math.max(-.1,k);kp[i].position.y=b;const d=rot!==0?.8:b+Lk[i];dp[i].position.y=d;spr[i].position.y=d+.55;spr[i].scale.y=2.55-d-.55;if(Math.abs(b+Lk[i]-.8)>.02)ok=false});
+  shm.opacity=ok||rot!==0?.95:.35;return [s,k]}}}},
+
+{id:'differential',title:'Differential gear',sec:'Motor vehicles',ref:'Book entry: Differential Gear, p. 500',
+lede:'Lets the two driven wheels turn at different speeds through a bend while both still get the engine’s push.',
+body:['The pinion on the propeller shaft turns the crown wheel and the cage bolted to it. Inside the cage, small planet gears are carried round with it and mesh with the side gears on each half-shaft.','Driving straight, the planets do not spin: they act as a solid link and both wheels turn with the cage. In a bend the outer wheel must travel farther, so the planets start turning on their own pins, speeding one side gear up by exactly as much as they slow the other.'],
+key:'Average of the two wheel speeds = speed of the cage.',steps:['Straight ahead','Cornering'],zoom:.66,cam:{p:[4.2,4.6,7.6],t:[0,0,.4]},
+build(g){
+ const side=[1,-1].map(sx=>{const o=new T.Group();o.position.x=.78*sx;o.rotation.z=sx*Math.PI/2;g.add(o);const s=new T.Group();o.add(s);bevel(s,.62,.42,.36,14,P.mus);return s});
+ const car=new T.Group();g.add(car);
+ const rs=new T.Shape();rs.absarc(0,0,1.6,0,TAU,false);const rh=new T.Path();rh.absarc(0,0,1.05,0,TAU,true);rs.holes.push(rh);
+ add(car,new T.ExtrudeGeometry(rs,{depth:.22,bevelEnabled:false,curveSegments:40}).rotateY(Math.PI/2).translate(-1.04,0,0),P.red);
+ for(let i=0;i<36;i++){const a=i/36*TAU;add(car,B(.16,.12,.17),P.red,{p:[-1.34,1.35*Math.cos(a),1.35*Math.sin(a)],r:[a,0,0]})}
+ add(car,new T.TorusGeometry(1.05,.07,8,40).rotateY(Math.PI/2),P.steel);for(let i=0;i<4;i++){const a=i/4*TAU+Math.PI/4;add(car,B(1,.12,.12),P.steel,{p:[-.5,1.05*Math.cos(a),1.05*Math.sin(a)]})}
+ add(car,Cy(.07,.07,2.1,10),P.steel);
+ const spid=[1,-1].map(sy=>{const o=new T.Group();o.position.y=.78*sy;if(sy>0)o.rotation.x=Math.PI;car.add(o);const s=new T.Group();o.add(s);bevel(s,.46,.3,.32,10,P.blue);return s});
+ const pin=add(g,gearGeo(.42,12,.3),P.mus,{p:[-1.82,0,1.35]});add(g,CyZ(.13,.13,3.4,12),P.steel,{p:[-1.82,0,3.1]});
+ const wh=[1,-1].map(sx=>{const w=new T.Group();w.position.x=3.6*sx;g.add(w);add(w,new T.TorusGeometry(.85,.3,12,36).rotateY(Math.PI/2),0x3b3833);add(w,CyX(.58,.58,.28,24),P.cream);for(let i=0;i<5;i++)add(w,B(.32,.08,.5).translate(0,0,.25),P.red,{r:[i/5*TAU,0,0]});add(g,CyX(.1,.1,2.6,10),P.steel,{p:[2.2*sx,0,0]});return w});
+ const CS=0x6e706b,hm=hatch(CS);add(g,new T.SphereGeometry(2.1,48,24,Math.PI,Math.PI),CS,{p:[-.25,0,0],edges:false});add(g,new T.SphereGeometry(1.98,48,24,Math.PI,Math.PI),CS,{p:[-.25,0,0],edges:false,mat:new T.MeshStandardMaterial({color:0x2f2f33,roughness:.9,side:T.BackSide})});
+ add(g,new T.RingGeometry(1.98,2.1,64),CS,{p:[-.25,0,0],mat:hm});
+ for(const sx of [1,-1]){const x0=sx>0?1.75:-2.2,x1=3.05*sx,L=Math.abs(x1-x0),cx=(x0+x1)/2;add(g,new T.CylinderGeometry(.3,.3,L,28,1,true,Math.PI/2,Math.PI).rotateZ(Math.PI/2),CS,{p:[cx,0,0],edges:false,mat:new T.MeshStandardMaterial({color:0x6e706b,roughness:.7,metalness:.4,side:T.DoubleSide})});add(g,new T.PlaneGeometry(L,.06).translate(0,.3,0),CS,{p:[cx,0,0],mat:hm,edges:false});add(g,new T.PlaneGeometry(L,.06).translate(0,-.3,0),CS,{p:[cx,0,0],mat:hm,edges:false});add(g,CyX(.42,.42,.12,28),CS,{p:[x1,0,0]})}
+ add(g,CyZ(.36,.42,.5,28),CS,{p:[-1.82,0,2.05]});add(g,CyZ(.5,.5,.1,28),P.steel,{p:[-1.82,0,4.75]});
+ let D=0;
+ return{labels:[['Axle casing (cut away)',V(-2.1,1.2,-1.1),'l'],['Drive pinion',pin],['Crown wheel',V(-1.2,-1.35,.4)],['Planet gears',V(0,.85,.45)],['Side gears',V(.9,-.35,.45)],['Left wheel',wh[1]],['Right wheel',wh[0],'l']],
+ update(t,dt){const C=1.6*t,s=Math.sin(.3*t),turn=Math.abs(s)<.35?0:Math.sign(s)*Math.min(1,(Math.abs(s)-.35)*2.5),dD=.2*turn;D+=dD*dt;
+  car.rotation.x=C;pin.rotation.z=C*3.2;side[0].rotation.y=-(C-D);side[1].rotation.y=C+D;wh[0].rotation.x=C-D;wh[1].rotation.x=C+D;spid.forEach(s=>s.rotation.y=D*1.35);
+  const wl=1.6+dD,wr=1.6-dD;return [dD===0?'Straight ahead — the planets ride round with the cage without spinning; both wheels turn together':`In a bend — ${wl>wr?'left':'right'} wheel turning ${Math.round(Math.abs(wl-wr)/Math.min(wl,wr)*100)}% faster; the planets spin on their pins`,dD===0?0:1]}}}},
+
+{id:'refrigerator',title:'Compression refrigerator',sec:'Household appliances',ref:'Book entry: Refrigerators, p. 276',
+lede:'A refrigerant that boils far below freezing carries heat out of the cabinet and dumps it at the back.',
+body:['In the evaporator inside the cabinet, liquid refrigerant boils at low pressure. Boiling takes heat, and it takes it from the food and air around it.','The compressor draws off the vapour and squeezes it, heating it above room temperature. In the condenser grid at the back it gives that heat to the kitchen and turns back to liquid, then passes through a narrow capillary tube that drops its pressure before it reaches the evaporator again.'],
+key:'Heat is pumped uphill, from cold food to a warm room.',steps:['Evaporator','Compressor','Condenser','Capillary'],cam:{p:[7,4.4,3.4],t:[0,2.5,-.6]},
+build(g){
+ add(g,B(3,5,2.4),0x8a8276,{op:.1,p:[0,2.5,0],edges:true});for(const y of [4,2.6,1.3])add(g,B(2.9,.04,2.3),P.sky,{op:.25,p:[0,y,0]});
+ add(g,B(.5,.9,.5),0xf3efe4,{p:[-.7,1.78,.2]});add(g,Sp(.26,16),P.red,{p:[.35,1.58,.3]});add(g,B(.7,.3,.5),P.mus,{p:[.55,2.77,-.2]});add(g,Cy(.15,.15,.9,14),P.green,{p:[-.4,3.07,-.3]});
+ const comp=add(g,Sp(1,22).scale(.55,.45,.45),0x3c4a40,{p:[.5,.5,-1.5]});
+ const cd=[V(1.1,1,-1.75)];for(let i=0;i<9;i++){const y=1+i*.425,a=i%2?-1.1:1.1;if(i)cd.push(V(a,y,-1.75));cd.push(V(-a,y,-1.75))}
+ const ev=[];for(let i=0;i<7;i++){const z=-.9+i*.3,a=i%2?1.1:-1.1;ev.push(V(a,4.5,z),V(-a,4.5,z))}
+ const seg=[[V(.5,.8,-1.5),V(1.1,.9,-1.75),V(1.1,1,-1.75)],cd,[V(-1.1,4.4,-1.75),V(-1.25,4.6,-1.75),V(-1.25,4.6,-.9),V(-1.1,4.5,-.9)],ev,[V(1.1,4.5,.9),V(1.3,4.5,.9),V(1.3,4.6,-1.5),V(1.3,.9,-1.5),V(.5,.8,-1.5)]];
+ const col=[P.red,P.red,P.mus,P.blue,0x7fb0c4],tm=col.map(c=>matU(c));seg.forEach((s,i)=>tube(g,s,i===2?.035:.06,0,{mat:tm[i],seg:i===1||i===3?260:60,edges:false}));
+ const all=[];seg.forEach(s=>s.forEach(p=>{if(!all.length||!all.at(-1).equals(p))all.push(p)}));const L=path(all),lens=L.getCurveLengths(),tot=L.getLength();
+ const bnd=[];let acc=0;seg.forEach(s=>{for(let i=1;i<s.length;i++)acc+=s[i].distanceTo(s[i-1]);bnd.push(acc/tot)});
+ const N=80,pm=new T.MeshBasicMaterial(),pi=inst(g,N,.07,0,pm),cc=new T.Color();const pc=[0xd84a2a,0xe0742f,0xe8b020,0x2f8fc4,0x8fc4d8];
+ for(let i=0;i<N;i++)pi.setColorAt(i,cc.setHex(0xffffff));
+ const ho=inst(g,24,.06,0,basic(0xe0742f)),hi=inst(g,18,.05,0,basic(0xf0a040));
+ const S=['Evaporator — the refrigerant boils at low pressure, soaking up heat from the food','Compressor — the vapour is squeezed, making it hotter than the kitchen','Condenser — the hot vapour gives its heat to the room and turns back to liquid','Capillary tube — a long narrow restriction drops the pressure before the evaporator'],HL=[3,0,1,2];
+ return{labels:[['Evaporator',V(0,4.5,.9)],['Compressor',comp],['Condenser',V(1.1,2.7,-1.75)],['Capillary tube',V(-1.25,4.6,-1.3)],['Heat out to the room',V(0,3,-2.9)],['Heat from the food',V(.35,2,.3)]],
+ update(t){for(let i=0;i<N;i++){const u=frac(i/N+t*.03),k=bnd.findIndex(b=>u<=b);setI(pi,i,L.getPointAt(u));pi.setColorAt(i,cc.setHex(pc[Math.max(0,k)]))}pi.instanceMatrix.needsUpdate=true;pi.instanceColor.needsUpdate=true;
+  for(let i=0;i<24;i++){const q=frac(i*.618),u=frac(t*.25+i/24);setI(ho,i,V(-1.1+2.2*q,1.1+3.2*frac(i*.37),-1.8-1.6*u),1-u)}ho.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<18;i++){const u=frac(t*.3+i/18),x=-.8+1.6*frac(i*.618),z=-.6+1.2*frac(i*.41);setI(hi,i,V(x,1.5+2.9*u,z),.4+.8*Math.sin(u*Math.PI))}hi.instanceMatrix.needsUpdate=true;
+  comp.scale.set(.55,.45,.45).multiplyScalar(1+.025*Math.sin(t*20));const st=Math.floor(t/4)%4;tm.forEach((m,i)=>m.emissive.setRGB(0,0,0));const hl=HL[st],k=.25+.2*Math.sin(t*5);tm[hl].emissive.setRGB(k,k*.8,k*.5);if(st===1){tm[0].emissive.setRGB(k,k*.8,k*.5);tm[4].emissive.setRGB(k,k*.8,k*.5)}
+  return [S[st],st]}}}},
+
+{id:'wing',title:'Why an aircraft flies',sec:'Ships and aircraft',ref:'Book entry: Why an Aircraft Flies, p. 554',
+lede:'A wing turns the oncoming air downward, and the air pushes the wing up.',
+body:['The curved upper surface and the slight upward tilt of the wing, its angle of attack, make the air passing over the top speed up while the air beneath slows. Faster flow means lower pressure, so the pressure above the wing falls below the pressure underneath.','That difference acts over the whole wing area as lift, and the stream leaves the trailing edge bent downward. Raising the angle of attack raises lift, until at roughly fifteen degrees the flow tears away from the upper surface and the wing stalls.'],
+key:'Low pressure above, higher below: lift.',zoom:.8,ground:false,cam:{p:[.4,1.3,10.6],t:[-.3,.2,0]},
+build(g){
+ const c=4,m=.02,pp=.4,th=.12,up=[],lo=[];for(let i=0;i<=48;i++){const x=(1-Math.cos(i/48*Math.PI))/2,yt=5*th*(.2969*Math.sqrt(x)-.126*x-.3516*x*x+.2843*x**3-.1015*x**4),yc=x<pp?m/pp**2*(2*pp*x-x*x):m/(1-pp)**2*(1-2*pp+2*pp*x-x*x);up.push([x*c,(yc+yt)*c]);lo.push([x*c,(yc-yt)*c])}
+ const sh=new T.Shape();sh.moveTo(up[48][0]-1,up[48][1]);for(let i=47;i>=0;i--)sh.lineTo(up[i][0]-1,up[i][1]);for(let i=1;i<=48;i++)sh.lineTo(lo[i][0]-1,lo[i][1]);
+ const wg=new T.Group();wg.position.x=-1;g.add(wg);const geo=new T.ExtrudeGeometry(sh,{depth:3,bevelEnabled:false}).translate(0,0,-1.5);const wm=add(wg,geo,0,{mat:[hatch(0xd4d0c2),mat(0xd4d0c2)]});wm.add(new T.LineSegments(new T.EdgesGeometry(geo,30),LM));
+ const at=(a,x)=>{x=clamp(x,0,4);let i=0;while(i<47&&a[i+1][0]<x)i++;const [x0,y0]=a[i],[x1,y1]=a[i+1];return y0+(y1-y0)*(x-x0)/((x1-x0)||1)};
+ const lp=add(g,new T.CircleGeometry(1,40).scale(2,.55,1),0,{mat:new T.MeshBasicMaterial({color:P.blue,transparent:true,opacity:.2,depthWrite:false}),p:[-.2,.95,1.6]});
+ const hp=add(g,new T.CircleGeometry(1,40).scale(2,.5,1),0,{mat:new T.MeshBasicMaterial({color:P.red,transparent:true,opacity:.2,depthWrite:false}),p:[-.2,-.8,1.6]});
+ const lift=arrow(g,P.mus);lift.g.position.set(-.4,.4,1.65);const wind=arrow(g,P.steel);wind.g.position.set(-6.2,2.2,0);wind.g.rotation.z=-Math.PI/2;wind.len(1.3);
+ const Y0=[.25,.6,1,1.45,1.95,2.5,-.25,-.6,-1,-1.45,-1.95,-2.5],NP=90,lines=Y0.map(()=>{const gg=new T.BufferGeometry();gg.setAttribute('position',new T.BufferAttribute(new Float32Array(NP*3),3));const l=new T.Line(gg,new T.LineBasicMaterial({color:0x9cc9ee,transparent:true,opacity:.4}));g.add(l);return l});
+ const ptc=inst(g,Y0.length*6,.055,0,basic(0xcfe6f7));
+ return{labels:[['Wing section (cambered)',V(.2,-.1,1.5)],['Low pressure',V(-1.4,1.25,1.6)],['Higher pressure',V(-1.6,-1.05,1.6)],['Lift',V(-.4,2.6,1.65)],['Relative airflow',V(-4.9,2.2,0)],['Downwash',V(4.6,-.9,0),'l']],
+ update(t){const a=(6+6*Math.sin(.35*t))*Math.PI/180;wg.rotation.z=-a;const sa=Math.sin(a);
+  const S=(x,u)=>{const ar=u?up:lo,edge=v=>at(ar,v)-v*sa;if(x<-2)return edge(0)*Math.exp((x+2)*1.5);if(x>2)return edge(4)*Math.exp(-(x-2)*.35);return edge(x+2)};
+  const Yf=(y0,x)=>y0+S(x,y0>0)*Math.exp(-Math.abs(y0)*.55);
+  lines.forEach((l,j)=>{const p=l.geometry.attributes.position;for(let i=0;i<NP;i++){const x=-6.5+13*i/(NP-1);p.setXYZ(i,x,Yf(Y0[j],x),0)}p.needsUpdate=true});
+  let k=0;Y0.forEach((y0,j)=>{const v=y0>0?1+.45*Math.exp(-y0*.7):1-.18*Math.exp(y0*.7);for(let i=0;i<6;i++){const x=-6.5+13*frac(i/6+t*v*.09+j*.13);setI(ptc,k++,V(x,Yf(y0,x),0))}});ptc.instanceMatrix.needsUpdate=true;
+  const cl=(a*180/Math.PI+2)/14;lift.len(.6+1.6*cl);lp.material.opacity=.12+.25*cl;hp.material.opacity=.08+.18*cl;
+  return`Angle of attack ${(a*180/Math.PI).toFixed(1)}° · lift ${Math.round(cl*100)}% of the plate’s maximum`+(a>.19?' — nearing the stall':'')}}}},
+{id:'carburettor',title:'Carburettor',sec:'Motor vehicles',ref:'Book entry: Carburettor, p. 478',
+lede:'Air rushing through a narrow throat sucks petrol out of a jet and breaks it into a fine mist.',
+body:['The engine draws air down through the carburettor. Where the passage narrows, the venturi, the air must speed up, and faster air has lower pressure. A nozzle placed right in that throat is fed from the float chamber, and the drop in pressure pulls petrol out of it as a spray.','The float chamber keeps the petrol at a steady level: as it drops, the float sinks and opens a needle valve to let more in. The throttle valve below the venturi sets how much air can pass, and with it how much fuel is drawn, which is how the accelerator controls the engine.'],
+key:'Faster air, lower pressure, more fuel.',steps:['Idle','Opening','Full throttle','Closing'],cam:{p:[3.4,3.2,8.6],t:[.8,2,0]},
+build(g){
+ const rr=y=>y>2.4?.45+.4*((y-2.4)/1.6)**1.3:.45+.35*((2.4-y)/2.4)**1.2,prof=[];for(let i=0;i<=24;i++){const y=4-4*i/24;prof.push([rr(y),y])}prof.push([1.1,0],[1.1,4]);
+ halfSolid(g,prof,P.steel);add(g,B(2.6,.35,1.6),P.dark,{p:[0,-.18,-.4]});
+ halfSolid(g,[[.75,.3],[.9,.3],[.9,2.3],[.75,2.3]],P.steel,{p:[2.3,0,0]});halfSolid(g,[[0,.15],[.9,.15],[.9,.3],[0,.3]],P.steel,{p:[2.3,0,0]});halfSolid(g,[[0,2.3],[.9,2.3],[.9,2.45],[0,2.45]],P.steel,{p:[2.3,0,0]});
+ const fm=matU(0xf0a83a,.45),fuel=add(g,Cy(.74,.74,1,32).translate(0,.5,0),0,{mat:fm,edges:false,p:[2.3,.3,0]});
+ const flt=add(g,Cy(.45,.45,.45,24),P.brass),ndl=add(g,Cy(.05,0,.4,10),P.steel);add(g,CyX(.09,.09,1.2,12),P.cop,{p:[3.6,2.15,0]});
+ tube(g,[V(2.3,.45,0),V(1.3,.45,0),V(1.3,2.25,0),V(.05,2.35,0)],.05,P.cop,{edges:false});const noz=add(g,Cy(.07,.05,.25,10),P.cop,{p:[0,2.4,0]});
+ const thr=new T.Group();thr.position.set(0,.7,0);g.add(thr);add(thr,Cy(rr(.7)-.03,rr(.7)-.03,.05,32),P.red);add(g,CyZ(.04,.04,2.6,8),P.steel,{p:[0,.7,0]});
+ const N=80,am=inst(g,N,.05,0,basic(0x9cc9ee)),M=40,fd=inst(g,M,.045,0,basic(0xf3b23a));
+ const tau=[];let acc=0;for(let i=0;i<=200;i++){const y=4.6-5.4*i/200;acc+=rr(clamp(y,0,4))**2;tau.push([acc,y])}const yAt=u=>{const k=u*acc;let i=0;while(i<200&&tau[i+1][0]<k)i++;return tau[i][1]};
+ let oa=0,of=0;
+ return{labels:[['Air in',V(0,4.4,0)],['Venturi (throat)',V(.45,2.6,0)],['Fuel nozzle',noz,'l'],['Float chamber',V(3.2,1.6,0)],['Float',flt],['Needle valve',ndl],['Throttle valve',thr,'l'],['To the engine',V(0,-.4,.6)]],
+ update(t,dt){const c=t%10,f=c<2.5?.08:c<4?.08+.92*ease((c-2.5)/1.5):c<7?1:c<8.5?1-.92*ease((c-7)/1.5):.08,k=c<2.5||c>=8.5?0:c<4?1:c<7?2:3;
+  thr.rotation.z=.12+1.3*f;oa+=dt*.12*(.25+f);of+=dt*.5*(.15+f);const lv=1.12-.08*f+.015*Math.sin(t*3);fuel.scale.y=lv;flt.position.set(2.3,.3+lv-.12,0);ndl.position.set(2.3,.3+lv+.32-.02*f,0);
+  for(let i=0;i<N;i++){const u=frac(i*.6180339+oa),y=yAt(u),r=rr(clamp(y,0,4))*.8*Math.sqrt(frac(i*.377)),a=i*2.4;setI(am,i,V(r*Math.cos(a),y,Math.abs(r*Math.sin(a))*.6),.6+.6*f)}am.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<M;i++){const v=frac(i/M+of),y=2.35-2.7*v,r=rr(clamp(y,0,4))*.7*v;setI(fd,i,V(r*Math.sin(i*2.3),y,Math.abs(r*Math.cos(i*1.7))*.6),Math.max(.01,(1-v*.6)*(.25+.9*f)))}fd.instanceMatrix.needsUpdate=true;
+  return[['Idle — throttle nearly shut; only a trickle of air and fuel','Opening — more air rushes through the throat and the nozzle starts to spray','Full throttle — fastest air, lowest pressure in the venturi, heaviest fuel spray','Closing — airflow falls and the spray thins out'][k],k]}}}},
+
+{id:'clutch',title:'Friction clutch',sec:'Motor vehicles',ref:'Book entry: Clutch, p. 486',
+lede:'Springs clamp a friction plate between the engine’s flywheel and a pressure plate, so the engine drives the gearbox until you press the pedal.',
+body:['With the pedal up, strong springs press the pressure plate against the friction plate, squeezing it onto the face of the spinning flywheel. Friction locks the three together and the gearbox shaft, splined to the friction plate, turns at engine speed.','Pressing the pedal pushes the release bearing in, which draws the pressure plate back against its springs. The friction plate is freed, the gearbox shaft slows, and gears can be changed. Letting the pedal up gradually lets the plate slip before it grips, so the car moves off smoothly.'],
+key:'Grip by friction, release by pulling the clamp apart.',steps:['Engaged','Pedal down','Taking up drive'],cam:{p:[3.4,3,8.4],t:[1,0,0]},
+build(g){
+ const eng=new T.Group(),out=new T.Group();g.add(eng,out);
+ add(eng,CyX(1.7,1.7,.35,48),P.dark);add(eng,gearGeo(1.78,64,.25,.06,0).rotateY(Math.PI/2),P.steel);add(eng,CyX(.2,.2,2,16),P.steel,{p:[-1.2,0,0]});
+ for(let i=0;i<6;i++){const a=i/6*TAU;add(eng,CyX(.1,.1,.08,10),P.mus,{p:[-.2,1.2*Math.cos(a),1.2*Math.sin(a)]})}
+ const pp=new T.Group();eng.add(pp);add(pp,CyX(1.35,1.35,.22,48),P.steel);for(let i=0;i<4;i++){const a=i/4*TAU;add(pp,B(.24,.12,.3),P.red,{p:[0,1.2*Math.cos(a),1.2*Math.sin(a)],r:[a,0,0]})}
+ class Hx extends T.Curve{getPoint(t){return V(t,.1*Math.cos(t*TAU*6),.1*Math.sin(t*TAU*6))}}const sg=new T.TubeGeometry(new Hx(),120,.022,5);
+ const spr=[];for(let i=0;i<8;i++){const a=(i+.5)/8*TAU,m=new T.Mesh(sg,mat(P.mus));m.position.set(0,.95*Math.cos(a),.95*Math.sin(a));eng.add(m);spr.push(m)}
+ halfSolid(g,[[1.75,.2],[1.85,.2],[1.85,1.3],[.5,1.3],[.5,1.2],[1.75,1.2]],P.steel,{axis:'x'});
+ add(out,CyX(1.4,1.4,.08,48),P.cream,{p:[.35,0,0]});for(const x of [.24,.46])add(out,CyX(1.4,1.4,.1,48).scale(1,1,1),0x6b4a3a,{p:[x,0,0]});
+ add(out,CyX(.35,.35,.45,20),P.steel,{p:[.35,0,0]});for(let i=0;i<4;i++){const a=i/4*TAU;add(out,B(.32,.5,.12),0xe9d8b8,{p:[.35,1.05*Math.cos(a),1.05*Math.sin(a)],r:[a,0,0]})}
+ add(out,CyX(.16,.16,4.2,16),P.steel,{p:[2.4,0,0]});add(out,B(.6,.1,.36),P.red,{p:[3.8,0,0]});
+ const rb=add(g,CyX(.45,.45,.25,24),P.brass),fork=rod(g,.06,P.dark);add(g,Sp(.12,12),P.dark,{p:[2.2,2.1,0]});
+ let A=0,Bn=0,wb=3;
+ return{labels:[['Flywheel (engine)',V(0,1.7,.4),'l'],['Friction plate',V(.35,-1.35,.3),'l'],['Pressure plate',V(.7,-1.2,.4)],['Clamping springs',spr[1]],['Release bearing',rb],['Gearbox shaft',V(3.6,0,0)],['Engine crankshaft',V(-1.9,0,0),'l']],
+ update(t,dt){const c=t%9,gp=c<3?0:c<3.6?.18*ease((c-3)/.6):c<6?.18:c<7.5?.18*(1-ease((c-6)/1.5)):0,k=gp===0?0:c<6?1:2;
+  if(gp===0)wb=3;else if(c<6)wb*=Math.exp(-1.3*dt);else wb+=(3-wb)*(1-gp/.18)*3*dt;A+=3*dt;Bn+=wb*dt;eng.rotation.x=A;out.rotation.x=Bn;
+  pp.position.x=.62+gp;spr.forEach(m=>{m.position.x=.73+gp;m.scale.x=1.25-(.73+gp)});rb.position.x=1.55-1.6*gp;link(fork,V(1.55-1.6*gp,.45,0),V(2.2,2.1,0));
+  return[`${['Engaged — springs clamp the plate; the gearbox shaft turns with the engine','Pedal down — pressure plate drawn back; the gearbox shaft runs down','Taking up — the plate slips, then grips as the pedal comes up'][k]} · shaft ${Math.round(wb/3*100)}% of engine speed`,k]}}}},
+
+{id:'gearbox',title:'Sliding-mesh gearbox',sec:'Motor vehicles',ref:'Book entry: Gearbox (Transmission), p. 490',
+lede:'Pairs of gears of different sizes trade speed for turning force, and sliding them in and out of mesh picks the ratio.',
+body:['The engine turns the input gear, which constantly drives the layshaft below. The layshaft carries a row of fixed gears. Gears on the main shaft can slide along it on splines; moving one into mesh with its layshaft partner selects that ratio.','In first, a small layshaft gear drives a large main-shaft gear: the output turns slowly but with great force for pulling away. Second is a closer pair. In third, a dog clutch locks the main shaft straight to the input, so the drive goes through at engine speed. In neutral nothing is engaged and the output stands still.'],
+key:'Small gear driving big gear: less speed, more force.',steps:['1st','2nd','3rd (direct)','Neutral'],cam:{p:[5,3.6,8.2],t:[1.1,.7,0]},
+build(g){
+ const sg=(r,n,c,x,y)=>{const o=new T.Group();o.position.set(x,y,0);g.add(o);const s=new T.Group();o.add(s);add(s,gearGeo(r,n,.32,.07,.1).rotateY(Math.PI/2),c);return{o,s}};
+ const Y=1.2,inp=sg(.5,12,P.mus,0,Y),lc=sg(.7,17,P.blue,0,0),l2=sg(.55,13,P.blue,1.4,0),l1=sg(.4,10,P.blue,2.6,0),m2=sg(.65,16,P.red,1.4,Y),m1=sg(.8,19,P.red,2.6,Y);
+ for(let i=0;i<6;i++){const a=i/6*TAU;add(inp.s,B(.12,.1,.1),P.dark,{p:[.22,.32*Math.cos(a),.32*Math.sin(a)]})}
+ const si=new T.Group();si.position.y=Y;g.add(si);add(si,CyX(.12,.12,2.4,12),P.steel,{p:[-1.1,0,0]});add(si,B(.3,.06,.26),P.dark,{p:[-1.8,0,0]});
+ const sl=new T.Group();g.add(sl);add(sl,CyX(.12,.12,3.4,12),P.steel,{p:[1.3,0,0]});
+ const sm=new T.Group();sm.position.y=Y;g.add(sm);add(sm,CyX(.12,.12,4.2,12),P.steel,{p:[2.35,0,0]});add(sm,B(.3,.06,.26),P.dark,{p:[4,0,0]});
+ add(g,B(6.4,3.4,1.8),0x9aa0a8,{op:.07,p:[1.3,.7,0],edges:true});for(const y of [2.55])add(g,CyX(.05,.05,4.6,8),P.steel,{p:[1.6,y,.35]});
+ const f2=add(g,B(.08,.5,.5),P.green),f1=add(g,B(.08,.34,.5),P.green);
+ const ST=[[2.6,1.85,.4/.8],[3.05,1.4,.55/.65],[3.05,.55,1/(.5/.7)],[3.05,1.85,0]],wi=2.6,wl=wi*.5/.7;let Ai=0,Al=0,Ao=0,cur=[2.6,1.85,.5];
+ const TX=['1st — small layshaft gear drives the large main-shaft gear: slow, strong','2nd — a closer pair of gears: faster, less force','3rd — the dog clutch locks the main shaft to the input: direct drive at engine speed','Neutral — no main-shaft gear engaged; the output shaft is free and stops'];
+ return{labels:[['Input shaft (from clutch)',V(-1.8,Y,0),'l'],['Layshaft',V(-.3,0,0),'l'],['Main shaft (to wheels)',V(4,Y,0)],['1st-gear wheel',m1.o],['2nd-gear wheel',m2.o],['Selector forks',f2],['Dog clutch',V(.22,Y+.3,0)]],
+ update(t,dt){const c=t%16,i=Math.floor(c/4),j=(i+3)%4,e=ease(clamp((c-i*4)/.6,0,1)),A=ST[j],Bs=ST[i];
+  const m1x=A[0]+(Bs[0]-A[0])*e,m2x=A[1]+(Bs[1]-A[1])*e,r=A[2]+(Bs[2]-A[2])*e;cur=[m1x,m2x,r];
+  m1.o.position.x=m1x;m2.o.position.x=m2x;f1.position.set(m1x,Y+.8+.17+.3,0);f1.scale.y=1;f2.position.set(m2x,Y+.65+.25+.15,0);
+  f1.position.y=2.55-.17;f1.scale.y=(2.55-(Y+.88))/.34;f1.position.y=(2.55+Y+.88)/2;f2.scale.y=(2.55-(Y+.72))/.5;f2.position.y=(2.55+Y+.72)/2;
+  Ai+=wi*dt;Al-=wl*dt;Ao+=wl*r*dt;[inp.s,si].forEach(o=>o.rotation.x=Ai);[lc.s,l2.s,l1.s,sl].forEach(o=>o.rotation.x=Al);[m1.s,m2.s,sm].forEach(o=>o.rotation.x=Ao);
+  return[`${TX[i]} · output ${Math.round(wl*Bs[2]/wi*100)}% of engine speed`,i]}}}},
+
+{id:'drum-brake',title:'Hydraulic drum brake',sec:'Motor vehicles',ref:'Book entry: Brakes, p. 512',
+lede:'Your foot pushes fluid down a pipe; the fluid pushes two shoes outward against a drum that turns with the wheel.',
+body:['The brake pedal drives a piston into the master cylinder. Brake fluid cannot be squeezed, so the pressure travels instantly along the pipe to a small wheel cylinder inside the drum, where it pushes two pistons apart.','The pistons force the curved brake shoes outward until their friction linings rub on the inside of the drum. The friction turns the wheel’s motion into heat and slows it down. When the pedal is released, a spring pulls the shoes back clear of the drum.'],
+key:'Liquid carries the push; friction turns speed into heat.',steps:['Released','Pressing','Braking','Releasing'],cam:{p:[.4,1.6,11],t:[.5,.6,0]},
+build(g){
+ const C=V(2.6,0,0);add(g,CyZ(1.85,1.85,.08,48),P.dark,{p:[2.6,0,-.45]});
+ const drum=new T.Group();drum.position.copy(C);g.add(drum);const dm=matU(0xb8bcc2);dm.metalness=.6;dm.roughness=.4;
+ add(drum,new T.CylinderGeometry(1.75,1.75,.8,56,1,true).rotateX(Math.PI/2),0,{mat:dm});add(drum,new T.CylinderGeometry(1.9,1.9,.8,56,1,true).rotateX(Math.PI/2),0,{mat:dm});add(drum,new T.RingGeometry(1.75,1.9,56),0,{mat:dm,p:[0,0,.4]});
+ for(let i=0;i<5;i++){const a=i/5*TAU;add(drum,CyZ(.06,.06,.1,8),P.dark,{p:[1.82*Math.cos(a),1.82*Math.sin(a),.44]})}
+ add(drum,CyZ(.38,.38,.9,24),P.steel);for(let i=0;i<5;i++){const a=i/5*TAU;add(drum,CyZ(.05,.05,.5,8),P.mus,{p:[.25*Math.cos(a),.25*Math.sin(a),.5]})}
+ const anc=V(2.6,-1.28,0),shoe=(a0,a1)=>{const s=new T.Shape(),n=24,pt=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];for(let i=0;i<=n;i++){const [x,y]=pt(1.32,a0+(a1-a0)*i/n);i?s.lineTo(x,y):s.moveTo(x,y)}for(let i=n;i>=0;i--)s.lineTo(...pt(1.48,a0+(a1-a0)*i/n));const l=new T.Shape();for(let i=0;i<=n;i++){const [x,y]=pt(1.48,a0+(a1-a0)*i/n);i?l.lineTo(x,y):l.moveTo(x,y)}for(let i=n;i>=0;i--)l.lineTo(...pt(1.62,a0+(a1-a0)*i/n));
+  const o=new T.Group();o.position.copy(anc);g.add(o);const ex=x=>new T.ExtrudeGeometry(x,{depth:.36,bevelEnabled:false}).translate(0,0,-.18).translate(C.x-anc.x,C.y-anc.y,0);add(o,ex(s),P.steel);const lin=add(o,ex(l),0x6b4a3a);return{o,lin}};
+ const sL=shoe(105*Math.PI/180,245*Math.PI/180),sR=shoe(-65*Math.PI/180,75*Math.PI/180);
+ add(g,CyX(.18,.18,.75,16),P.steel,{p:[2.6,1.25,0]});const pis=[-1,1].map(s=>add(g,CyX(.13,.13,.14,12),P.brass));add(g,Sp(.12,10),P.dark,{p:[2.6,-1.28,0]});
+ class Hx extends T.Curve{getPoint(t){return V(t,.07*Math.cos(t*TAU*9),.07*Math.sin(t*TAU*9))}}const spr=new T.Mesh(new T.TubeGeometry(new Hx(),160,.02,5),mat(P.mus));spr.position.set(2.05,.95,.2);g.add(spr);
+ halfSolid(g,[[.24,-2.6],[.32,-2.6],[.32,-.7],[.24,-.7]],P.steel,{axis:'x',p:[0,1.25,0]});add(g,B(.9,.5,.5),0xf0a83a,{op:.4,p:[-1.6,1.75,0],edges:true});
+ const mp=add(g,CyX(.23,.23,.3,16),P.red),prd=rod(g,.05,P.steel),lev=rod(g,.07,P.dark),pad=add(g,B(.5,.12,.5),P.dark);add(g,Sp(.1,10),P.dark,{p:[-3.4,2.6,0]});
+ const lm=matU(0xf0a83a);tube(g,[V(-.7,1.25,0),V(.3,1.7,0),V(1.7,1.75,0),V(2.6,1.45,0)],.05,0,{mat:lm,smooth:true,edges:false});
+ let D=0,w=2.6;
+ return{labels:[['Brake pedal',pad,'l'],['Master cylinder',V(-1.8,1.25,.32),'l'],['Brake line (fluid)',V(.9,1.75,0)],['Wheel cylinder',V(2.6,1.25,.2)],['Brake shoes',V(1.3,-.5,.2),'l'],['Friction lining',sR.lin],['Drum (turns with wheel)',V(4.4,-.9,.4)],['Return spring',V(2.6,.95,.2)]],
+ update(t,dt){const c=t%8,p=c<1.5?0:c<2.3?ease((c-1.5)/.8):c<5?1:c<5.8?1-ease((c-5)/.8):0,k=c<1.5||c>=5.8?0:c<2.3?1:c<5?2:3;
+  w+=((1-p)*.9*(2.6-w)-p*1.4*w)*dt;D+=w*dt;drum.rotation.z=-D;const ph=.05*p;sL.o.rotation.z=ph;sR.o.rotation.z=-ph;
+  pis[0].position.set(2.6-.38-.12*p,1.25,0);pis[1].position.set(2.6+.38+.12*p,1.25,0);spr.scale.x=1.1+.24*p;spr.position.x=2.05-.12*p;
+  const mx=-2.35+.45*p;mp.position.set(mx,1.25,0);const pv=V(-3.4,2.6,0),a=.42*p,tip=V(pv.x+2.3*Math.sin(a),pv.y-2.3*Math.cos(a),0),mid=pv.clone().lerp(tip,.55);link(lev,pv,tip);pad.position.copy(tip);pad.rotation.z=a;link(prd,mid,V(mx-.15,1.25,0));
+  lm.emissive.setRGB(.6*p,.3*p,0);dm.emissive.setRGB(.5*p*w/2.6,.08*p*w/2.6,0);
+  return[`${['Released — shoes held clear of the drum by the return spring','Pressing — fluid pressure builds and the shoes move out','Braking — linings rub on the drum; its speed turns into heat','Releasing — pressure falls and the spring pulls the shoes back'][k]} · wheel speed ${Math.round(w/2.6*100)}%`,k]}}}},
+
+{id:'steering',title:'Rack-and-pinion steering',sec:'Motor vehicles',ref:'Book entry: Steering, p. 510',
+lede:'A small gear on the steering column slides a toothed bar sideways, and the bar swings both front wheels.',
+body:['Turning the steering wheel turns the pinion at the bottom of the column. Its teeth mesh with the rack, a straight toothed bar, so the rotation becomes a sideways push. Tie rods at each end of the rack carry that push to the steering arms on the front wheels, which pivot on their kingpins.','The steering arms are angled so that in a bend the inner wheel turns a little more than the outer one. Both wheels then roll around the same centre point instead of scrubbing their tyres across the road.'],
+key:'Rotation in, straight-line push out.',steps:['Turning left','Straight ahead','Turning right'],zoom:.78,cam:{p:[3.6,4.4,7],t:[0,.6,.6]},
+build(g){
+ add(g,CyX(.2,.2,3,16),0x9aa0a8,{op:.22,p:[0,0,0],edges:true});
+ const rk=new T.Group();g.add(rk);add(rk,B(2.8,.2,.2),P.steel);for(let i=0;i<15;i++)add(rk,B(.07,.08,.22),P.steel,{p:[-.7+i*.1,.13,0]});const ends=[-1.4,1.4].map(x=>add(rk,Sp(.12,12),P.dark,{p:[x,0,0]}));
+ const d=V(0,.72,.69).normalize(),q=new T.Quaternion().setFromUnitVectors(V(0,0,1),d),pin=new T.Group();pin.position.set(0,.45,0);pin.quaternion.copy(q);g.add(pin);const ps=new T.Group();pin.add(ps);add(ps,gearGeo(.3,10,.35,.06,.06),P.mus);
+ const top=V(0,.45,0).addScaledVector(d,3.4);link(rod(g,.07,P.steel),V(0,.45,0),top);
+ const sw=new T.Group();sw.position.copy(top);sw.quaternion.copy(q);g.add(sw);const sws=new T.Group();sw.add(sws);add(sws,new T.TorusGeometry(.75,.07,12,48),P.dark);for(let i=0;i<3;i++)add(sws,B(.08,.72,.06).translate(0,.36,0),P.steel,{r:[0,0,i*TAU/3]});add(sws,Sp(.14,12),P.red);
+ const W=[1,-1].map(sx=>{const P0=V(2.5*sx,0,0),o=new T.Group();o.position.copy(P0);g.add(o);add(o,new T.TorusGeometry(.7,.25,14,40).rotateY(Math.PI/2),0x3b3833);add(o,CyX(.42,.42,.24,24),P.cream);add(o,Cy(.06,.06,.9,8),P.steel);const a=V(-.35*sx,0,.55),arm=rod(o,.06,P.red);link(arm,V(0,0,0),a);const tr=rod(g,.05,P.steel);return{sx,P0,o,a,tr}});
+ const armW=(w,dl)=>w.a.clone().applyAxisAngle(Y,dl).add(w.P0),Lt=W.map(w=>armW(w,0).distanceTo(V(1.4*w.sx,0,0)));
+ let th=0,s=0,dL=0,dR=0;
+ return{labels:[['Steering wheel',V(0,.45,0).addScaledVector(d,3.4).add(V(.75,0,0))],['Steering column',V(0,.45,0).addScaledVector(d,1.8)],['Pinion',pin,'l'],['Rack',V(-.9,.1,0),'l'],['Tie rod',V(1.95,0,.3)],['Steering arm',V(-2.2,0,.5),'l'],['Front wheel',V(2.5,.7,0)]],
+ update(t){th=1.5*Math.sin(.5*t);s=-.3*th;rk.position.x=s;ps.rotation.z=th;sws.rotation.z=th;
+  W.forEach((w,i)=>{const re=V(1.4*w.sx+s,0,0),f=dl=>armW(w,dl).distanceTo(re)-Lt[i];let lo=-.9,hi=.9;const sg=Math.sign(f(hi)-f(lo));for(let n=0;n<24;n++){const m=(lo+hi)/2;if(Math.sign(f(m))===sg)hi=m;else lo=m}const dl=(lo+hi)/2;w.o.rotation.y=dl;link(w.tr,re,armW(w,dl));if(w.sx>0)dR=dl;else dL=dl});
+  const k=dL>.05?0:dL<-.05?2:1,deg=x=>Math.round(Math.abs(x*180/Math.PI));
+  return[k===1?'Straight ahead — rack centred, both wheels parallel':`Steering wheel ${deg(th)}° → rack slides ${Math.round(Math.abs(s)*100)} mm → wheels ${deg(dL)}° and ${deg(dR)}° (inner wheel turns more)`,k]}}}},
+
+{id:'two-stroke',title:'Two-stroke petrol engine',sec:'Motor vehicles',ref:'Book entry: Two-stroke Petrol Engine, p. 468',
+lede:'No valves at all: the piston itself opens and closes ports in the cylinder wall, giving a power stroke on every turn.',
+body:['As the piston rises it compresses the charge above it and, at the same time, sucks fresh mixture into the sealed crankcase below through the inlet port. Near the top the spark fires and the expanding gas drives the piston down.','On the way down the piston squeezes the mixture in the crankcase. It first uncovers the exhaust port, letting the burnt gas rush out, then the transfer port, through which the compressed fresh mixture flows up into the cylinder and sweeps out the rest. One revolution covers the whole cycle.'],
+key:'Every downstroke is a power stroke.',steps:['Power','Exhaust','Transfer','Compression'],cam:{p:[5,4,8.6],t:[0,2.4,0]},
+build(g){
+ halfSolid(g,[[.82,1.9],[1,1.9],[1,3.95],[.82,3.95]],P.steel);halfSolid(g,[[0,3.95],[1.1,3.95],[1.1,4.35],[0,4.35]],P.dark);
+ const plug=new T.Group();plug.position.set(0,4.35,0);g.add(plug);add(plug,Cy(.12,.12,.5,12),0xf2ecdd,{p:[0,.25,0]});
+ const spk=add(g,Sp(.2,14),0,{mat:new T.MeshBasicMaterial({color:0xffd24a}),p:[0,3.85,0]});
+ add(g,CyX(.24,.24,1.1,16),0x7a6f62,{p:[1.5,2.8,0]});add(g,CyX(.2,.2,1.1,16),P.green,{p:[-1.5,2.05,0]});
+ const tp=[V(-.3,.9,-.8),V(-.55,1.25,-1.25),V(-.55,2.45,-1.25),V(-.35,2.6,-.85)],tm=matU(P.sky,.55);tube(g,tp,.14,0,{mat:tm,smooth:true,edges:false});
+ add(g,B(2.6,2.2,1.9),0x9aa0a8,{op:.1,p:[0,-.05,0],edges:true});const cm=matU(0x86c79a,.2);add(g,B(2.5,2.1,1.8),0,{mat:cm,edges:false,p:[0,-.05,0]});
+ const gm=matU(0x9cc3a0,.45),gas=add(g,Cy(.81,.81,1,32).translate(0,.5,0),0,{mat:gm,edges:false});
+ const piston=add(g,Cy(.8,.8,.8,32),P.red),con=rod(g,.1,P.steel);
+ const cr=new T.Group();g.add(cr);add(cr,CyZ(.2,.2,2.2,16),P.steel);for(const z of [-.3,.3]){add(cr,B(.5,1.1,.14),P.mus,{p:[0,.25,z]});add(cr,B(1.1,.45,.14),P.mus,{p:[0,-.38,z]})}const cpin=add(cr,CyZ(.13,.13,.6,12),P.steel,{p:[0,.7,0]});
+ const ex=path([V(.7,2.8,0),V(2.1,2.8,0)]),tr=new T.CatmullRomCurve3(tp),inl=path([V(-2.1,2.05,0),V(-.6,2.05,0),V(-.3,1.2,0)]);
+ const N=12,pe=inst(g,N,.07,0,basic(0x8a857c)),pt=inst(g,N,.07,0,basic(0x6fbf86)),pi=inst(g,N,.07,0,basic(0x6fbf86));let oe=0,ot=0,oi=0;
+ const C={i:new T.Color(0x9cc3a0),c:new T.Color(0x5e9670),p:new T.Color(0xe0742f),e:new T.Color(0x8a857c)};
+ const TX=['Power — the charge burns and drives the piston down; underneath, the crankcase charge is being squeezed','Exhaust — the piston uncovers the exhaust port and the burnt gas rushes out','Transfer — the transfer port opens; compressed mixture flows up from the crankcase and sweeps the cylinder','Compression — ports covered, the charge is squeezed; below, fresh mixture is drawn into the crankcase'];
+ return{labels:[['Spark plug',V(0,4.85,0)],['Exhaust port',V(1.9,2.8,0)],['Transfer port',V(-.55,1.9,-1.25),'l'],['Inlet port',V(-1.9,2.05,0),'l'],['Piston',piston],['Crankcase',V(1.2,-.9,.9)],['Crankshaft',cpin]],
+ update(t,dt){const th=t*2.4,k=sliderCrank(th,.7,2.3),s=k.s,c=frac(th/TAU)*TAU,top=s+.7,down=c<Math.PI,exO=top<3.05,trO=top<2.8,inO=s-.1>2.2;
+  cr.rotation.z=-th;piston.position.y=s+.3;gas.position.y=top;gas.scale.y=3.95-top;link(con,V(k.ps,k.pa,0),V(0,s,0));
+  const ph=down?(!exO?0:!trO?1:2):(trO?2:exO?1:3);
+  if(ph===0){gm.color.copy(C.p).lerp(C.e,clamp(c/1.6,0,1));gm.opacity=.7}else if(ph===1){gm.color.copy(C.e);gm.opacity=.45}else if(ph===2){gm.color.copy(C.e).lerp(C.i,.6);gm.opacity=.45}else{gm.color.copy(C.i).lerp(C.c,clamp((c-Math.PI)/Math.PI,0,1));gm.opacity=.5}
+  spk.visible=c<.28||c>TAU-.04;cm.opacity=.12+.3*(down?c/Math.PI:0);tm.emissive.setRGB(0,trO?.25:0,trO?.12:0);
+  if(exO)oe+=dt*.9;if(trO)ot+=dt*1.2;if(inO)oi+=dt*.7;
+  for(let i=0;i<N;i++){setI(pe,i,ex.getPointAt(frac(i/N+oe)),exO?1:.001);setI(pt,i,tr.getPointAt(frac(i/N+ot)),trO?1:.001);setI(pi,i,inl.getPointAt(frac(i/N+oi)),inO?1:.001)}[pe,pt,pi].forEach(m=>m.instanceMatrix.needsUpdate=true);
+  return[TX[ph],ph]}}}},
+{id:'ship-floats',title:'Why does a ship float?',sec:'Ships and aircraft',ref:'Book entry: Why Does a Ship Float?, p. 542',
+lede:'A steel ship floats because its hull pushes aside a weight of water equal to its own weight.',
+body:['Water pushes up on anything placed in it with a force equal to the weight of the water it displaces. A solid steel block displaces only its own small volume and sinks, but the same steel shaped into a hollow hull displaces a great volume of water before it is fully under.','As cargo is loaded the ship grows heavier, so it settles deeper until the extra water pushed aside balances the extra weight. Unload it and it rises again. The depth it floats at, its draught, is a direct measure of how much it weighs.'],
+key:'Weight of ship = weight of water pushed aside.',steps:['Empty','Loading','Fully loaded','Unloading'],ground:false,zoom:.8,cam:{p:[4.6,3.4,8.4],t:[0,.2,0]},
+build(g){
+ add(g,B(10,2.4,4.4),0,{mat:matU(0x2f6fb4,.28),edges:false,p:[0,-1.2,0]});
+ const sm=matU(0x8cc0ec,.4),sg=new T.PlaneGeometry(10,4.4,60,16).rotateX(-Math.PI/2),surf=add(g,sg,0,{mat:sm,edges:false});const sp=sg.attributes.position;
+ const hull=new T.Group();g.add(hull);const hs=new T.Shape();[[-1,1],[-1,.3],[-.7,0],[.7,0],[1,.3],[1,1],[.9,1],[.9,.35],[.65,.1],[-.65,.1],[-.9,.35],[-.9,1]].forEach(([x,y],i)=>i?hs.lineTo(x,y):hs.moveTo(x,y));
+ add(hull,new T.ExtrudeGeometry(hs,{depth:5,bevelEnabled:false}).translate(0,0,-2.5).rotateY(Math.PI/2),P.red);
+ const os=new T.Shape();[[-1,1],[-1,.3],[-.7,0],[.7,0],[1,.3],[1,1]].forEach(([x,y],i)=>i?os.lineTo(x,y):os.moveTo(x,y));for(const x of [-2.5,2.5])add(hull,new T.ShapeGeometry(os).rotateY(Math.PI/2),P.red,{p:[x,0,0]});
+ add(hull,B(.7,.9,1.8),P.cream,{p:[-2.15,1.45,0]});const deck=new T.Object3D();deck.position.set(-.5,.5,.3);hull.add(deck);
+ const dm=matU(0xf2b23a,.32),disp=add(g,B(5,1,1.8).translate(0,.5,0),0,{mat:dm,edges:false});
+ const cr=[-1.6,-.55,.5,1.55].map(x=>{const m=add(g,B(.95,.5,1.2),0xc99a5a);m.userData.x=x;return m});
+ const wA=arrow(g,P.red),bA=arrow(g,0x5aa9e6);wA.g.rotation.z=Math.PI;
+ return{labels:[['Hull',V(-2.5,.4,1)],['Waterline',V(3.2,0,1.1)],['Cargo',deck],['Displaced water',V(1.8,-.2,.9)],['Weight',V(-.15,-.4,1.35),'l'],['Buoyancy',V(.15,-1.6,1.35)]],
+ update(t){const c=t%13;let n=0;const ys=cr.map((m,i)=>{const d0=2+i,u0=8+(3-i)*.8;let f;if(c<d0)f=-1;else if(c<d0+.8)f=1-ease((c-d0)/.8);else if(c<u0)f=0;else if(c<u0+.8)f=ease((c-u0)/.8);else f=-1;if(f===0)n+=1;else if(f>0&&f<1)n+=c<u0?1-f:1-f;return f});
+  const dr=.3+.12*n,hy=-dr;hull.position.y=hy;disp.position.y=hy+.05;disp.scale.y=Math.max(.01,dr-.05);
+  cr.forEach((m,i)=>{const f=ys[i];m.visible=f>=0;m.position.set(m.userData.x,hy+.35+f*4,0)});
+  for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,.035*Math.sin(x*1.8+t*2)+.02*Math.sin(z*3+t*1.3))}sp.needsUpdate=true;
+  const L=.6+.35*n;wA.g.position.set(-.15,hy+.6,1.35);wA.len(L);bA.g.position.set(.15,hy-L-.25,1.35);bA.len(L);
+  const k=c<2?0:c<6?1:c<8?2:c<11.2?3:0;return[`${Math.round(n)} of 4 crates aboard · draught ${Math.round(dr*100)} cm · the hull sinks until the water it pushes aside weighs as much as the ship`,k]}}}},
+
+{id:'ship-propeller',title:'Ship’s propeller',sec:'Ships and aircraft',ref:'Book entry: Ship’s Propeller, p. 546',
+lede:'Twisted blades screw their way through the water, throwing it backwards so the ship is pushed forwards.',
+body:['Each blade is set at an angle, like a slice of a screw thread. As the shaft turns, the blades meet the water at that angle and push it towards the stern, much as a fan pushes air. The water leaves the propeller as a fast, swirling jet.','By the law of action and reaction, throwing water backwards pushes the propeller, and the ship it is fixed to, forwards. The push is carried up the shaft to a thrust bearing in the hull. Turning faster throws more water and drives the ship harder.'],
+key:'Push water back, move ship forward.',steps:['Slow ahead','Full ahead'],ground:false,cam:{p:[3.2,1.6,8.4],t:[.4,.4,0]},
+build(g){
+ add(g,B(5.4,1.2,2.4),P.red,{p:[-3.4,2.5,0]});add(g,B(5.4,1,2.4),0x2f3a4a,{p:[-3.4,3.6,0]});add(g,B(.4,1.4,.25),0x2f3a4a,{p:[-1.1,1.2,0]});
+ add(g,CyX(.14,.14,3,12),P.steel,{p:[-1.6,0,0]});const rud=add(g,B(.9,1.9,.1),0x2f3a4a,{p:[1.25,.9,0]});
+ const pr=new T.Group();g.add(pr);add(pr,Sp(.34,20).scale(1.5,1,1),P.brass);add(pr,Cy(0,.3,.5,20).rotateZ(-Math.PI/2),P.brass,{p:[.6,0,0]});
+ const bs=new T.Shape();bs.moveTo(.3,-.2);bs.quadraticCurveTo(1.15,-.62,1.65,0);bs.quadraticCurveTo(1.15,.55,.3,.2);bs.closePath();
+ const bg=new T.ExtrudeGeometry(bs,{depth:.05,bevelEnabled:false}).translate(0,0,-.025).rotateZ(Math.PI/2).rotateY(Math.PI/2).rotateY(.65);const bl=[];
+ for(let i=0;i<4;i++){const o=new T.Group();o.rotation.x=i*TAU/4;pr.add(o);bl.push(add(o,bg,P.brass))}
+ const sig=x=>1/(1+Math.exp(-x)),vx=x=>.55+1.25*sig(x/.5),tb=[];let a=0;for(let i=0;i<=300;i++){const x=-3.2+9.4*i/300;a+=1/vx(x);tb.push([a,x])}const xAt=u=>{const k=u*a;let i=0;while(i<300&&tb[i+1][0]<k)i++;return tb[i][1]};
+ const N=170,pm=inst(g,N,.05,0,basic(0x9cc9ee)),th=arrow(g,P.mus);th.g.rotation.z=Math.PI/2;th.g.position.set(.2,-2.2,0);
+ let A=0,off=0,sw=0;
+ return{labels:[['Propeller blade',bl[1]],['Boss (hub)',V(.2,.3,.5)],['Propeller shaft',V(-2.4,0,0),'l'],['Rudder',rud],['Stern of the hull',V(-4.5,2.5,1.2),'l'],['Water jet thrown back',V(4.8,-.6,0)],['Thrust on the ship',V(-1.4,-2.2,0),'l']],
+ update(t,dt){const sp=.72+.28*Math.sin(.35*t);A+=sp*7*dt;pr.rotation.x=-A;off+=dt*.07*sp;sw+=dt*sp;
+  for(let i=0;i<N;i++){const x=xAt(frac(frac(i*.377)+off)),r0=.25+1.35*Math.sqrt(frac(i*.618)),r=r0*(1-.3*sig(x/.5)),an=i*2.39996+Math.max(0,x)*.55*sp+sw*.3*(x>0?1:0);setI(pm,i,V(x,r*Math.cos(an),r*Math.sin(an)),x>0?1.1:.8)}pm.instanceMatrix.needsUpdate=true;
+  th.len(.5+1.6*sp*sp);const k=sp>.72?1:0;return[`${k?'Full ahead':'Slow ahead'} — propeller at ${Math.round(sp*100)}% revolutions · thrust ${Math.round(sp*sp*100)}%`,k]}}}},
+
+{id:'helicopter',title:'Helicopter',sec:'Ships and aircraft',ref:'Book entry: Helicopter, p. 560',
+lede:'Spinning rotor blades are wings that move even when the aircraft does not, so it can lift straight up, hover and fly in any direction.',
+body:['Each rotor blade is an aerofoil. Increasing the pitch of all blades together, the collective, makes them bite harder into the air and lifts the helicopter straight up; less pitch lets it sink. Tilting the whole rotor disc with the cyclic control tips the lift forwards, so the machine leans and flies forwards.','Turning the big rotor makes the fuselage want to spin the other way. The small tail rotor pushes sideways to cancel that twist, and changing its pitch with the pedals swings the nose left or right.'],
+key:'Lift from blades, direction from tilting the disc.',steps:['On the pad','Lift-off','Hover','Forward flight','Landing'],zoom:.85,cam:{p:[5,3.4,9],t:[0,1.2,0]},
+build(g){
+ add(g,B(5.2,.06,4),0x2b2b2e,{p:[0,-1.23,0]});add(g,B(.18,.01,1.3),P.mus,{p:[-.45,-1.19,0]});add(g,B(.18,.01,1.3),P.mus,{p:[.45,-1.19,0]});add(g,B(.9,.01,.18),P.mus,{p:[0,-1.19,0]});
+ const H=new T.Group();g.add(H);add(H,Sp(1,28).scale(1.45,.95,.85),P.red);add(H,Sp(.9,24).scale(1.05,.75,.78),0x9cc9ee,{op:.55,p:[-.62,.08,0],edges:true});
+ add(H,CyX(.2,.08,3.4,16),P.red,{p:[2.75,.25,0]});add(H,B(.5,.9,.06),P.red,{p:[4.3,.6,0],r:[0,0,-.3]});
+ for(const z of [-.62,.62]){add(H,CyX(.05,.05,2.7,8),P.dark,{p:[0,-1.15,z]});for(const x of [-.6,.6])add(H,Cy(.04,.04,.55,6),P.dark,{p:[x,-.9,z*.85]})}
+ add(H,Sp(.6,24).scale(1.3,.62,.72),P.cream,{p:[.3,.86,0]});add(H,CyX(.13,.17,.55,16),P.dark,{p:[1.12,.98,0]});for(const z of[-.36,.36])add(H,Sp(.15,12).scale(.6,1,.5),0x2b2b2e,{p:[-.2,1.02,z]});
+ add(H,B(.7,.05,1.1),P.red,{p:[3.6,.3,0]});for(const z of[-.84,.84])add(H,Sp(.35,20).scale(.9,1.1,.08),0x9cc9ee,{op:.5,p:[-.1,.05,z],edges:true});
+ add(H,Sp(.05,8),0x22cc55,{p:[0,-.2,.86],edges:false,mat:basic(0x22cc55)});add(H,Sp(.05,8),0xdd2222,{p:[0,-.2,-.86],edges:false,mat:basic(0xdd2222)});
+ add(H,Cy(.08,.08,.6,10),P.steel,{p:[0,1.1,0]});const sw=add(H,Cy(.3,.3,.08,20),P.mus,{p:[0,1.05,0]});
+ const R=new T.Group();R.position.set(0,1.45,0);H.add(R);add(R,Sp(.15,12),P.steel);const bl=[];for(let i=0;i<3;i++){const o=new T.Group();o.rotation.y=i*TAU/3;R.add(o);const b=add(o,B(4,.04,.28).translate(2.15,0,0),0x2b2b2e);bl.push(b)}
+ const TR=new T.Group();TR.position.set(4.45,.55,.14);H.add(TR);for(let i=0;i<2;i++)add(TR,B(.07,1.1,.12),0x2b2b2e,{r:[0,0,i*Math.PI/2]});
+ const N=80,dw=inst(g,N,.045,0,basic(0x9cc9ee)),lift=arrow(g,P.mus),wt=arrow(g,0x9aa0a8);wt.g.rotation.z=Math.PI;
+ let A=0,off=0,rs=0;
+ const TX=['On the pad — rotor turning slowly at flat pitch: no lift yet','Lift-off — collective raised: every blade bites harder and lift exceeds weight','Hover — lift exactly balances weight','Forward flight — cyclic tilts the rotor disc; the lift is tipped forwards and the nose goes down','Landing — collective lowered: lift falls just below weight and it settles'];
+ return{labels:[['Main rotor blade',V(-2.6,2.6,1.2),'l'],['Swashplate',sw,'l'],['Tail rotor',TR],['Tail boom',V(2.6,.3,.2)],['Downwash',V(1.6,-.6,1.2)],['Lift',V(0,3.6,0)]],
+ update(t,dt){const c=t%16;let y,col,tilt=0,k;
+  if(c<2){y=0;col=.1;k=0;rs=Math.min(1,c/2)}else if(c<4){y=2.2*ease((c-2)/2);col=1;k=1;rs=1}else if(c<7){y=2.2;col=.7;k=2;rs=1}else if(c<11){y=2.2;col=.8;tilt=.2*Math.sin(Math.min(1,(c-7)/.8,(11-c)/.8)*Math.PI/2);k=3;rs=1}else if(c<14){y=2.2*(1-ease((c-11)/3));col=.45;k=4;rs=1}else{y=0;col=.08;k=0;rs=Math.max(.15,1-(c-14)/2)}
+  H.position.y=y;H.rotation.z=tilt;A+=rs*9*dt;R.rotation.y=A;TR.rotation.z=A*2.4;bl.forEach(b=>b.rotation.x=.05+.28*col);off+=dt*(.4+.8*col)*rs;
+  const ry=y+1.45,gy=-1.2;for(let i=0;i<N;i++){const v=frac(i/N+off),r0=.5+1.7*Math.sqrt(frac(i*.618)),an=i*2.39996,yy=ry-v*(ry-gy),r=r0+Math.max(0,v-.8)*7;setI(dw,i,V(r*Math.cos(an)-Math.sin(tilt)*(yy-ry)*.0,yy,r*Math.sin(an)),(col*rs)*(1-v*.5))}dw.instanceMatrix.needsUpdate=true;
+  lift.g.position.set(0,ry+.15,0);lift.g.rotation.z=tilt;lift.len(.3+2*col*rs);wt.g.position.set(0,y-.2,0);wt.len(1.2);
+  return[TX[k],k]}}}},
+
+{id:'jet-engine',title:'Jet engine (turbojet)',sec:'Ships and aircraft',ref:'Book entry: Jet Engines, p. 562',
+lede:'Suck, squeeze, bang, blow: air is compressed, burned with fuel, and blasted out of the back far faster than it came in.',
+body:['Rows of compressor blades squeeze the incoming air to many times atmospheric pressure. In the combustion chamber fuel is sprayed into this air and burns continuously, heating it enormously so that it expands.','The hot gas rushes through the turbine, whose blades are spun round to drive the compressor at the front on the same shaft, and then out through the narrowing nozzle as a high-speed jet. Throwing that mass of gas backwards pushes the engine, and the aircraft, forwards.'],
+key:'The turbine drives the compressor; the jet drives the plane.',steps:['Suck','Squeeze','Bang','Blow'],ground:false,cam:{p:[3,3.2,8.6],t:[.3,0,0]},
+build(g){
+ const pts=[[-3,1],[-2.1,1],[-.1,.78],[.1,.9],[1.15,.9],[1.3,.82],[1.9,.82],[3,.55]],ip=(a,x)=>{if(x<=a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(x<=a[i][0]){const [x0,y0]=a[i-1],[x1,y1]=a[i];return y0+(y1-y0)*(x-x0)/(x1-x0)}return a.at(-1)[1]};
+ const hb=[[-3,0],[-2.8,0],[-2.1,.33],[-.1,.5],[.1,.5],[1.15,.5],[1.3,.45],[1.9,.45],[2.9,.08],[3,0]],rIn=x=>ip(pts,x),hub=x=>ip(hb,x);
+ const prof=[];for(let i=0;i<=40;i++){const x=-3+6*i/40;prof.push([rIn(x),x])}for(let i=40;i>=0;i--){const x=-3+6*i/40;prof.push([rIn(x)+.16+(x<-2.7?.1*(x+2.7)/-.3:0),x])}
+ halfSolid(g,prof,P.steel,{axis:'x'});
+ const rot=new T.Group();g.add(rot);add(rot,Cy(.33,0,.7,24).rotateZ(Math.PI/2),P.steel,{p:[-2.45,0,0]});add(rot,CyX(.33,.5,2,24),P.dark,{p:[-1.1,0,0]});
+ const cm=matU(0xc8cbd0),tm=matU(P.brass);cm.metalness=tm.metalness=.6;
+ const stage=(x,lo,hi,m,n)=>{const s=new T.Group();s.position.x=x;rot.add(s);for(let i=0;i<n;i++){const a=i/n*TAU,o=new T.Group();o.rotation.x=a;s.add(o);add(o,B(.07,hi-lo,.2),0,{mat:m,p:[0,(lo+hi)/2,0],r:[0,.5,0]})}};
+ [-1.95,-1.55,-1.15,-.75,-.35].forEach(x=>stage(x,hub(x),rIn(x)-.04,cm,18));[1.4,1.72].forEach(x=>stage(x,.45,.8,tm,16));
+ add(g,CyX(.5,.5,1.05,24),P.dark,{p:[.62,0,0]});add(g,CyX(.45,.08,1,20),P.dark,{p:[2.4,0,0]});
+ const N=200,pm=inst(g,N,.045,0,new T.MeshBasicMaterial()),FN=50,fl=inst(g,FN,.09,0,new T.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false}));
+ const vs=[[-3.6,1],[-2.1,1],[-.1,.42],[1.15,.6],[1.9,1.3],[3,2.6],[6.5,2.8]],v=x=>ip(vs,x),tb=[];let a=0;for(let i=0;i<=300;i++){const x=-3.6+10.1*i/300;a+=1/v(x);tb.push([a,x])}const xAt=u=>{const k=u*a;let i=0;while(i<300&&tb[i+1][0]<k)i++;return tb[i][1]};
+ const col=new T.Color(),cA=new T.Color(0x9cc9ee),cW=new T.Color(0xffffff),cO=new T.Color(0xffa040),cH=new T.Color(0xff6a2a),cG=new T.Color(0x9a8a80);
+ const th=arrow(g,P.mus);th.g.rotation.z=Math.PI/2;th.g.position.set(-.2,1.75,0);th.len(2);let off=0,R=0;
+ const TX=['Suck — the spinning front stages draw in a huge flow of air','Squeeze — each row of compressor blades raises the pressure further','Bang — fuel burns continuously in the squeezed air, heating it enormously','Blow — hot gas spins the turbine, then shoots out of the nozzle as the jet'];
+ return{labels:[['Air intake',V(-2.95,.9,0),'l'],['Compressor',V(-1.15,.7,.3)],['Combustion chamber',V(.6,.85,.3)],['Turbine',V(1.55,.75,.3)],['Exhaust nozzle',V(2.8,.6,0)],['Thrust',V(-1.6,1.75,0),'l']],
+ update(t,dt){R+=9*dt;rot.rotation.x=R;off+=dt*.09;const k=Math.floor(t/3)%4,p=.25+.2*Math.sin(t*6);cm.emissive.setRGB(k===1?p:0,k===1?p*.5:0,0);tm.emissive.setRGB(k===3?p:0,k===3?p*.6:0,0);
+  for(let i=0;i<N;i++){const x=xAt(frac(frac(i*.377)+off)),q=frac(i*.618),an=i*2.39996;let lo=x<-2.8||x>2.9?0:hub(x)+.04,hi=x>3?.55+.07*(x-3):rIn(x)-.04;const r=lo+(hi-lo)*Math.sqrt(q);setI(pm,i,V(x,r*Math.cos(an),r*Math.sin(an)),x>0?1.1:.9);
+   if(x<-.1)col.copy(cA).lerp(cW,clamp((x+2.1)/2,0,1));else if(x<1.15)col.copy(cW).lerp(cO,clamp((x+.1)/.6,0,1));else if(x<3)col.copy(cO).lerp(cH,clamp((x-1.15)/1,0,1));else col.copy(cH).lerp(cG,clamp((x-3)/3,0,1));pm.setColorAt(i,col)}
+  pm.instanceMatrix.needsUpdate=true;pm.instanceColor.needsUpdate=true;
+  for(let i=0;i<FN;i++){const x=.15+.95*frac(i*.41+t*.9),an=i*2.4+t*3,r=.55+.3*frac(i*.73);setI(fl,i,V(x,r*Math.cos(an),r*Math.sin(an)),(.5+.5*Math.sin(t*14+i))*(k===2?1.4:1))}fl.instanceMatrix.needsUpdate=true;
+  return[TX[k],k]}}}},
+
+{id:'hovercraft',title:'Hovercraft',sec:'Ships and aircraft',ref:'Book entry: Hovercraft, p. 574',
+lede:'A fan blows air under the craft faster than it can escape, lifting it on a cushion so it skims over land or water almost without friction.',
+body:['A large lift fan drives air down into the space beneath the hull. A flexible rubber skirt around the edge holds that air in, so the pressure builds until it lifts the whole craft. Air leaks out steadily under the skirt, and the fan keeps topping it up.','Riding on air, the craft barely touches the surface, so very little force is needed to move it. Separate propellers at the back push it along, and rudders behind them steer, which is why a hovercraft can cross mud, ice, sand and water alike.'],
+key:'Trap air underneath, float on it.',steps:['Off','Lift fan on','Hovering','Moving','Settling'],zoom:.85,cam:{p:[5,4,8.6],t:[0,.6,0]},
+build(g){
+ const C=new T.Group();g.add(C);const sk=new T.Group();C.add(sk);add(sk,new T.TorusGeometry(1.5,.32,12,56).rotateX(Math.PI/2).scale(1.75,1,1),0x2b2b2e);
+ add(C,B(5.4,.5,3.2),0xe8e2d4,{p:[0,.75,0]});add(C,B(5.42,.1,3.22),P.red,{p:[0,.62,0]});add(C,B(2,.7,2.2),0xe8e2d4,{p:[-.9,1.35,0]});add(C,B(1.6,.3,2.22),0x9cc9ee,{op:.6,p:[-1.05,1.45,0],edges:true});
+ add(C,new T.TorusGeometry(.6,.08,10,32).rotateX(Math.PI/2),P.dark,{p:[.85,1.08,0]});const lf=new T.Group();lf.position.set(.85,1.06,0);C.add(lf);for(let i=0;i<7;i++)add(lf,B(.5,.03,.14).translate(.27,0,0),P.steel,{r:[0,i*TAU/7,0]});
+ const props=[-.8,.8].map(z=>{add(C,new T.TorusGeometry(.55,.07,10,32).rotateY(Math.PI/2),P.dark,{p:[2.2,1.62,z]});const p=new T.Group();p.position.set(2.2,1.62,z);C.add(p);for(let i=0;i<4;i++)add(p,B(.04,.5,.12).translate(0,.25,0),P.steel,{r:[i*TAU/4,0,0]});add(C,B(.5,.9,.06),P.red,{p:[2.75,1.62,z]});return p});
+ const cu=matU(0x9cc9ee,.28),cush=add(g,Cy(1.45,1.45,1,40).scale(1.75,1,1),0,{mat:cu,edges:false});
+ const N=80,es=inst(g,N,.05,0,basic(0xcfe6f7)),st=[];for(let i=0;i<12;i++)st.push(add(g,B(.06,.01,3.6),0x55555c,{p:[0,.005,0]}));
+ let A=0,B2=0,off=0,so=0,h=0;
+ const TX=['Off — the craft rests on its deflated skirt','Lift fan on — air is driven under the hull and the skirt fills','Hovering — the cushion holds the craft clear of the ground; air leaks out all round','Moving — the propellers push it along with almost no friction','Settling — fan slowed, the cushion empties and it sinks onto the skirt'];
+ return{labels:[['Lift fan',lf],['Air cushion',V(1.3,.15,1.2)],['Flexible skirt',V(-2.6,.3,0),'l'],['Thrust propellers',props[1]],['Rudders',V(2.78,2.1,.8)],['Escaping air',V(-3.6,.05,1.4),'l']],
+ update(t,dt){const c=t%14;let k,f1,f2=0;if(c<2){h=0;f1=0;k=0}else if(c<4){h=.45*ease((c-2)/2);f1=1;k=1}else if(c<6){h=.45;f1=1;k=2}else if(c<12){h=.45;f1=1;f2=Math.min(1,(c-6)/1,(12-c)/1);k=3}else{h=.45*(1-ease((c-12)/2));f1=1-(c-12)/2;k=4}
+  C.position.y=h;sk.scale.y=.55+.45*(h/.45);sk.position.y=.32*(.55+.45*h/.45);C.rotation.z=-.03*f2;A+=f1*12*dt;B2+=f2*14*dt;lf.rotation.y=A;props.forEach(p=>p.rotation.x=B2);
+  cush.scale.y=Math.max(.01,h+.25*(h/.45));cush.position.y=cush.scale.y/2;off+=dt*f1*.5;so+=dt*f2*.12;
+  for(let i=0;i<N;i++){const a=i/N*TAU,v=frac(i*.618+off),r=1+v*.9;setI(es,i,V(Math.cos(a)*1.5*1.75*r,.05,Math.sin(a)*1.5*r),(1-v)*(h/.45))}es.instanceMatrix.needsUpdate=true;
+  st.forEach((m,i)=>m.position.x=-4.6+frac(i/12+so)*9.2);return[TX[k],k]}}}},
+
+{id:'rocket',title:'Liquid-fuel rocket',sec:'Ships and aircraft',ref:'Book entry: Rockets, p. 578',
+lede:'A rocket carries its own oxygen, burns it with fuel, and throws the exhaust downwards so hard that it is pushed upwards, even in empty space.',
+body:['Two tanks hold the propellants: a fuel such as kerosene and an oxidizer, usually liquid oxygen. A turbopump forces both into the combustion chamber at enormous rates, where they burn to produce gas at very high pressure and temperature.','The nozzle first narrows, then flares out, accelerating the gas to several times the speed of sound. The reaction to throwing that gas downwards pushes the rocket up. Because it needs no air, a rocket works best of all above the atmosphere.'],
+key:'Throw mass down fast, go up.',steps:['On the pad','Ignition','Climb','Burnout'],ground:false,fitT:[0,1,2],zoom:.78,cam:{p:[4.6,3,10],t:[0,2.2,0]},
+build(g){
+ const rk=new T.Group();g.add(rk);halfSolid(rk,[[.55,.72],[.62,.72],[.62,5.6],[.55,5.6]],0xe9e9ec);halfSolid(rk,[[0,5.6],[.62,5.6],[.52,6.3],[.32,6.85],[0,7.15]],0xe9e9ec);
+ for(const y of [1.2,3.05,3.2,5.4])add(rk,Cy(.55,.55,.05,32),P.dark,{p:[0,y,0]});
+ const lm=matU(0x9cc9ee,.6),fm=matU(0xf0a83a,.55),lox=add(rk,Cy(.53,.53,1,32).translate(0,.5,0),0,{mat:lm,edges:false,p:[0,3.25,0]}),fuel=add(rk,Cy(.53,.53,1,32).translate(0,.5,0),0,{mat:fm,edges:false,p:[0,1.25,0]});
+ tube(rk,[V(.25,3.2,0),V(.25,1.0,0),V(.1,.85,0)],.04,P.steel,{edges:false});tube(rk,[V(-.25,1.2,0),V(-.25,1.0,0),V(-.1,.85,0)],.04,P.steel,{edges:false});
+ const tp=add(rk,Sp(.2,16),P.dark,{p:[0,.88,0]});halfSolid(rk,[[0,.65],[.3,.65],[.3,.72],[0,.72]],P.cop);halfSolid(rk,[[.22,.65],[.22,.35],[.12,.05],[.42,-1.05],[.48,-1.05],[.18,.05],[.28,.35],[.28,.65]],P.cop);
+ const glow=add(rk,Sp(.17,12),0,{mat:basic(0xffc060),p:[0,.45,0]});
+ for(let i=0;i<4;i++){const a=i/4*TAU+Math.PI/4,o=new T.Group();o.rotation.y=a;rk.add(o);add(o,B(.6,1.2,.05),P.red,{p:[.85,1.1,0]})}
+ const N=150,pl=inst(g,N,.09,0,new T.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false})),c1=new T.Color(0xfff2c0),c2=new T.Color(0xff8a2a),c3=new T.Color(0x77706a),cc=new T.Color();
+ const pad=new T.Group();g.add(pad);add(pad,B(3.2,.3,3.2),0x55555c,{p:[0,-1.45,0]});add(pad,B(.35,8.4,.35),P.dark,{p:[-2,2.6,-.6]});for(const y of [1.5,3.5,5.5])add(pad,B(1.2,.1,.15),P.dark,{p:[-1.4,y,-.6]});
+ const cl=[];for(let i=0;i<6;i++)cl.push(add(g,Sp(1,16).scale(1.6,.45,.8),0xffffff,{op:.22,edges:false}));
+ const th=arrow(g,P.mus);th.g.position.set(1.5,.5,0);let off=0,co=0;
+ const TX=['On the pad — tanks full, engine cold','Ignition — the turbopump spins up and the propellants light; thrust builds','Climb — thrust exceeds weight; the rocket accelerates as it burns off its own mass','Burnout — the tanks are dry; the rocket coasts upward on its momentum'];
+ return{labels:[['Payload (nose)',V(.35,6.4,0)],['Oxidizer tank',V(.55,4.3,.2)],['Fuel tank',V(.55,2.1,.2)],['Turbopump',tp,'l'],['Combustion chamber',V(-.25,.5,0),'l'],['Nozzle',V(.45,-.8,0)],['Exhaust',V(-.5,-3,0),'l'],['Thrust',V(1.5,2.4,0)]],
+ update(t,dt){const c=t%12,thr=c<1.5?0:c<3?.3+.5*(c-1.5)/1.5:c<9?1:c<10?1-(c-9):0,k=c<1.5?0:c<3?1:c<9?2:3,lv=1-.92*clamp((c-1.5)/8,0,1);
+  lox.scale.y=2.1*lv;fuel.scale.y=1.75*lv;glow.visible=thr>0;glow.scale.setScalar(.6+.5*thr+.15*Math.sin(t*30));rk.position.x=thr>0?.012*Math.sin(t*47):0;
+  pad.visible=c<9.5;pad.position.y=c<3?0:-.35*(c-3)**2;const vel=c<3?0:c<9?(c-3)*.7:4.2;co+=dt*vel*.08;off+=dt*1.6;
+  cl.forEach((m,i)=>{m.position.set(i%2?3.2:-3.2,9-frac(i*.37+co)*18,i%3-1);m.visible=c>=3});
+  for(let i=0;i<N;i++){const v=frac(i/N+off),q=frac(i*.618),an=i*2.39996,r=(.4+v*1.3)*Math.sqrt(q);setI(pl,i,V(r*Math.cos(an)+rk.position.x,-1.1-v*4.6*thr,r*Math.sin(an)),thr>0?(1.3-v*.6)*(.4+.6*thr):.001);
+   cc.copy(c1).lerp(c2,clamp(v*2.2,0,1)).lerp(c3,clamp(v*1.6-.6,0,1));pl.setColorAt(i,cc)}pl.instanceMatrix.needsUpdate=true;pl.instanceColor.needsUpdate=true;
+  th.len(.2+1.9*thr);return[TX[k],k]}}}},
+{id:'pendulum-clock',title:'Pendulum clock',sec:'Measurement',ref:'Book entry: Clocks and Watches, p. 214',
+lede:'A falling weight supplies the power; a swinging pendulum lets it out one tooth at a time, at a steady beat.',
+body:['The weight hangs on a cord wound round a drum. Left alone it would spin the wheels and fall in a moment. The escape wheel at the top of the train is held by the two pallets of the anchor, which rocks with the pendulum.','Each time the pendulum swings, one pallet lifts clear and the escape wheel jumps forward half a tooth before the other pallet catches it: that is the tick. A pendulum of a given length always takes the same time per swing, so the hands advance at an even rate. The tooth also gives the pallet a small push, which keeps the pendulum swinging.'],
+key:'The pendulum keeps time; the weight only keeps it going.',steps:['Swing left: tick','Swing right: tock','Winding up'],zoom:.9,fitT:[0,1,20],cam:{p:[3.2,1.6,9.4],t:[0,.9,0]},
+build(g){
+ add(g,B(4.2,6.6,.12),0x5a3a28,{p:[0,.9,-.75]});add(g,Cy(1.45,1.45,.06,48).rotateX(Math.PI/2),P.cream,{p:[0,1.2,-.62]});
+ for(let i=0;i<12;i++){const a=i/12*TAU;add(g,B(.05,.2,.02),P.ink,{p:[1.28*Math.sin(a),1.2+1.28*Math.cos(a),-.58],r:[0,0,-a]})}
+ for(const z of[-.45,.55])add(g,B(2.2,3.8,.06),P.brass,{op:.22,p:[0,1.3,z],edges:true});
+ const ew=new T.Group();ew.position.set(0,2.2,0);g.add(ew);add(ew,gearGeo(.55,30,.12,.1,.06),P.brass);add(ew,CyZ(.05,.05,1.1,10),P.steel);
+ const gw=new T.Group();gw.position.set(0,.4,0);g.add(gw);add(gw,gearGeo(1.1,48,.14,.1,.06),P.brass);add(gw,CyZ(.06,.06,1.4,10),P.steel);add(gw,CyZ(.32,.32,.4,24),0x6b4a3a,{p:[0,0,.75]});
+ const hand=add(gw,B(.09,1.25,.04).translate(0,.55,0),P.ink,{p:[0,0,1.02]});add(g,CyZ(.2,.2,.12,20),P.steel,{p:[1.85,3.45,.75]});
+ const cord=rod(g,.02,P.cream),cord2=rod(g,.02,P.cream),wt=add(g,Cy(.3,.3,1.1,24),P.brass,{p:[2.05,-1.6,.75]});
+ const pv=new T.Group();pv.position.set(0,3.15,0);g.add(pv);add(pv,CyZ(.06,.06,.9,10),P.steel);
+ const an=new T.Group();pv.add(an);for(const s of[-1,1]){tube(an,[V(0,0,0),V(.52*s,-.38,0),V(.46*s,-.6,0)],.05,P.steel);add(an,B(.12,.16,.16),P.red,{p:[.46*s,-.62,0],r:[0,0,s*.5]})}
+ const pd=new T.Group();pv.add(pd);add(pd,Cy(.035,.035,5,8).translate(0,-2.5,0),P.steel,{p:[0,0,-.28]});const bob=add(pd,Cy(.42,.42,.16,32).rotateX(Math.PI/2),P.brass,{p:[0,-5,-.28]});
+ const tick=add(g,Sp(.12,10),0,{mat:basic(0xffc94a,0),edges:false,p:[0,2.65,.2]});
+ let drop=0;
+ return{labels:[['Pendulum',V(0,-.4,-.28)],['Bob',bob,'l'],['Anchor and pallets',V(-.5,2.55,0),'l'],['Escape wheel',V(.5,2.4,.1)],['Great wheel and drum',V(-.9,.2,.1),'l'],['Hand',hand],['Driving weight',wt]],
+ update(t,dt){const c=t%24,run=c<21,th=.13*Math.sin(Math.PI*t);pd.rotation.z=th;an.rotation.z=th*.9;
+  const n=Math.floor(t),fr=t-n,jump=ease(Math.min(1,fr*6)),ea=-(n+jump)*TAU/60;ew.rotation.z=ea;gw.rotation.z=-ea*.55/1.1;
+  tick.material.opacity=Math.max(0,.9-fr*4);const k=run?(Math.cos(Math.PI*t)>0?0:1):2;
+  const wy=run?2.6-3.8*(c/21):2.6-3.8*(1-ease((c-21)/3));wt.position.y=wy-.55;link(cord,V(.22,.65,.75),V(1.75,3.6,.75));link(cord2,V(2.05,3.45,.75),V(2.05,wy,.75));
+  return[['Swinging left — one pallet lifts and the escape wheel jumps half a tooth: tick','Swinging right — the other pallet releases the next half tooth: tock','Winding — the weight is drawn back up; it will run the clock again'][k],k]}}}},
+
+{id:'toaster',title:'Automatic toaster',sec:'Household appliances',ref:'Book entry: Electric Heating Appliances (Immersion Heater, Toaster), p. 270',
+lede:'Glowing wires on each side of the slot brown the bread, and a strip of two metals decides when it is done.',
+body:['Pushing the lever down lowers the bread into the slot, latches it there and switches on the current. Nichrome ribbon wound on mica boards either side has high resistance, so it gets red hot and toasts both faces by radiant heat.','A bimetal strip near the elements is made of two metals that expand by different amounts. As it warms it bends, and when it has bent far enough it trips the latch: a spring throws the bread up and the current is cut. A control knob sets how far the strip must bend, and so how dark the toast is.'],
+key:'Heat bends the bimetal strip; the strip trips the latch.',steps:['Lever down','Toasting','Pop up','Cooling'],cam:{p:[4.2,3,7.4],t:[0,.9,0]},
+build(g){
+ add(g,B(3.2,2.3,1.8),P.steel,{op:.16,p:[0,.85,0],edges:true});add(g,B(3.2,.08,1.8),0x4a4a50,{p:[0,-.3,0]});
+ const em=new T.MeshStandardMaterial({color:0x5a4030,emissive:0xff3a10,emissiveIntensity:0,roughness:.6}),glows=[];
+ for(const z of[-.34,.34]){add(g,B(2.5,1.6,.03),0xd8d0b8,{op:.3,p:[0,.78,z*1.4],edges:true});const pts=[];for(let i=0;i<=22;i++)pts.push(V(-1.15+i*2.3/22,i%2?1.5:.06,z));const w=tube(g,pts,.025,0,{mat:em,edges:false,seg:220});glows.push(w)}
+ const bm=new T.MeshStandardMaterial({color:0xe9d9a8,roughness:.95}),bc=add(g,B(2,1.5,.2),0,{mat:bm});
+ add(bc,B(2.04,.16,.22),0,{mat:new T.MeshStandardMaterial({color:0x9a6a38,roughness:.9}),p:[0,.8,0],edges:false});
+ const lev=add(g,B(.5,.16,.5),P.ink,{p:[1.85,1.5,.3]});add(g,B(.06,1.9,.06),P.steel,{p:[1.62,.8,.3]});
+ const bi=new T.Group();bi.position.set(1.35,-.15,.62);g.add(bi);add(bi,B(.08,1.1,.05).translate(-.04,.55,0),P.cop);add(bi,B(.08,1.1,.05).translate(.04,.55,0),P.steel);
+ const latch=add(g,B(.32,.1,.12),P.red,{p:[1.45,.95,.62]});
+ const N=40,hp=inst(g,N,.04,0,basic(0xffa060,.8));
+ const brown=new T.Color(),c0=new T.Color(0xe9d9a8),c1=new T.Color(0x8a5428);
+ return{labels:[['Bread',V(-.6,1.6,0),'l'],['Nichrome element',V(-1.1,.3,.38),'l'],['Bimetal strip',V(1.35,.5,.62)],['Lever',lev],['Latch',latch]],
+ update(t){const c=t%12;let y,heat,k,tone;
+  if(c<1.5){y=1.95-1.2*ease(c/1.5);heat=0;k=0;tone=0}else if(c<9){y=.75;heat=Math.min(1,(c-1.5)/1.5);k=1;tone=(c-1.5)/7.5}else if(c<9.5){y=.75+1.2*ease((c-9)/.5);heat=Math.max(0,1-(c-9)*2);k=2;tone=1}else{y=1.95;heat=0;k=3;tone=1}
+  bc.position.y=y;lev.position.y=y-.45;bm.color.copy(c0).lerp(c1,tone*.85);em.emissiveIntensity=2.6*heat;em.color.setHex(heat>.1?0x8a3a20:0x5a4030);
+  const bend=k===1?tone:k===2?1-((c-9)*2):0;bi.rotation.z=.42*bend;latch.position.x=1.45+.18*(k===1&&tone>.97?1:0);
+  for(let i=0;i<N;i++){const v=frac(i/N+t*.35),z=(i%2?.34:-.34)*1.05;setI(hp,i,V(-1.1+2.2*frac(i*.618),.1+v*2.4,z),heat*(1-v))}hp.instanceMatrix.needsUpdate=true;
+  return[['Lever down — bread lowered, latched, current on','Toasting — the elements glow red and the bimetal strip slowly bends','Pop up — the bent strip trips the latch; the spring lifts the toast and cuts the current','Cooling — ready for the next slice'][k],k]}}}},
+
+{id:'vacuum-cleaner',title:'Vacuum cleaner',sec:'Household appliances',ref:'Book entry: Vacuum Cleaner, p. 278',
+lede:'A fast fan pulls air through the machine; the dust rides in with the air and is left behind in the bag.',
+body:['An electric motor drives a fan at very high speed. The fan throws air out of the back of the machine, which lowers the pressure inside, and the outside air rushes in through the nozzle and hose to make up the difference.','Dust and grit lifted from the floor travel with this airstream into a porous paper or cloth bag. The air passes through the bag wall and a final filter, but the dirt is too coarse to follow, so it stays in the bag. Only clean air reaches the fan and leaves at the exhaust.'],
+key:'Low pressure inside; the air outside pushes the dust in.',steps:['Fan spins','Air rushes in','Dust stays in the bag','Clean air out'],zoom:.9,cam:{p:[1.2,3.6,9.2],t:[0,.6,0]},
+build(g){
+ add(g,B(1.5,.18,.55),P.dark,{p:[-3.3,-.02,0]});
+ const hp=[V(-3.3,.05,0),V(-3.05,.9,0),V(-2.7,1.9,0),V(-1.9,2.2,.2),V(-.9,1.6,.3),V(-.3,.95,0),V(.25,.95,0)],cv=new T.CatmullRomCurve3(hp);
+ add(g,new T.TubeGeometry(cv,90,.17,12),0x3a3732,{op:.3});
+ const cx=1.6;halfSolid(g,[[.82,-1.4],[.9,-1.4],[.9,1.4],[.82,1.4]],P.red,{axis:'x',p:[cx,.95,0]});
+ for(const x of[cx-1.4,cx+1.4])add(g,new T.CircleGeometry(.9,40,-Math.PI/2,Math.PI).rotateY(Math.PI/2),P.red,{p:[x,.95,0],mat:new T.MeshStandardMaterial({color:P.red,side:T.DoubleSide,roughness:.5})});
+ for(const x of[cx-1,cx+1])add(g,CyX(.35,.35,.28,24),0x2b2b2e,{p:[x,.08,.7]});
+ add(g,Sp(1,24).scale(.75,.62,.62),0xf4eedc,{op:.35,p:[cx-.55,.95,0],edges:false});add(g,CyX(.78,.78,.06,32),P.cream,{op:.6,p:[cx+.35,.95,0]});
+ add(g,CyX(.38,.38,.6,24),P.steel,{p:[cx+.95,.95,0]});const fan=new T.Group();fan.position.set(cx+.5,.95,0);g.add(fan);add(fan,CyX(.1,.1,.2,12),P.dark);for(let i=0;i<8;i++){const o=new T.Group();o.rotation.x=i/8*TAU;fan.add(o);add(o,B(.08,.6,.05).translate(0,.35,0),P.mus,{r:[0,.4,0]})}
+ const ND=70,dust=inst(g,ND,.05,0,basic(0x7a5a3a)),NA=36,air=inst(g,NA,.04,0,basic(0x5aa9e6,.8));
+ const bag=[];for(let i=0;i<ND;i++){const a=frac(i*.618)*Math.PI,r=.5*Math.sqrt(frac(i*.37));bag.push(V(cx-.55+(frac(i*.73)-.5)*.9,.95-r*Math.cos(a)*.9,-r*Math.sin(a)*.8))}
+ return{labels:[['Nozzle',V(-3.6,.05,.28),'l'],['Hose',V(-2.7,1.9,0),'l'],['Dust bag',V(cx-.5,1.4,-.3)],['Filter',V(cx+.35,1.6,0)],['Motor and fan',V(cx+.6,.5,0)],['Exhaust',V(cx+1.45,.95,0)]],
+ update(t){const k=Math.floor(t/3)%4,tp=new T.Vector3();
+  fan.rotation.x=t*30;
+  for(let i=0;i<ND;i++){const ph=frac(i/ND+t*.12),u=Math.min(1,ph/.35);if(ph<.35){cv.getPointAt(u,tp);setI(dust,i,tp,1)}else{const b=bag[i],j=Math.min(1,(ph-.35)/.08);tp.set(cx-1.35,.95,0).lerp(b,ease(j));setI(dust,i,tp,ph>.97?(1-ph)*33:1)}}
+  dust.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<NA;i++){const v=frac(i/NA+t*.9),a=i*2.39996,r=.6*Math.sqrt(frac(i*.618));setI(air,i,V(cx+.2+v*1.8,.95+r*Math.cos(a)*(v<.55?1:1+(v-.55)*2),r*Math.sin(a)),1-v*.6)}air.instanceMatrix.needsUpdate=true;
+  return[['The motor spins the fan at high speed','Air rushes in at the nozzle, carrying the dust with it','The bag lets the air through but holds back the dust','Clean air is blown out at the exhaust'][k],k]}}}},
+
+{id:'sewing-machine',title:'Sewing machine',sec:'Household appliances',ref:'Book entry: Sewing Machine, p. 280',
+lede:'Two threads, one from above and one from a bobbin below, are locked together inside the cloth at every stitch.',
+body:['The needle carries the top thread through the cloth. As it starts to rise, the thread forms a small loop under the plate, which the point of the rotating hook catches and carries right round the bobbin, wrapping the top thread about the lower one. The take-up lever then pulls the knot tight, buried in the middle of the cloth.','While the needle is up, the toothed feed dog rises through the plate, grips the cloth and pushes it back by one stitch length, then drops and returns for the next. Everything is driven from one shaft turned by the handwheel, so needle, hook and feed always keep in step.'],
+key:'Needle above, hook below, one turn of the shaft per stitch.',steps:['Needle down','Hook catches the loop','Feed moves the cloth'],zoom:.85,fitT:[0,.5],cam:{p:[4.6,3.4,8.2],t:[-.4,1,0]},
+build(g){
+ add(g,B(5.4,.5,2),P.green,{op:.3,p:[0,-.3,0],edges:true});add(g,B(1.4,.04,1.2),P.steel,{p:[-2,-.03,0]});
+ add(g,B(1,2.6,1.3),P.green,{p:[2,1.25,0]});add(g,B(4.6,.85,1.2),P.green,{p:[-.1,2.55,0]});add(g,B(1,1.35,1.3),P.green,{p:[-2.2,2.3,0]});
+ const hw=add(g,CyX(.75,.75,.25,32),P.dark,{p:[2.62,2.3,0]});add(g,CyX(.12,.12,.35,10),P.steel,{p:[2.85,2.6,.5]});
+ add(g,Cy(.22,.22,.6,24),P.red,{p:[.6,3.3,0]});add(g,Cy(.05,.05,.7,8),P.steel,{p:[.6,3.3,0]});
+ const nb=add(g,Cy(.07,.07,1.6,10),P.steel),nd=add(g,Cy(.02,.012,.9,8),P.steel);
+ const tk=add(g,B(.12,.5,.06),P.red,{p:[-2.3,2.7,.68]});const th=rod(g,.012,P.red);const th2=rod(g,.012,P.red);
+ const hook=new T.Group();hook.position.set(-2,-.3,0);g.add(hook);add(hook,Cy(.42,.42,.16,32),P.steel,{op:.7});add(hook,B(.5,.08,.06).translate(.25,0,0),P.dark,{p:[0,.1,0]});add(hook,Cy(.22,.22,.14,24),P.brass,{p:[0,.02,0]});
+ const fd=add(g,B(.25,.08,.6),P.dark,{p:[-2,-.06,0]});
+ const fc=document.createElement('canvas');fc.width=fc.height=64;const fx=fc.getContext('2d');fx.fillStyle='#e8e2d4';fx.fillRect(0,0,64,64);fx.fillStyle='rgba(63,127,196,.45)';fx.fillRect(0,0,64,22);fx.fillRect(0,0,22,64);const ft=new T.CanvasTexture(fc);ft.wrapS=ft.wrapT=T.RepeatWrapping;ft.repeat.set(5,3);ft.encoding=T.sRGBEncoding;
+ add(g,new T.PlaneGeometry(5,3).rotateX(-Math.PI/2),0,{mat:new T.MeshStandardMaterial({map:ft,roughness:1}),p:[-.2,.04,0],edges:false});const cl=new T.Group();g.add(cl);
+ const ST=.24,NS=24,sts=[];for(let i=0;i<NS;i++){const m=add(cl,B(.05,.04,ST*.72),P.red,{p:[-2,.07,i*ST+ST/2],edges:false});sts.push(m)}
+ return{labels:[['Needle',V(-2,.5,0),'l'],['Handwheel',hw],['Spool',V(.6,3.6,0)],['Take-up lever',tk,'l'],['Rotary hook and bobbin',V(-2.35,-.45,.35),'l'],['Feed dog',fd],['Stitches',V(-2,.08,-1.5)]],
+ update(t){const s=t*1.1%NS,n=Math.floor(s),u=s-n,ny=1.3+.7*Math.cos(TAU*u);
+  nb.position.set(-2,ny+.8,0);nd.position.set(-2,ny-.45,0);hw.rotation.x=-TAU*s;tk.position.y=2.75+.25*Math.cos(TAU*u+1);hook.rotation.y=-2*TAU*s;
+  const f=u<.75?0:ease((u-.75)/.25),off=(n+f)*ST;cl.position.z=-off;ft.offset.y=-off;fd.position.set(-2,u>.72?-.01:-.09,.15-.3*f);
+  sts.forEach((m,i)=>m.visible=i<n&&i*ST+ST/2-off>-1.4);
+  link(th,V(.6,3.55,0),tk.position.clone().add(V(0,.2,0)));link(th2,tk.position.clone().add(V(0,.2,0)),V(-2,ny-.75,0));
+  const k=u>.35&&u<.72?1:u>=.72?2:0;
+  return[[`Needle down — the top thread goes through the cloth (stitch ${n+1})`,'Hook catches the loop and wraps it round the bobbin thread','Feed dog moves the cloth back one stitch length'][k],k]}}}},
+
+{id:'zip',title:'Zip fastener',sec:'Household mechanisms',ref:'Book entry: Zip Fastener (Zipper), p. 396',
+lede:'A slider forces two rows of staggered teeth together so each tooth locks into the gap between two on the other side.',
+body:['Each tooth has a small bump on top and a matching hollow underneath, and the teeth on the two tapes are offset by half a tooth. Inside the slider the channels bring the rows together at an angle, so every tooth nests into the hollow of the one opposite and they hold as a single chain.','Pulled the other way, the wedge in the upper part of the slider pushes between the teeth and levers them apart one by one. A zip is strong when closed but needs very little force to open, because the slider only ever has to deal with one tooth at a time.'],
+key:'The slider joins or parts the teeth one pair at a time.',steps:['Closing','Closed','Opening','Open'],zoom:.95,ground:false,cam:{p:[2.4,3.4,7.8],t:[0,3.4,0]},
+build(g){
+ const NT=34,PT=.2,teeth=[];
+ for(let i=0;i<NT;i++)for(const s of[-1,1]){const o=new T.Group();g.add(o);add(o,B(.42,.1,.2),P.brass,{p:[-s*.1,0,0]});add(o,Sp(.06,10),P.brass,{p:[-s*.27,0,.06],edges:false});add(o,B(.55,PT,.04),s<0?P.blue:P.red,{p:[s*.38,0,0],edges:false});o.userData={s,y:i*PT+(s>0?PT/2:0)};teeth.push(o)}
+ const sl=new T.Group();g.add(sl);for(const z of[-.18,.18]){const sh=new T.Shape();[[-.5,.45],[.5,.45],[.3,-.45],[-.3,-.45]].forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));add(sl,new T.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false}),P.steel,{p:[0,0,z-.03]})}
+ add(sl,B(.1,.5,.34),P.dark,{p:[0,.25,0],r:[0,0,0]});const tab=new T.Group();tab.position.set(0,0,.25);sl.add(tab);add(tab,B(.3,.9,.05).translate(0,-.45,0),P.steel);
+ return{labels:[['Teeth',V(-.1,.8,.1),'l'],['Tape',V(.8,.6,0)],['Slider',V(.45,0,.22)],['Wedge',V(0,.5,.2),'l'],['Pull tab',V(0,-.8,.3)]],
+ update(t){const c=t%12;let ys,k;if(c<5){ys=.4+6*ease(c/5);k=0}else if(c<6){ys=6.4;k=1}else if(c<11){ys=6.4-6*ease((c-6)/5);k=2}else{ys=.4;k=3}
+  sl.position.y=ys;tab.rotation.x=.25*Math.sin(t*2);
+  for(const o of teeth){const{y,s}=o.userData,d=y-ys,sep=d>-.1?Math.min(1.4,(d+.1)*.45):0;o.position.set(s*(.12+sep),y,0);o.rotation.z=-s*Math.min(.35,sep*.6)}
+  return[['Closing — the slider squeezes the two rows together and each tooth locks into the other side','Closed — a continuous interlocked chain','Opening — the wedge levers the teeth apart one pair at a time','Open'][k],k]}}}},
+
+{id:'washing-machine',title:'Automatic washing machine',sec:'Household appliances',ref:'Book entry: Washing Machines, p. 402',
+lede:'A drum turning on its side lifts the clothes and drops them through soapy water, then spins them almost dry.',
+body:['The programme opens a valve to let water into the tub, then turns the perforated drum slowly, first one way then the other. Paddles on the inside lift the clothes until they tumble back into the water, which works the detergent through the fabric.','After rinsing, the pump empties the tub and the motor runs the drum very fast. The clothes are pressed against the drum wall while the water, free to move, is flung outward through the holes and pumped away.'],
+key:'Tumble slowly to wash; spin fast to throw the water out.',steps:['Fill','Wash','Drain','Spin'],zoom:.95,cam:{p:[3.6,2.6,8.2],t:[0,0,0]},
+build(g){
+ R.localClippingEnabled=true;
+ add(g,B(3.4,3.8,3.2),P.cream,{op:.14,p:[0,.1,-.1],edges:true});add(g,B(3.4,.5,.1),P.cream,{p:[0,1.75,1.5]});add(g,CyZ(.12,.12,.1,20),P.dark,{p:[1.1,1.75,1.56]});
+ add(g,new T.CylinderGeometry(1.42,1.42,2.4,48,1,true).rotateX(Math.PI/2),P.steel,{op:.2,p:[0,0,-.1],edges:false});
+ const dr=new T.Group();dr.position.z=-.1;g.add(dr);
+ add(dr,new T.CylinderGeometry(1.25,1.25,2.2,40,1,true).rotateX(Math.PI/2),0,{mat:new T.MeshStandardMaterial({color:0xc8cbd0,metalness:.8,roughness:.35,side:T.DoubleSide,transparent:true,opacity:.35,depthWrite:false})});
+ add(dr,CyZ(1.25,1.25,.05,40),P.steel,{p:[0,0,-1.1]});for(let i=0;i<3;i++){const o=new T.Group();o.rotation.z=i*TAU/3;dr.add(o);add(o,B(.28,.3,2.1),P.steel,{p:[0,-1.1,0]})}
+ for(let i=0;i<6;i++){const o=new T.Group();o.rotation.z=i*TAU/6;dr.add(o);add(o,B(.12,1.6,.08).translate(0,.8,0),P.dark,{p:[0,0,-1.5]})}
+ const door=add(g,new T.TorusGeometry(1.05,.12,12,40),P.steel,{p:[0,0,1.48]});add(g,CyZ(.98,.98,.06,40),0x9cc9ee,{op:.25,p:[0,0,1.5]});
+ const mp=add(g,CyZ(.18,.18,.25,16),P.dark,{p:[.9,-1.45,-1.5]});add(g,CyZ(.3,.3,.6,20),P.steel,{p:[.9,-1.45,-1.1]});
+ add(g,CyX(.25,.25,.5,16),P.blue,{p:[-1.1,-1.55,.6]});tube(g,[V(-1.35,-1.55,.6),V(-1.9,-1.55,.6),V(-1.9,1.2,.6),V(-2.2,1.5,.6)],.07,0x3a3732);
+ tube(g,[V(1,2.4,-1.2),V(.6,1.95,-1.2),V(.6,1.4,-.6)],.06,0x3a3732);
+ const wp=new T.Plane(V(0,-1,0),-1),wm=new T.MeshPhysicalMaterial({color:0x5aa9e6,transparent:true,opacity:.42,roughness:.1,clearcoat:1,clippingPlanes:[wp],depthWrite:false,side:T.DoubleSide});
+ add(g,new T.CylinderGeometry(1.38,1.38,2.3,48).rotateX(Math.PI/2),0,{mat:wm,p:[0,0,-.1],edges:false});
+ const CC=[0xf0564a,0xf2b23a,0x3f7fc4,0x86c79a,0xffffff,0xd2894f,0x9a6ad0],cl=CC.map((c,i)=>add(g,Sp(.32,14).scale(1.2,.7,1),c,{edges:false}));
+ const NP=60,sp=inst(g,NP,.04,0,basic(0x8cc0ec,.85));
+ let rot=0,w=0;const tp=V(0,0,0);
+ return{labels:[['Drum',V(.9,.9,-.6)],['Paddle',V(0,-1.1,.6),'l'],['Tub',V(-1.4,.4,-.6),'l'],['Door glass',door],['Motor and belt',mp],['Drain pump',V(-1.1,-1.55,.6),'l']],
+ update(t,dt){const c=t%20;let lvl,k,tw;
+  if(c<3){lvl=-1.42+1.1*ease(c/3);k=0;tw=0}else if(c<9){lvl=-.32;k=1;tw=Math.sin((c-3)/6*TAU*3)>0?1.6:-1.6}else if(c<11.5){lvl=-.32-1.1*ease((c-9)/2.5);k=2;tw=0}else if(c<17){lvl=-1.5;k=3;tw=Math.min(14,(c-11.5)*7)}else{lvl=-1.5;k=3;tw=Math.max(0,14*(1-(c-17)/2))}
+  if(dt>0){w+=(tw-w)*Math.min(1,dt*3);rot+=w*dt}else{w=tw}
+  dr.rotation.z=rot;mp.rotation.z=rot*4;wp.constant=lvl;
+  const spin=Math.abs(w)>4;
+  cl.forEach((m,i)=>{const z=-.9+i*.27;if(spin){const a=rot+i*TAU/7;m.position.set(1.02*Math.cos(a),1.02*Math.sin(a),z);m.rotation.z=a}
+   else if(k===1){const p=frac(t*.32+i/7),a=-Math.PI/2+(p<.7?(p/.7)*2.1*Math.sign(w||1):0);if(p<.7){m.position.set(.95*Math.cos(a),.95*Math.sin(a),z)}else{const q=ease((p-.7)/.3),a0=-Math.PI/2+2.1*Math.sign(w||1),x0=.95*Math.cos(a0),y0=.95*Math.sin(a0);m.position.set(x0*(1-q),y0+(-.95-y0)*q*q,z)}m.rotation.z=a}
+   else{m.position.set((i-3)*.18,-.92+(i%2)*.12,z);m.rotation.z=0}});
+  for(let i=0;i<NP;i++){const v=frac(i/NP+t*1.4),a=i*2.39996+rot;let s=0;
+   if(k===0){tp.set(.6+(frac(i*.618)-.5)*.2,1.4-v*(1.4-lvl),-.6+(frac(i*.37)-.5)*.3);s=1}
+   else if(k===3&&spin){const r=1.25+v*.15;tp.set(r*Math.cos(a),r*Math.sin(a),-1+frac(i*.618)*2);s=1-v}
+   else if(k===2){tp.set(-1.35-v*.55,-1.55,.6);s=1}
+   setI(sp,i,tp,s)}sp.instanceMatrix.needsUpdate=true;
+  return[['Fill — the valve lets water into the tub','Wash — the drum turns slowly back and forth; paddles lift and drop the clothes','Drain — the pump empties the tub','Spin — the clothes are held to the wall while the water flies out through the holes'][k],k]}}}}
+];
+E.forEach((e,i)=>e.n=i+1);
+
+/* ---------- renderer and UI ---------- */
+const $=id=>document.getElementById(id),stage=$('stage'),cv=$('cv'),lb=$('lbls');
+let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(err){$('ld').textContent='This plate needs WebGL, which this browser has turned off.';throw err}
+const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<700,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;R.setPixelRatio(Math.min(devicePixelRatio,MOB?1.5:2));R.setClearColor(0,0);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;
+const SKIN={asiimov:0xFF5A1F,vulcan:0x05B6CB,manticore:0xcbff38,donatello:0xff9be3,mono:0xffffff},DARK=s=>['manticore','donatello','mono'].includes(s),cur0=document.documentElement.dataset.skin||'asiimov',ACC={c:SKIN[cur0]||0xFF5A1F},RIMS=[],SHM=new T.ShadowMaterial({opacity:DARK(cur0)?.35:.16});const envOf=r=>{const pm=new T.PMREMGenerator(r),t=pm.fromScene(new T.RoomEnvironment(),.04).texture;pm.dispose();return t};const ENV=envOf(R);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const cam=new T.PerspectiveCamera(34,1,.1,300);
+function scene(e){const s=new T.Scene();s.environment=ENV;s.add(new T.HemisphereLight(0xffffff,0x2a2a2e,.3));const g=new T.Group();s.add(g);e.api=e.build(g);e.scene=s;
+ const bb=new T.Box3();for(const ft of e.fitT||[0,1.5,3,4.5,6,7.5,9,10.5,12]){e.api.update(ft,0);g.updateMatrixWorld(true);bb.union(new T.Box3().setFromObject(g))}e.api.update(0,0);const sp=bb.getBoundingSphere(new T.Sphere());e.fit=sp;e.box=bb;
+ const d=new T.DirectionalLight(0xffffff,.9),dir=V(.45,1,.55).normalize();d.position.copy(sp.center).addScaledVector(dir,sp.radius*2.5);d.target.position.copy(sp.center);s.add(d,d.target);
+ const d2=new T.DirectionalLight(ACC.c,1.6);d2.position.copy(sp.center).add(V(-1,.6,-1.2).multiplyScalar(sp.radius*2.5));d2.target.position.copy(sp.center);s.add(d2,d2.target);RIMS.push(d2);
+ if(e.ground!==false){d.castShadow=true;d.shadow.mapSize.set(2048,2048);const sc=d.shadow.camera,r=sp.radius*1.15;sc.left=sc.bottom=-r;sc.right=sc.top=r;sc.near=.1;sc.far=sp.radius*5;d.shadow.bias=-.0005;d.shadow.radius=4;
+  const gp=new T.Mesh(new T.PlaneGeometry(sp.radius*6,sp.radius*6).rotateX(-Math.PI/2),SHM);gp.position.set(sp.center.x,bb.min.y-.02,sp.center.z);gp.receiveShadow=true;s.add(gp);
+  g.traverse(o=>{if(o.isMesh&&!(Array.isArray(o.material)?false:(o.material.transparent||o.material.isMeshBasicMaterial)))o.castShadow=true})}}
+E.forEach(scene);
+const orb={t:V(0,0,0),z:1,az:0,el:0,a0:0};
+function setOrb(e){const p=V(...e.cam.p),t=V(...e.cam.t),d=p.clone().sub(t).normalize();orb.t.copy(e.box.getCenter(V(0,0,0)));orb.z=e.zoom||1;orb.D=0;orb.az=Math.atan2(d.x,d.z);orb.el=Math.asin(d.y);orb.a0=performance.now()}
+function fitDist(c,e){const tv_=Math.tan(c.fov*Math.PI/360)*.9,th_=tv_*c.aspect,w=V(Math.cos(orb.el)*Math.sin(orb.az),Math.sin(orb.el),Math.cos(orb.el)*Math.cos(orb.az)),u=V(0,1,0).cross(w).normalize(),v=w.clone().cross(u),b=e.box;let D=0;
+ for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){const q=V(x,y,z).sub(orb.t),zz=q.dot(w);D=Math.max(D,zz+Math.abs(q.dot(u))/th_,zz+Math.abs(q.dot(v))/tv_)}return D}
+function place(c=cam,e=E[cur],intro=1){if(!orb.D||orb.Da!==c.aspect||orb.De!==e){orb.D=fitDist(c,e);orb.Da=c.aspect;orb.De=e}const r=orb.D*orb.z*intro;c.position.set(orb.t.x+r*Math.cos(orb.el)*Math.sin(orb.az),orb.t.y+r*Math.sin(orb.el),orb.t.z+r*Math.cos(orb.el)*Math.cos(orb.az));c.lookAt(orb.t)}
+let cur=0,time=0,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,labels=[],lastS='',lastK=-1,showL=innerWidth>=600;
+const svgNS='http://www.w3.org/2000/svg';
+function show(i,push=true){cur=(i+E.length)%E.length;const e=E[cur];time=0;setOrb(e);cv.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>cv.style.opacity=1));
+ $('pn').textContent=`${e.n} / ${E.length}`;$('sec').textContent=e.sec;$('tt').textContent=e.title;$('lede').textContent=e.lede;
+ $('bd').innerHTML=e.body.map(p=>`<p>${p}</p>`).join('');$('key').innerHTML='<span>Key idea</span>';$('key').append(e.key);$('ref').textContent=e.ref+' · original drawing';
+ const sp=$('steps');sp.innerHTML=(e.steps||[]).map((s,j)=>`<li>${s}</li>`).join('');sp.hidden=!e.steps;
+ lb.innerHTML='';const svg=document.createElementNS(svgNS,'svg');lb.appendChild(svg);
+ labels=e.api.labels.map(([txt,o,al])=>{const d=document.createElement('div');d.className='lb';d.textContent=txt;const dt=document.createElement('i');dt.className='dt';const ln=document.createElementNS(svgNS,'line');svg.appendChild(ln);lb.append(dt,d);return{d,dt,ln,o,l:!!al,w:0,h:0}});
+ document.querySelectorAll('.card').forEach((c,j)=>{c.setAttribute('aria-current',j===cur);if(j===cur&&c.parentNode.scrollWidth>c.parentNode.clientWidth)c.parentNode.scrollTo({left:c.offsetLeft-c.parentNode.offsetLeft-8,behavior:'smooth'})});if(push&&location.hash!=='#'+e.id){try{history.replaceState(null,'','#'+e.id)}catch(_){try{location.hash=e.id}catch(__){}}}lastS='';lastK=-1;frame(0)}
+const tv=V(0,0,0);
+function frame(dt){const e=E[cur];let s=e.api.update(time,dt),k=-1;if(Array.isArray(s))[s,k]=s;if(s!==lastS){$('st').textContent=s;lastS=s}
+ if(k!==lastK){[...$('steps').children].forEach((li,j)=>li.classList.toggle('on',j===k));lastK=k}
+ const ik=clamp((performance.now()-orb.a0)/900,0,1);place(cam,e,1+.16*(1-ease(ik)));R.render(e.scene,cam);
+ if(!showL)return;const W=stage.clientWidth,H=stage.clientHeight,placed=[];
+ const L=labels.map(l=>{if(l.o.isVector3)tv.copy(l.o);else l.o.getWorldPosition(tv);tv.project(cam);if(!l.w){l.w=l.d.offsetWidth;l.h=l.d.offsetHeight}return{l,x:(tv.x+1)/2*W,y:(1-tv.y)/2*H,vis:tv.z<1&&Math.abs(tv.x)<1.02&&Math.abs(tv.y)<1.02}}).sort((a,b)=>a.y-b.y);
+ for(const q of L){const l=q.l;for(const el of [l.d,l.dt,l.ln])el.style.display=q.vis?'':'none';if(!q.vis)continue;
+  let left=l.l?true:q.x+18+l.w>W-12;if(!l.l&&left&&q.x-18-l.w<12)left=false;let bx=left?q.x-18-l.w:q.x+18,by=q.y-l.h-8;bx=clamp(bx,12,W-l.w-12);
+  for(let n=0;n<12;n++){const hit=placed.find(r=>bx<r.x+r.w+4&&bx+l.w+4>r.x&&by<r.y+r.h+3&&by+l.h+3>r.y);if(!hit)break;by=hit.y+hit.h+4}
+  by=clamp(by,10,H-l.h-10);placed.push({x:bx,y:by,w:l.w,h:l.h});
+  l.d.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;l.dt.style.transform=`translate(${(q.x-4).toFixed(1)}px,${(q.y-4).toFixed(1)}px)`;
+  const ex=left?bx+l.w:bx,ey=by+l.h/2;l.ln.setAttribute('x1',q.x.toFixed(1));l.ln.setAttribute('y1',q.y.toFixed(1));l.ln.setAttribute('x2',ex.toFixed(1));l.ln.setAttribute('y2',ey.toFixed(1))}}
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();labels.forEach(l=>l.w=0);frame(0)});ro.observe(stage);
+let visible=true,dirty=true,acc=0,lt=performance.now();new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)dirty=true},{threshold:.02}).observe(stage);document.addEventListener('visibilitychange',()=>{lt=performance.now();dirty=true});
+function loop(n){requestAnimationFrame(loop);const raw=Math.max(0,Math.min(.05,(n-lt)/1000));lt=n;if(!visible||document.hidden)return;acc+=raw;if(MOB&&acc<1/20)return;const dt=Math.min(.05,acc);acc=0;const anim=performance.now()-orb.a0<1000;
+ if(playing){time+=dt*speed;frame(dt*speed)}else if(dirty||drag||anim){frame(0);dirty=false}}
+/* controls */
+const pb=$('play');const setPlay=v=>{playing=v;pb.textContent=v?'❚❚':'▶';pb.setAttribute('aria-label',v?'Pause':'Play')};setPlay(playing);
+pb.onclick=()=>setPlay(!playing);$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);$('rv').onclick=()=>setOrb(E[cur]);
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+$('lab').onclick=()=>{showL=!showL;dirty=true;$('lab').setAttribute('aria-pressed',String(showL));lb.classList.toggle('off',!showL)};
+const SB=[...document.querySelectorAll('.skins button')];const setSkin=(v,save)=>{if(!SKIN[v])v='asiimov';document.documentElement.dataset.skin=v;ACC.c=SKIN[v];RIMS.forEach(l=>{l.color.setHex(ACC.c);l.intensity=v==='mono'?.9:1.6});SHM.opacity=DARK(v)?.35:.16;R.toneMappingExposure=DARK(v)?.95:1.05;SB.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===v)));if(save)try{localStorage.setItem('bm-skin',v)}catch(_){}dirty=true};
+SB.forEach(b=>b.onclick=()=>setSkin(b.dataset.skin,true));setSkin(cur0,false);addEventListener('storage',e=>{if(e.key==='bm-skin'&&e.newValue)setSkin(e.newValue,false)});
+addEventListener('keydown',ev=>{if(ev.target.closest('input,textarea'))return;if(ev.key==='ArrowRight')show(cur+1);else if(ev.key==='ArrowLeft')show(cur-1);else if(ev.key===' '&&ev.target===document.body){ev.preventDefault();setPlay(!playing)}});
+let drag=null;stage.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY,t:ev.pointerType};stage.setPointerCapture(ev.pointerId)});
+stage.addEventListener('pointermove',ev=>{if(!drag)return;orb.az-=(ev.clientX-drag.x)*.008;if(drag.t==='mouse')orb.el=clamp(orb.el+(ev.clientY-drag.y)*.006,-1.2,1.35);drag.x=ev.clientX;drag.y=ev.clientY});
+stage.addEventListener('pointerup',()=>drag=null);stage.addEventListener('pointercancel',()=>drag=null);
+stage.addEventListener('wheel',ev=>{ev.preventDefault();orb.z=clamp(orb.z*(1+ev.deltaY*.001),.35,2.5);dirty=true},{passive:false});
+/* index */
+$('grid').innerHTML=E.map(e=>`<button class="card" data-i="${e.n-1}"><span class="ph"></span><div>${e.n}. ${e.title}<small>${e.sec}</small></div></button>`).join('');
+$('gl').onclick=()=>$('grid').scrollBy({left:-300,behavior:'smooth'});$('gr').onclick=()=>$('grid').scrollBy({left:300,behavior:'smooth'});
+document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{show(+c.dataset.i);$('tt').scrollIntoView({behavior:'smooth',block:'start'})});
+addEventListener('hashchange',()=>{const i=E.findIndex(e=>'#'+e.id===location.hash);if(i>=0&&i!==cur)show(i,false)});
+if(!showL){$('lab').setAttribute('aria-pressed','false');lb.classList.add('off')}
+const h0=E.findIndex(e=>'#'+e.id===location.hash);$('ld').remove();show(h0>=0?h0:0,false);requestAnimationFrame(loop);
+setTimeout(()=>{try{const tr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tr.setSize(420,280);tr.setClearColor(0,0);tr.outputEncoding=T.sRGBEncoding;tr.toneMapping=T.ACESFilmicToneMapping;tr.toneMappingExposure=.95;const TE=envOf(tr);tr.shadowMap.enabled=true;tr.shadowMap.type=T.PCFSoftShadowMap;const tc=new T.PerspectiveCamera(34,1.5,.1,300),keep={...orb,t:orb.t.clone()};
+ E.forEach((e,i)=>{if(i!==cur)e.api.update(2,0);setOrb(e);orb.z*=.8;place(tc,e);e.scene.environment=TE;tr.render(e.scene,tc);e.scene.environment=ENV;const im=new Image();im.alt='';im.src=tr.domElement.toDataURL();document.querySelectorAll('.card')[i].querySelector('.ph').replaceWith(im)});
+ Object.assign(orb,keep);tr.dispose();tr.forceContextLoss()}catch(_){}},300);
+}
+</script>
+</body>
+</html>
