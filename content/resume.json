@@ -1,0 +1,95 @@
+{
+  "_note": "Single source for /cv, the ATS PDF (scripts/cv_pdf.py) and the job engine. Public file: no phone, no address, no licensee names. Metrics marked TODO are not rendered.",
+  "name": "Bogdan Tkachuk",
+  "headline": "Marketing systems & AI operations",
+  "location": "Winnipeg, MB · remote",
+  "email": "bogdan.tkachuk@bogmode.ca",
+  "web": "bogmode.ca",
+  "linkedin": "linkedin.com/in/bogmode",
+  "github": "github.com/Bogmode",
+  "summary": "I turn a non-tech company's operations into data infrastructure and AI-run workflows. For two years I have run the CRM, licensing data and AI tooling behind Solnul®, a clinically studied prebiotic ingredient sold through 84 licensed brands worldwide.",
+  "roleFocus": {
+    "gtm-engineering": "Pipeline builder: CRM sequences, lead handoffs and AI agents wired into the sales motion.",
+    "revops": "One pipeline, clean handoffs and a monthly funnel report sales leadership actually uses.",
+    "marketing-ops": "CRM, product data, campaigns and the SOPs that keep a small team running.",
+    "ai-automation": "Agents that run real operations: label extraction, skills libraries, a local multi-agent command centre.",
+    "solutions": "Internal tools shipped fast: trackers, databases and pipelines for one team's real problems."
+  },
+  "thread": "From writing the SOPs, to building the systems, to putting agents on top.",
+  "experience": [
+    {
+      "org": "MSP Starch Products (Solnul®)",
+      "title": "Marketing Sales Coordinator",
+      "place": "Winnipeg, MB · remote",
+      "start": "2025-01",
+      "end": null,
+      "stage": "Systematize the business",
+      "intro": "Title says coordinator; the work is marketing systems, data infrastructure, CRM operations and internal AI tooling.",
+      "bullets": [
+        { "text": "Built and own the HubSpot sales pipeline: five automated sequences that move a lead from MQL to sample, R&D trial, signed license and first purchase order.", "roles": ["gtm-engineering", "revops", "marketing-ops"], "proof": "revenue-lifecycle-engine", "metric": "TODO" },
+        { "text": "Took over pipeline sending when business development left, and produce the monthly MQL and funnel report for the sales meeting.", "roles": ["revops", "marketing-ops"], "metric": "TODO" },
+        { "text": "Audited 87 trademark license agreements across Australia/NZ, Canada, the EU and the US, found brands selling labelled product without a signed agreement, and shipped a contract tracker with expiry alerts.", "roles": ["revops", "solutions", "marketing-ops"], "proof": "business-intelligence" },
+        { "text": "Built a database of 130+ products with verified ingredient and compliance data, and a brand-first “Find a Product” structure covering 47 brands with SEO copy written to editorial rules.", "roles": ["marketing-ops", "solutions"], "proof": "business-intelligence" },
+        { "text": "Designing a label-reading pipeline: two-pass AI extraction, deterministic normalization and versioned human review before anything reaches the product database (in development).", "roles": ["ai-automation", "solutions"], "proof": "ai-product-intelligence" },
+        { "text": "Built a library of Claude skills that encode the company's brand, CRM and reporting rules, and an FAQ bank from real sales questions for the company Copilot.", "roles": ["ai-automation", "gtm-engineering"] },
+        { "text": "Found a ~55% gap between two sales data sources before it reached board reporting.", "roles": ["revops", "solutions"] },
+        { "text": "Introduced Notion to the team, built a 24-project registry, and wrote the SOP system used to onboard a new marketing hire.", "roles": ["marketing-ops", "solutions"] },
+        { "text": "Leading the 2026 brand and website refresh (agency evaluation and selection), the NutraIngredients-USA Awards finalist campaign, and the launch of a clinical study replicating the original 3.5 g results.", "roles": ["marketing-ops"] }
+      ]
+    },
+    {
+      "org": "Kelly Services",
+      "title": "Ukrainian Interpreter",
+      "place": "Remote",
+      "start": "2023-03",
+      "end": "2024-06",
+      "stage": "Communicate under pressure",
+      "bullets": [
+        { "text": "1,000+ hours of phone interpretation (Ukrainian, Russian, English) across healthcare, legal, government and financial services.", "roles": [] }
+      ]
+    },
+    {
+      "org": "EMILI (Enterprise Machine Intelligence & Learning Initiative)",
+      "title": "Administrative Project Analyst",
+      "place": "Winnipeg, MB",
+      "start": "2022-10",
+      "end": "2023-01",
+      "stage": "Document the process",
+      "bullets": [
+        { "text": "Mapped and revised finance workflows in QuickBooks and Payworks, and wrote the SOPs new staff onboarded with.", "roles": ["revops", "marketing-ops", "solutions"] }
+      ]
+    },
+    {
+      "org": "Freelance",
+      "title": "Video & drone production",
+      "place": "Winnipeg, MB",
+      "start": "2020-01",
+      "end": null,
+      "stage": "Side track",
+      "bullets": [
+        { "text": "Drone (GPS and FPV) and ground video for clients, from concept to final cut.", "roles": [] }
+      ]
+    }
+  ],
+  "builds": [
+    { "name": "БОГMODE Agents", "text": "Local command centre for 8 coding agents: Codex builds, Claude reviews, every run on its own git branch, a human approves every merge.", "roles": ["ai-automation", "gtm-engineering", "solutions"] },
+    { "name": "Job engine", "text": "Daily pipeline that pulls open roles from public ATS boards, filters and dedupes them, and queues tailored applications for one-tap approval (in development).", "roles": ["ai-automation", "gtm-engineering", "revops"] },
+    { "name": "ProvenSky", "text": "Drone simulator and multi-drone route planner built in Godot with real physics, scoped for Canadian drone rules (in development).", "roles": ["solutions"], "proof": null }
+  ],
+  "skills": [
+    { "group": "CRM & ops", "items": ["HubSpot (sequences, workflows, reporting)", "Notion", "Microsoft 365 / SharePoint", "Google Workspace"] },
+    { "group": "Build (AI-assisted)", "items": ["Python", "Next.js / React", "Supabase", "Vercel", "SQLite", "Git"] },
+    { "group": "AI", "items": ["Claude & Claude Code", "Codex", "MCP integrations", "Multi-agent orchestration"] },
+    { "group": "Content", "items": ["Final Cut Pro", "Adobe Creative Cloud", "Blender", "Drone piloting (GPS, FPV)"] }
+  ],
+  "education": [
+    { "school": "University of Manitoba", "degree": "BCom, Marketing & Management Information Systems", "start": "2019-01", "end": "2024-10", "note": "Systems analysis & design, database design, business intelligence" }
+  ],
+  "certifications": [
+    { "name": "Digital Marketing", "issuer": "HubSpot Academy", "date": "2024-07" },
+    { "name": "Content Marketing", "issuer": "HubSpot Academy", "date": "2024-07" },
+    { "name": "Basic Drone Operations Certificate", "issuer": "", "date": "2023-06" },
+    { "name": "Project Management Fundamentals", "issuer": "IBM SkillsBuild", "date": "2023-10" }
+  ],
+  "languages": ["English", "Ukrainian", "Russian"]
+}
