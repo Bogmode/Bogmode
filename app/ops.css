@@ -49,13 +49,6 @@
 .bm .big-head p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--muted); }
 .bm .big-head a, .bm .faq a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 4px; }
 
-.bm .proof-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
-.bm .proof-list li { border-bottom: 1px solid var(--line); }
-.bm .proof-list a { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 100px; gap: 16px 48px; align-items: baseline; padding: 26px 0; color: inherit; text-decoration: none; transition: background .15s, box-shadow .15s; }
-.bm .proof-list a:hover { background: var(--panel); box-shadow: -20px 0 0 var(--panel), 20px 0 0 var(--panel), -24px 0 0 var(--accent); }
-.bm .proof-list h3 { margin: 0; font-size: clamp(21px, 2.1vw, 29px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
-.bm .proof-list p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--muted); }
-.bm .proof-list .status { justify-self: end; font: 600 11px var(--mono); white-space: nowrap; }
 
 .bm .build-wall { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 20px; }
 .bm .build { display: grid; grid-template-rows: auto auto 1fr; color: inherit; text-decoration: none; grid-column: span 2; }
@@ -80,6 +73,11 @@
 .bm .home-personal h2 { font-size: clamp(30px, 3.4vw, 46px); letter-spacing: -.03em; margin-top: 0; }
 
 /* /sprint */
+.bm .same-idea { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 56px; align-items: center; }
+.bm .same-idea .build-shot { display: block; }
+.bm .same-idea h2 { margin: 0 0 16px; font-size: clamp(28px, 3.4vw, 48px); letter-spacing: -.035em; line-height: 1.04; }
+.bm .same-idea p { margin: 0 0 14px; font-size: 17px; line-height: 1.6; color: var(--muted); }
+.bm .same-idea a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 4px; }
 .bm .sprint-hero { padding: 72px 0 8px; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); gap: 28px 56px; align-items: end; }
 .bm .sprint-hero h1 { font-size: clamp(46px, 7.6vw, 116px); font-weight: 800; line-height: .94; letter-spacing: -.05em; margin: 0; }
 .bm .sprint-hero .lede { margin: 0; font-size: 18px; }
@@ -131,10 +129,8 @@
   .bm .ops-desk { padding-inline: 18px; }
   .bm .wrap, .bm .ops-hero-copy, .bm .sprint-band-in { padding-inline: 18px; }
   .bm section { padding: 52px 0; }
-  .bm .ops-hero-copy, .bm .big-head, .bm .sprint-band-in, .bm .sprint-hero, .bm .est, .bm .fit-split { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .bm .ops-hero-copy, .bm .big-head, .bm .sprint-band-in, .bm .sprint-hero, .bm .est, .bm .fit-split, .bm .same-idea { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .bm .ops-hero-copy { padding-top: 32px; }
-  .bm .proof-list a { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 22px 0; }
-  .bm .proof-list .status { justify-self: start; margin-left: 0; }
   .bm .build-wall { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .bm .build.build { grid-column: auto; }
   .bm .build-shot { height: 62vw; }

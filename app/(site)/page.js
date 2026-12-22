@@ -3,13 +3,12 @@ import OpsStage from "@/components/OpsStage";
 import BuildWall from "@/components/BuildWall";
 import NewsList from "@/components/NewsList";
 import TotemMark from "@/components/TotemMark";
-import { getSite, getSystems, getProjects, getNews, getDivisions } from "@/lib/content";
+import { getSite, getProjects, getNews, getDivisions } from "@/lib/content";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
-  const [site, systems, projects, news, divisions] = await Promise.all([getSite(), getSystems(), getProjects(), getNews(), getDivisions()]);
-  const dayJob = systems.filter((s) => s.nda);
+  const [site, projects, news, divisions] = await Promise.all([getSite(), getProjects(), getNews(), getDivisions()]);
 
   return (
     <>
@@ -27,25 +26,7 @@ export default async function Home() {
         <OpsStage />
       </header>
 
-      <section id="work" className="proof">
-        <div className="big-head">
-          <h2>Built for a real business.</h2>
-          <p>By day I run the systems behind a B2B ingredient company. Names and numbers are removed.</p>
-        </div>
-        <ul className="proof-list">
-          {dayJob.map((s) => (
-            <li key={s.slug}>
-              <Link href={`/systems/${s.slug}`}>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-                <span className={`status${s.status === "IN USE" ? " live" : ""}`}>{s.status}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="builds">
+      <section id="work">
         <div className="big-head">
           <h2>Built because I wanted it to exist.</h2>
           <p>Simulators, explorers and toys from my own workshop. Open any of them. <Link href="/systems">All work</Link></p>
@@ -85,7 +66,7 @@ export default async function Home() {
 
       <section className="home-personal">
         <div><h2>Everything, all at once.</h2><p>Business and technology. Cameras and communities. One thread runs through all of it: I like making things happen.</p><Link href="/about" className="tag-link">MEET BOGDAN</Link></div>
-        <div className="home-invitation"><h3>Looking at this for a specific role?</h3><p>Pick the role and the problems your team has. The fit engine pulls the most relevant work from this portfolio.</p><Link href="/fit" className="action secondary">MATCH THE WORK</Link></div>
+        <div className="home-invitation"><h3>Have something in mind?</h3><p>A workflow that eats your week, or an idea you want to exist. Send a note and I will reply personally.</p><Link href="/contact" className="action secondary">SEND A NOTE</Link></div>
       </section>
     </>
   );

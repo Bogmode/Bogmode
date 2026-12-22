@@ -1,6 +1,7 @@
 import Link from "next/link";
 import WorkflowEstimator from "@/components/WorkflowEstimator";
-import { getSystems } from "@/lib/content";
+import Image from "next/image";
+import { SHOTS } from "@/components/BuildWall";
 
 const DESC = "One repeating workflow, automated with an AI agent and human review, in two weeks for one fixed price. For Canadian small and mid-size businesses.";
 
@@ -15,16 +16,17 @@ export const metadata = {
 const PRICE = null;
 
 const DAYS = [
-  ["Days 1 to 2", "Map it", "You walk me through the workflow as it really happens. I write down the steps, the rules and the exceptions."],
-  ["Days 3 to 7", "Build it", "I build the agent on real examples from your business and connect it to the tools you already use."],
-  ["Days 8 to 9", "Run it side by side", "The agent works next to your team. We compare results and fix what it gets wrong."],
-  ["Day 10", "Hand it over", "Your team gets the running agent, a short guide and a walkthrough."],
+  ["Start of week 1", "Map it", "You walk me through the workflow as it really happens. I write down the steps, the rules and the exceptions."],
+  ["Rest of week 1", "Build it", "I build the agent on real examples from your business and connect it to the tools you already use."],
+  ["Week 2", "Run it side by side", "The agent works next to your team. We compare results and fix what it gets wrong."],
+  ["End of week 2", "Hand it over", "Your team gets the running agent, a short guide and a walkthrough."],
 ];
 
 const FAQ = [
   ["What does it cost?", PRICE ? `${PRICE} for one workflow. The price is fixed before work starts.` : "One fixed price for one workflow. You get the number in writing after the first call, before any work starts."],
   ["What if the agent gets something wrong?", "It will meet cases it has not seen. That is why anything outside your rules stops and waits for a person instead of going out."],
   ["Do we need to change our software?", "Usually not. I start with the inbox, spreadsheet, CRM or accounting tool you use now. If a tool cannot be connected, I tell you on the first call."],
+  ["When do we talk?", "Evenings after 4:30 or weekends, Central Time. I run sprints outside my day job, so I take one at a time. Between calls you get written updates."],
   ["What happens after two weeks?", "You can run it yourself, or keep me on monthly to watch it, fix it and extend it. That part is optional."],
 ];
 
@@ -33,8 +35,7 @@ const JSON_LD = {
   url: "https://bogmode.ca/sprint", areaServed: { "@type": "Country", name: "Canada" }, provider: { "@id": "https://bogmode.ca/#bogdan" },
 };
 
-export default async function SprintPage() {
-  const proof = (await getSystems()).filter((s) => s.nda && s.status === "IN USE");
+export default function SprintPage() {
   return (
     <div className="sprint">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
@@ -49,7 +50,7 @@ export default async function SprintPage() {
       </section>
 
       <section>
-        <div className="big-head"><h2>Ten working days</h2></div>
+        <div className="big-head"><h2>Two weeks, start to finish</h2></div>
         <ol className="days">{DAYS.map(([when, name, body]) => <li key={when}><span>{when}</span><h3>{name}</h3><p>{body}</p></li>)}</ol>
       </section>
 
@@ -64,9 +65,13 @@ export default async function SprintPage() {
         </div>
       </section>
 
-      <section className="proof">
-        <div className="big-head"><h2>Systems I run already</h2><p>From my day job in B2B ingredients, with names and numbers removed.</p></div>
-        <ul className="proof-list">{proof.map((s) => <li key={s.slug}><Link href={`/systems/${s.slug}`}><h3>{s.title}</h3><p>{s.body}</p><span className="status live">{s.status}</span></Link></li>)}</ul>
+      <section className="same-idea">
+        <Link href="/work/multi-drone-mission-planner" className="build-shot"><Image src={SHOTS["multi-drone-mission-planner"].src} alt={SHOTS["multi-drone-mission-planner"].alt} fill sizes="(max-width: 820px) 100vw, 640px" /></Link>
+        <div>
+          <h2>The same idea, on a drone map</h2>
+          <p>My mission planner checks every route against Canadian drone rules. When a flight needs authorization, it stops, says why and shows what would clear it. The Sprint brings that pattern to your workflow: check the rules, flag the exception, leave the call to a person.</p>
+          <p><Link href="/work/multi-drone-mission-planner">See the planner prototype</Link></p>
+        </div>
       </section>
 
       <section>
