@@ -29,7 +29,7 @@ Edit the intro in `/keystatic` → About (`keystatic/about.singleton.ts`, `conte
 
 ## Presentation rules
 - **Card = title + summary + cover + status.** If any of the four is weak, keep `featured: false`.
-- **Feature 4–5 max.** Pre-set: Scales of Existence, Drone Sim, Mission Planner, Label Pipeline, bogmode.ca.
+- **Feature 4–5 max.** Pre-set: Scales of Existence, Drone Sim, Mission Planner, bogmode.ca.
 - **Every featured project needs a visual**: a 16:9 cover plus a 20–40s screen capture. No visual, no feature.
 - **Case study shape:** Problem → What I built → Outcome. Keep it short; the visuals do the work.
 - **Concepts** render in a separate low-key "Ideas" strip, or stay hidden — they never sit beside shipped work.

@@ -555,13 +555,9 @@ body { background: #F1F3F5; overflow-x: hidden; }
 .bm .hero-hiring { margin: 18px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .bm .hero-hiring a { color: var(--ink); text-underline-offset: 4px; }
 
-/* ── Project cards, NDA folder, news, rich text ───────────────── */
+/* ── Project cards, news, rich text ───────────────── */
 .bm .project-entry-card { display: flex; flex-direction: column; }
 .bm .project-entry-card .system-card-footer { margin-top: auto; }
-.bm .nda-card { border-style: dashed; height: 100%; display: flex; flex-direction: column; background: repeating-linear-gradient(135deg, var(--panel) 0 14px, var(--paper) 14px 15px); }
-.bm .nda-card .tag-link { margin: auto 0 0; color: var(--ink); padding-top: 10px; }
-.bm .nda-tab { position: absolute; top: 0; right: 18px; font: 10px var(--mono); letter-spacing: .12em; color: var(--accent-ink); background: var(--accent); padding: 3px 8px; }
-.bm .nda-back { display: inline-block; margin: 0 0 12px; }
 .bm .project-role { font: 12px var(--mono); color: var(--muted); margin: -12px 0 24px; }
 .bm .news-list { border-top: 1px solid var(--line); }
 .bm .news-item { display: grid; grid-template-columns: 130px 1fr 24px; gap: 24px; align-items: baseline; padding: 20px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; transition: background .2s ease; }
@@ -623,7 +619,6 @@ body { background: #F1F3F5; overflow-x: hidden; }
 .bm .hero-scene-stage.no-webgl { background-image: radial-gradient(circle, var(--accent) 0 3px, transparent 4px), linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: auto, 24px 24px, 24px 24px; background-position: center; background-repeat: no-repeat, repeat, repeat; }
 .bm .hero-scene .hero-model-head span:last-child { font-variant-numeric: tabular-nums; }
 .bm .panel, .bm .news-item { background-image: radial-gradient(240px circle at var(--mx, -400px) var(--my, -400px), var(--glow), transparent 72%); }
-.bm .nda-card { background: repeating-linear-gradient(135deg, var(--panel) 0 14px, var(--paper) 14px 15px); }
 @media (prefers-reduced-motion: no-preference) {
   .bm .status.live { position: relative; }
   .bm .status.live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; background: var(--accent-ink); animation: bm-blink 1.6s steps(2, jump-none) infinite; }

@@ -40,16 +40,6 @@ export default function ProjectIdentity({ kind, title, division, banner = false,
     </div>
   );
 
-  if (kind === "label-ingestion-pipeline") return (
-    <div className={cls("id-label")} aria-hidden="true">
-      <span>Label Pipeline</span><small>PHOTO → VERIFIED DATA</small>
-      <svg className="id-motif" viewBox="0 0 240 90"><g className="id-bars">
-        {[0,6,10,18,22,30,36,40,48,54,58,66,72,76,84,90,96,100,108,114].map((x, i) => <rect key={x} x={20 + x} y="18" width={i % 3 ? 2 : 4} height="54" />)}
-      </g><g fill="none" strokeWidth="2" className="id-scan"><path d="M10 10 H26 M10 10 V26 M150 10 H134 M150 10 V26 M10 80 H26 M10 80 V64 M150 80 H134 M150 80 V64" /></g>
-      <g className="id-dot"><rect x="172" y="22" width="58" height="8" /><rect x="172" y="40" width="40" height="8" /><rect x="172" y="58" width="50" height="8" /></g></svg>
-    </div>
-  );
-
   if (kind === "bogmode-video-system") return (
     <div className={cls("id-video")} aria-hidden="true">
       <span>Video System</span><small>COLOUR · TYPE · MOTION · GRADE</small>

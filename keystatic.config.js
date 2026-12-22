@@ -200,7 +200,7 @@ export default config({
         cat: fields.text({ label: "Category label (mono, e.g. DATA TOOL · LIVE)" }),
         status: fields.text({ label: "Status tag (DEPLOYED / LIVE / BUILDING)" }),
         live: fields.checkbox({ label: "Live project indicator" }),
-        nda: fields.checkbox({ label: "Under NDA (shows inside the NDA folder)", defaultValue: false }),
+        nda: fields.checkbox({ label: "Employer work (never shown on the site)", defaultValue: false }),
         division: fields.relationship({ label: "Division", collection: "divisions" }),
         body: fields.text({ label: "Card body", multiline: true }),
         chips: fields.array(fields.text({ label: "Chip" }), {

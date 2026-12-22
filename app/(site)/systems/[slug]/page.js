@@ -25,13 +25,13 @@ export default async function SystemDetail({ params }) {
   const sys = await getSystem(slug);
   if (!sys) notFound();
   const { divisions, bySlug } = await getEcosystem();
-  const division = sys.nda ? null : divisions.find((d) => d.slug === sys.division);
+  const division = divisions.find((d) => d.slug === sys.division);
 
   return (
     <article className="detail">
       <NumberRain />
       <Rise mode="mount">
-        <Link href={sys.nda ? "/systems/nda" : "/systems"} className="back">{sys.nda ? "← NDA FOLDER" : "← WORK"}</Link>
+        <Link href="/systems" className="back">← WORK</Link>
         <DivisionBadge division={division} />
         <div className="eyebrow"><Crosshair size={13} /> {sys.cat}</div>
       </Rise>

@@ -17,7 +17,6 @@ export default function Footer({ site }) {
           <Link href="/contact">Contact</Link>
           <Link href="/playground">Playground</Link>
           <Link href="/feeds">Feeds</Link>
-          <Link href="/fit">Fit engine</Link>
           <Link href="/privacy">Privacy & cookies</Link>
           <Link href="/terms">Site terms</Link>
         </div>

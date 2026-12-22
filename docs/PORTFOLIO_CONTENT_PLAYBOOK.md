@@ -1,6 +1,6 @@
 # Portfolio content rules
 
-Professional examples stay anonymous. Do not publish employer or ingredient names, internal wiring, screenshots, record counts, licensing terms, or other confidential operational information.
+Do not publish employer work, even anonymized: no systems, processes, software, customer, partner or pricing information.
 
 Describe personal responsibility and outcomes in general terms. Do not invent performance metrics, customer testimonials, credentials, or live-service claims. Link independent projects and label concepts accurately.
 

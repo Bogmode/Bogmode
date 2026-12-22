@@ -4,7 +4,7 @@
 Catch breakage before it goes live: add **Playwright smoke tests** and run them in GitHub Actions on every PR.
 
 ### Tests
-- Pages return 200 with no console errors: `/`, `/systems`, `/systems/nda`, `/divisions/swarm`, `/work/drone-sim`, `/news`, `/about`.
+- Pages return 200 with no console errors: `/`, `/systems`, `/divisions/swarm`, `/work/drone-sim`, `/news`, `/about`.
 - No visible text starting with "TODO" on any of them.
 - Totem select: open with **◆ TOTEM**, arrow right, Enter → `data-skin` changes.
 - Cheat: typing `godmode` sets `data-cheat="god"` on `.bm`.
