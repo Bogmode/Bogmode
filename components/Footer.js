@@ -1,5 +1,6 @@
 import GlitchMark from "./GlitchMark";
 import Link from "next/link";
+import { SPRINT_LIVE } from "@/lib/flags.mjs";
 
 export default function Footer({ site }) {
   const { links = {}, contact = {} } = site || {};
@@ -12,7 +13,7 @@ export default function Footer({ site }) {
           {links.youtube && <a href={links.youtube} target="_blank" rel="noreferrer">YouTube</a>}
           {links.github && <a href={links.github} target="_blank" rel="noreferrer">GitHub</a>}
           {contact.email && <a href={`mailto:${contact.email}`}>Email</a>}
-          <Link href="/sprint">Agent Setup Sprint</Link>
+          {SPRINT_LIVE && <Link href="/sprint">Agent Setup Sprint</Link>}
           <Link href="/contact">Contact</Link>
           <Link href="/playground">Playground</Link>
           <Link href="/feeds">Feeds</Link>

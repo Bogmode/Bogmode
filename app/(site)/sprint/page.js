@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SPRINT_LIVE } from "@/lib/flags.mjs";
 import WorkflowEstimator from "@/components/WorkflowEstimator";
 import Image from "next/image";
 import { SHOTS } from "@/components/BuildWall";
@@ -36,6 +38,7 @@ const JSON_LD = {
 };
 
 export default function SprintPage() {
+  if (!SPRINT_LIVE) notFound();
   return (
     <div className="sprint">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />

@@ -3,6 +3,7 @@ import OpsStage from "@/components/OpsStage";
 import BuildWall from "@/components/BuildWall";
 import NewsList from "@/components/NewsList";
 import TotemMark from "@/components/TotemMark";
+import { SPRINT_LIVE } from "@/lib/flags.mjs";
 import { getSite, getProjects, getNews, getDivisions } from "@/lib/content";
 
 export const metadata = { alternates: { canonical: "/" } };
@@ -19,7 +20,7 @@ export default async function Home() {
             <p className="lede">{site.lede}</p>
             <div className="hero-actions">
               <Link href="#work" className="action primary">SEE THE WORK</Link>
-              <Link href="/sprint" className="action secondary">AGENT SETUP SPRINT</Link>
+              {SPRINT_LIVE ? <Link href="/sprint" className="action secondary">AGENT SETUP SPRINT</Link> : <Link href="/contact" className="action secondary">SEND A NOTE</Link>}
             </div>
           </div>
         </div>
@@ -34,7 +35,7 @@ export default async function Home() {
         <BuildWall projects={projects} />
       </section>
 
-      <section className="sprint-band">
+      {SPRINT_LIVE && <section className="sprint-band">
         <div className="sprint-band-in">
           <h2>One workflow. Two weeks. One fixed price.</h2>
           <div>
@@ -42,7 +43,7 @@ export default async function Home() {
             <Link href="/sprint" className="action primary">HOW THE SPRINT WORKS</Link>
           </div>
         </div>
-      </section>
+      </section>}
 
       <section id="divisions">
         <div className="big-head"><h2>One studio, five divisions.</h2></div>

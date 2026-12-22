@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Crosshair from "./Crosshair";
 import GlitchMark from "./GlitchMark";
+import { SPRINT_LIVE } from "@/lib/flags.mjs";
 import SkinToggle from "./SkinToggle";
 
 export default function Nav() {
@@ -16,7 +17,7 @@ export default function Nav() {
         </Link>
         <div className="nav-links">
           <Link href="/systems" aria-current={pathname === "/systems" || pathname.startsWith("/systems/") ? "page" : undefined}>WORK</Link>
-          <Link href="/sprint" aria-current={pathname === "/sprint" ? "page" : undefined}>SPRINT</Link>
+          {SPRINT_LIVE && <Link href="/sprint" aria-current={pathname === "/sprint" ? "page" : undefined}>SPRINT</Link>}
           <Link href="/news" aria-current={pathname === "/news" || pathname.startsWith("/news/") ? "page" : undefined}>NEWS</Link>
           <Link href="/about" aria-current={pathname === "/about" || pathname.startsWith("/about/") ? "page" : undefined}>ABOUT</Link>
           <Link href="/contact" aria-current={pathname === "/contact" || pathname.startsWith("/contact/") ? "page" : undefined}>CONTACT</Link>

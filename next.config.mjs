@@ -1,14 +1,21 @@
+import { SPRINT_LIVE } from "./lib/flags.mjs";
+
 const nextConfig = {
   // The dynamic contact route reads its Keystatic content at runtime.
   outputFileTracingIncludes: {
     "/contact": ["./content/site.json"],
   },
-  // Human Fuel is a static site on GitHub Pages (Bogmode/human-fuel), served here at /fuel.
+  // Human Fuel is offline for now (Dec 2026). To restore: swap these redirects for rewrites of /fuel and /fuel/:path*
+  // to https://bogmode.github.io/human-fuel/ and take "human-fuel" out of HIDDEN_PROJECTS in lib/content.js.
+  async redirects() { return [
+    ...(SPRINT_LIVE ? [] : [{ source: "/sprint", destination: "/", permanent: false }]),
+    { source: "/fuel", destination: "/systems", permanent: false },
+    { source: "/fuel/:path*", destination: "/systems", permanent: false },
+    { source: "/work/human-fuel", destination: "/systems", permanent: false },
+  ]; },
   async rewrites() { return [
     // ProvenSky planner, lite build (Bogmode/drone-sim: planner-app `npm run build:lite`), static in public/planner.
     { source: "/planner", destination: "/planner/index.html" },
-    { source: "/fuel", destination: "https://bogmode.github.io/human-fuel/" },
-    { source: "/fuel/:path*", destination: "https://bogmode.github.io/human-fuel/:path*" },
     // Scales of Existence is a self-contained static page in public/scales.
     { source: "/scales", destination: "/scales/index.html" },
     // The Way Things Work plates: self-contained static page in public/plates (source: Bogmode/the-way-things-work).
