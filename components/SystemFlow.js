@@ -10,24 +10,6 @@ const flows = {
     note: "Map the work, structure the data, automate the repeatable parts, and keep people in control.",
     glyphs: ["records", "logic", "tools", "people"],
   },
-  "revenue-lifecycle-engine": {
-    title: "INQUIRY → FIRST ORDER",
-    stages: ["Inquiry", "Samples", "Development", "First order"],
-    note: "Each stage has its own follow-up, so no lead waits on someone remembering it.",
-    glyphs: ["records", "logic", "people", "report"],
-  },
-  "business-intelligence": {
-    title: "SCATTERED FILES → ONE SOURCE",
-    stages: ["Scattered files", "Audit + verify", "Connected databases", "Answers + alerts"],
-    note: "Gather the data, verify it, connect it, and let the system flag what needs attention.",
-    glyphs: ["records", "logic", "tools", "report"],
-  },
-  "ai-product-intelligence": {
-    title: "LABEL → CHECKED RECORD",
-    stages: ["Label upload", "AI reads it", "Person checks", "Saved record"],
-    note: "AI does the first pass. A person approves every field before it is saved.",
-    glyphs: ["records", "search", "people", "report"],
-  },
   automation: {
     title: "REPEAT REQUEST → RELIABLE HANDOFF",
     stages: ["Incoming request", "Check the rules", "Run the steps", "Review exceptions"],

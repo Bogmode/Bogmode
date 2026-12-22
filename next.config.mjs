@@ -11,6 +11,9 @@ const nextConfig = {
     ...(SPRINT_LIVE ? [] : [{ source: "/sprint", destination: "/", permanent: false }]),
     { source: "/fuel", destination: "/systems", permanent: false },
     { source: "/fuel/:path*", destination: "/systems", permanent: false },
+    // Employer work and the fit engine that pointed to it, taken down Dec 2026.
+    ...["/systems/nda", "/systems/ai-product-intelligence", "/systems/business-intelligence", "/systems/revenue-lifecycle-engine", "/work/label-ingestion-pipeline", "/work/claude-code-skill-library", "/fit"]
+      .map((source) => ({ source, destination: "/systems", permanent: false })),
     { source: "/work/human-fuel", destination: "/systems", permanent: false },
   ]; },
   async rewrites() { return [

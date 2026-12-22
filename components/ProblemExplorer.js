@@ -12,9 +12,9 @@ const problems = [
     color: "#ff855a",
     title: "Scattered data. Clear answers.",
     approach: "Connect the sources. Organize the information. Keep the team in sync.",
-    flow: "business-intelligence",
-    link: "/systems/business-intelligence",
-    linkLabel: "SEE A SYSTEM I BUILT →",
+    flow: "hero",
+    link: "/contact",
+    linkLabel: "GET IN TOUCH →",
   },
   {
     id: "automation",

@@ -2,17 +2,15 @@ import Link from "next/link";
 import Crosshair from "@/components/Crosshair";
 import SystemCard from "@/components/SystemCard";
 import ProjectCard from "@/components/ProjectCard";
-import NdaFolder from "@/components/NdaFolder";
 import TotemMark from "@/components/TotemMark";
 import DivisionPipeline from "@/components/DivisionPipeline";
 import Rise from "@/components/Rise";
-import { getSystems, getEcosystem } from "@/lib/content";
+import { getEcosystem } from "@/lib/content";
 
 export const metadata = { title: "Work — БОГMODE" };
 
 export default async function SystemsPage() {
-  const [systems, { divisions, bySlug }] = await Promise.all([getSystems(), getEcosystem()]);
-  const nda = systems.filter((s) => s.nda);
+  const { divisions, bySlug } = await getEcosystem();
   return (
     <section>
       <Rise mode="mount">
@@ -20,7 +18,7 @@ export default async function SystemsPage() {
           <span className="xh"><Crosshair size={16} /></span>
           <h1 className="page-title">Work</h1>
         </div>
-        <p className="section-intro">One studio, five divisions. Each has its own animal and its own kind of work. Professional work sits in the NDA folder at the end.</p>
+        <p className="section-intro">One studio, five divisions. Each has its own animal and its own kind of work.</p>
       </Rise>
       {divisions.map((d) => (
         <div className="division-block" key={d.slug} id={d.slug}>
@@ -47,12 +45,6 @@ export default async function SystemsPage() {
           )}
         </div>
       ))}
-      {nda.length > 0 && (
-        <div className="division-block">
-          <div className="sec-head experiments-heading"><h2>Professional work.</h2></div>
-          <div className="sys-grid"><NdaFolder count={nda.length} /></div>
-        </div>
-      )}
     </section>
   );
 }

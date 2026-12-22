@@ -7,7 +7,7 @@ import TotemMark from "../TotemMark";
 // Exploration meter, achievements and the GODMODE cheat. Progress lives in this browser only.
 
 const KEY = "bm-quest-v1";
-const PLACES = ["/", "/systems", "/divisions/swarm", "/divisions/worlds", "/divisions/lab", "/divisions/tools", "/divisions/ventures", "/news", "/about", "/systems/nda"];
+const PLACES = ["/", "/systems", "/divisions/swarm", "/divisions/worlds", "/divisions/lab", "/divisions/tools", "/divisions/ventures", "/news", "/about", "/contact"];
 const ACHIEVEMENTS = [
   { id: "first-steps", name: "FIRST STEPS", hint: "Open any project", totem: "hare" },
   { id: "pack-leader", name: "PACK LEADER", hint: "Visit all five divisions", totem: "wolf" },
@@ -71,7 +71,7 @@ export default function Quest() {
     if (!state || !pathname) return;
     update((s) => {
       if (PLACES.includes(pathname) && !s.visited.includes(pathname)) s.visited.push(pathname);
-      if (pathname.startsWith("/work/") || (pathname.startsWith("/systems/") && pathname !== "/systems/nda")) unlock(s, "first-steps");
+      if (pathname.startsWith("/work/") || pathname.startsWith("/systems/")) unlock(s, "first-steps");
       return checkMap(s);
     });
   }, [pathname, state === null]); // eslint-disable-line react-hooks/exhaustive-deps

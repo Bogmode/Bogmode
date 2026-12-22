@@ -25,7 +25,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 **Content rules**
 - Never render text that starts with "TODO" — `getProjects()` and `RichText` already filter it; keep it that way.
-- Professional (day-job) work stays in the NDA folder (`nda: true`), never named.
+- Employer (day-job) work is never published here, even anonymized. Entries with `nda: true` are filtered out in `lib/content.js`; keep it that way.
 - Copy is short, plain, first person.
 
 **Workflow**
