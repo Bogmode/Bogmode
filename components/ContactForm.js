@@ -14,14 +14,22 @@ export default function ContactForm({ toEmail, deliveryAvailable = false, defaul
   const [state, setState] = useState("idle");
   const [draft, setDraft] = useState("");
   const [errMsg, setErrMsg] = useState("");
+  const [text, setText] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
+  }
 
   async function onSubmit(e) {
     e.preventDefault();
     if (state === "sending") return;
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
+    const mailto = `mailto:${toEmail}?subject=${encodeURIComponent(`[bogmode.ca] ${data.name}`)}&body=${encodeURIComponent(`From: ${data.name} <${data.email}>\n\n${data.message}`)}`;
+    setText(`From: ${data.name} <${data.email}>\n\n${data.message}`);
     if (!deliveryAvailable) {
-      setDraft(`mailto:${toEmail}?subject=${encodeURIComponent(`[bogmode.ca] ${data.name}`)}&body=${encodeURIComponent(`From: ${data.name} <${data.email}>\n\n${data.message}`)}`);
+      setDraft(mailto);
       setState("draft");
       return;
     }
@@ -38,13 +46,15 @@ export default function ContactForm({ toEmail, deliveryAvailable = false, defaul
       setState("sent");
       form.reset();
     } catch (err) {
+      // Never leave a visitor stuck: keep their message and offer the manual routes.
+      setDraft(mailto);
       setState("error");
       setErrMsg(err.message || "Transmission failed.");
     }
   }
 
   return (
-    <form className="cform" onSubmit={onSubmit} onChange={() => { if (state === "draft") { setDraft(""); setState("idle"); } }}>
+    <form className="cform" onSubmit={onSubmit} onChange={() => { setCopied(false); if (state === "draft" || state === "error") { setDraft(""); setState("idle"); } }}>
       {!deliveryAvailable && <p className="contact-note">Write your message here, then open it in your email app to send. Nothing is submitted through this form.</p>}
       {/* honeypot — bots fill it, humans never see it */}
       <input type="text" name="company_site" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
@@ -83,9 +93,16 @@ export default function ContactForm({ toEmail, deliveryAvailable = false, defaul
 
       <p className="contact-note">Your details are used to respond to your inquiry. <Link href="/privacy">Privacy & cookies</Link>.</p>
       <div className="cf-status" role="status" aria-live="polite">
-        {state === "draft" && <p>Email prepared — not sent. <a href={draft}>OPEN IN YOUR EMAIL APP →</a></p>}
-        {state === "sent" && <span className="ok">▮ {STATUS.sent}</span>}
         {state === "error" && <span className="err">▮ FAILED — {errMsg}</span>}
+        {(state === "draft" || state === "error") && draft && (
+          <p>
+            {state === "draft" ? "Email prepared, not sent yet. " : "Your message is kept. "}
+            <a href={draft}>OPEN IN YOUR EMAIL APP →</a>{" "}
+            <button type="button" className="cf-copy" onClick={copy}>{copied ? "COPIED ✓" : "COPY MESSAGE"}</button>
+            {" "}and paste it to {toEmail}.
+          </p>
+        )}
+        {state === "sent" && <span className="ok">▮ {STATUS.sent}</span>}
       </div>
     </form>
   );

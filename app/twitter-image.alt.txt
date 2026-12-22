@@ -1,1 +1,1 @@
-БОГMODE — Vision through the build. You saw it somewhere. We built it.
+I build agents that run real operations. A simulated run with a wolf made of particles.

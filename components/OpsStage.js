@@ -1,0 +1,268 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSkin } from "./SkinProvider";
+import { SKIN_TOTEM, sampleTotem } from "./totems";
+
+// Homepage hero: a simulated operations run. Work arrives from four inboxes, a swarm shaped
+// like the active totem handles it, and anything that needs judgment stops and waits for the visitor.
+// Sample data only. Pauses off-screen and in background tabs; reduced motion gets one still frame.
+
+const INBOXES = ["ORDERS", "QUOTES", "INVOICES", "SUPPORT"];
+const OUTS = ["REPLY DRAFTED", "RECORD UPDATED", "FILED"];
+
+const DECISIONS = [
+  { from: 1, text: "A customer wants 30% off this quote. Your limit is 15%.", yes: "Hold at 15%", no: "Approve 30%", yesNote: "Held at 15%. Reply drafted.", noNote: "Approved at 30%. Quote updated." },
+  { from: 2, text: "This invoice is $410 higher than the purchase order.", yes: "Query supplier", no: "Pay it", yesNote: "Supplier queried. Invoice on hold.", noNote: "Marked to pay. Difference noted." },
+  { from: 0, text: "New order, but there is no account at this address.", yes: "Ask for details", no: "Open account", yesNote: "Details requested. Order on hold.", noNote: "Account opened. Order booked." },
+  { from: 3, text: "A support email mentions an injury on site.", yes: "I'll call them", no: "Draft a reply", yesNote: "Yours now. Thread moved to you.", noNote: "Draft ready. Nothing goes out until you read it." },
+];
+
+function startStage(canvas, box, api, on, skin) {
+  const g = canvas.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const small = matchMedia("(max-width: 820px)").matches;
+  const N = small ? 1100 : 2600;
+  const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+  const frameGap = small ? 1000 / 20 : 0;
+
+  let W = 0, H = 0, geo = null, accent = "#FF5A1F";
+  let shape = sampleTotem(SKIN_TOTEM[skin] || "wolf", N, 2);
+  const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N), rnd = new Float32Array(N);
+  for (let i = 0; i < N; i++) rnd[i] = Math.random();
+
+  const readAccent = () => { accent = getComputedStyle(box).getPropertyValue("--accent").trim() || accent; };
+
+  function layout() {
+    const tall = W <= 1100; // same breakpoint as ops.css
+    if (tall) {
+      const c = { x: W / 2, y: H * 0.5 }, R = Math.min(W * 0.32, H * 0.25);
+      const xs = (n, i) => W * ((i + 0.5) / n);
+      const inY = 34, outY = H - 30;
+      geo = {
+        tall, c, R,
+        ins: INBOXES.map((_, i) => [[xs(4, i), inY], [xs(4, i), inY + 34], [c.x + (i - 1.5) * R * 0.3, c.y - R * 1.02], [c.x + (i - 1.5) * R * 0.2, c.y - R * 0.2]]),
+        outs: OUTS.map((_, i) => [[c.x + (i - 1) * R * 0.3, c.y + R * 0.2], [c.x + (i - 1) * R * 0.35, c.y + R * 1.05], [xs(3, i), outY - 34], [xs(3, i), outY - 14]]),
+        gate: [[c.x + R * 0.3, c.y], [c.x + R * 1.1, c.y], [W - 22, c.y]],
+      };
+    } else {
+      const right = W - Math.min(400, W * 0.31);
+      const left = Math.max(28, (W - 1264) / 2);
+      const R = Math.min(H * 0.4, 230), c = { x: left + (right - left) * 0.47, y: H * 0.53 };
+      const inY = (i) => H * (0.25 + i * 0.187), outY = (i) => H * (0.62 + i * 0.13);
+      const x0 = left + 86, x1 = c.x - R * 1.28, o0 = c.x + R * 1.2, o1 = right - 158;
+      geo = {
+        tall, c, R, left,
+        ins: INBOXES.map((_, i) => [[x0, inY(i)], [x1, inY(i)], [c.x - R * 0.9, c.y + (i - 1.5) * R * 0.26], [c.x - R * 0.1, c.y + (i - 1.5) * R * 0.2]]),
+        outs: OUTS.map((_, i) => [[c.x + R * 0.1, c.y + i * R * 0.16], [c.x + R * 0.86, c.y + R * (0.1 + i * 0.2)], [o0 + 20, outY(i)], [Math.max(o1, o0 + 50), outY(i)]]),
+        gate: [[c.x + R * 0.1, c.y - R * 0.1], [c.x + R * 0.9, c.y - R * 0.2], [o0 + 20, H * 0.36], [right + 2, H * 0.36]],
+      };
+    }
+    for (const k of ["ins", "outs"]) geo[k] = geo[k].map(measure);
+    geo.gate = measure(geo.gate);
+    geo.back = measure([...geo.gate.pts].reverse());
+  }
+  function measure(pts) {
+    let len = 0; const seg = [];
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); len += d; }
+    return { pts, seg, len };
+  }
+  function at(path, d) {
+    let r = Math.max(0, Math.min(d, path.len));
+    for (let i = 0; i < path.seg.length; i++) {
+      if (r <= path.seg[i] || i === path.seg.length - 1) {
+        const t = path.seg[i] ? r / path.seg[i] : 0, a = path.pts[i], b = path.pts[i + 1];
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      }
+      r -= path.seg[i];
+    }
+    return path.pts[0];
+  }
+
+  const items = [];
+  let t = 0, nextSpawn = 0.2, nextAsk = 3.2, askIdx = 0, asking = false, seq = 0;
+  function spawn(ask) {
+    const lane = ask ? DECISIONS[askIdx % DECISIONS.length].from : (seq * 3 + (Math.random() * 2 | 0)) % 4;
+    seq++;
+    items.push({ lane, out: seq % 3, st: "in", d: 0, wait: 0.7 + Math.random() * 0.8, ask: ask ? askIdx % DECISIONS.length : -1, x: 0, y: 0 });
+    if (ask) { askIdx++; asking = true; }
+  }
+  api.current = {
+    decide() {
+      const it = items.find((i) => i.st === "held");
+      if (it) { it.st = "back"; it.d = 0; it.ask = -1; }
+      asking = false; nextAsk = t + 7;
+    },
+    skin(s) { shape = sampleTotem(SKIN_TOTEM[s] || "wolf", N, 2); readAccent(); scatter(0.5); if (reduce) settle(); },
+    recolor() { readAccent(); if (reduce) draw(); },
+  };
+
+  const mouse = { x: -999, y: -999 };
+  function scatter(f = 1) {
+    for (let i = 0; i < N; i++) { const a = rnd[i] * 6.283 + i; const s = (260 + 420 * rnd[(i * 7) % N]) * f; vx[i] += Math.cos(a) * s; vy[i] += Math.sin(a) * s; }
+  }
+
+  function step(dt) {
+    t += dt;
+    if (t > nextSpawn && items.length < 16) { spawn(false); nextSpawn = t + 0.55 + Math.random() * 0.5; }
+    if (!asking && t > nextAsk) spawn(true);
+    const speed = geo.tall ? 170 : 250;
+    const hot = [];
+    for (let k = items.length - 1; k >= 0; k--) {
+      const it = items[k];
+      if (it.st === "in") {
+        const p = geo.ins[it.lane]; it.d += speed * dt; [it.x, it.y] = at(p, it.d);
+        if (it.d >= p.len) { it.st = "work"; }
+      } else if (it.st === "work") {
+        it.wait -= dt; it.x += Math.cos(t * 5 + it.lane) * 26 * dt; it.y += Math.sin(t * 4 + it.out) * 26 * dt; hot.push(it);
+        if (it.wait <= 0) { it.st = it.ask >= 0 ? "flag" : "out"; it.d = 0; }
+      } else if (it.st === "out") {
+        const p = geo.outs[it.out]; it.d += speed * dt; [it.x, it.y] = at(p, it.d);
+        if (it.d >= p.len) { items.splice(k, 1); on.handled(); }
+      } else if (it.st === "flag") {
+        it.d += speed * dt; [it.x, it.y] = at(geo.gate, it.d);
+        if (it.d >= geo.gate.len) { it.st = "held"; on.ask(it.ask); }
+      } else if (it.st === "back") {
+        it.d += speed * 1.3 * dt; [it.x, it.y] = at(geo.back, it.d);
+        if (it.d >= geo.back.len) { it.st = "work"; it.wait = 0.5; }
+      } else { [it.x, it.y] = at(geo.gate, geo.gate.len); }
+    }
+    const { c, R } = geo, damp = Math.exp(-dt * 4.2);
+    for (let i = 0; i < N; i++) {
+      const wob = 2.2 + rnd[i] * 2.4;
+      let hx = c.x + shape[i * 3] * R + Math.cos(t * (0.8 + rnd[i]) + i) * wob;
+      let hy = c.y - shape[i * 3 + 1] * R + Math.sin(t * (0.7 + rnd[i]) + i * 1.7) * wob;
+      let ax = (hx - px[i]) * 22, ay = (hy - py[i]) * 22;
+      for (const it of hot) {
+        const dx = it.x - px[i], dy = it.y - py[i], q = dx * dx + dy * dy;
+        if (q < 3600) { const f = 1 - q / 3600; ax += (-dy * 40 + dx * 26) * f; ay += (dx * 40 + dy * 26) * f; }
+      }
+      const mx = px[i] - mouse.x, my = py[i] - mouse.y, mq = mx * mx + my * my;
+      if (mq < 4900 && mq > 1) { const f = (1 - mq / 4900) * 2600 / Math.sqrt(mq); ax += mx * f; ay += my * f; }
+      vx[i] = (vx[i] + ax * dt) * damp; vy[i] = (vy[i] + ay * dt) * damp;
+      px[i] += vx[i] * dt; py[i] += vy[i] * dt;
+    }
+  }
+
+  function line(path) { g.beginPath(); path.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
+  function draw() {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.lineWidth = 1; g.strokeStyle = "rgba(255,255,255,.13)";
+    geo.ins.forEach(line); geo.outs.forEach(line);
+    g.strokeStyle = accent; g.globalAlpha = 0.55; g.setLineDash([5, 6]); line(geo.gate); g.setLineDash([]); g.globalAlpha = 1;
+
+    g.fillStyle = "#e9ebee";
+    for (let i = 0; i < N; i++) if (i % 4) { const s = 1.2 + rnd[i] * 0.9; g.fillRect(px[i], py[i], s, s); }
+    g.fillStyle = accent;
+    for (let i = 0; i < N; i += 4) { const s = 1.6 + rnd[i] * 1.2; g.fillRect(px[i], py[i], s, s); }
+
+    const font = getComputedStyle(box).getPropertyValue("--mono") || "monospace";
+    g.font = `500 ${geo.tall ? 10 : 11}px ${font}`; g.textBaseline = "middle"; g.fillStyle = "#aeb3ba";
+    INBOXES.forEach((n, i) => {
+      const [x, y] = geo.ins[i].pts[0];
+      if (geo.tall) { g.textAlign = "center"; g.fillText(n, x, y - 14); } else { g.textAlign = "left"; g.fillText(n, geo.left, y); }
+    });
+    OUTS.forEach((n, i) => {
+      const p = geo.outs[i].pts, [x, y] = p[p.length - 1];
+      if (geo.tall) { g.textAlign = "center"; g.fillText(n.split(" ")[0], x, y + 16); } else { g.textAlign = "left"; g.fillText(n, x + 12, y); }
+    });
+    for (const it of items) {
+      const done = it.st === "out" || it.st === "back", s = it.st === "held" ? 13 : 9;
+      if (done || it.ask >= 0 && it.st !== "in") { g.fillStyle = accent; g.fillRect(it.x - s / 2, it.y - s / 2, s, s); }
+      else { g.fillStyle = "#111214"; g.fillRect(it.x - s / 2, it.y - s / 2, s, s); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.strokeRect(it.x - s / 2, it.y - s / 2, s, s); }
+    }
+  }
+  function settle() {
+    for (let i = 0; i < N; i++) { px[i] = geo.c.x + shape[i * 3] * geo.R; py[i] = geo.c.y - shape[i * 3 + 1] * geo.R; }
+    draw();
+  }
+
+  let first = true;
+  function resize() {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (!W || !H) return;
+    canvas.width = W * dpr; canvas.height = H * dpr; layout();
+    if (first) {
+      first = false;
+      for (let i = 0; i < N; i++) { px[i] = reduce ? 0 : Math.random() * W; py[i] = reduce ? 0 : Math.random() * H; }
+      if (reduce) {
+        geo.ins.forEach((p, i) => { const [x, y] = at(p, p.len * (0.2 + i * 0.12)); items.push({ lane: i, out: 0, st: "in", ask: -1, d: 0, x, y }); });
+        const [x, y] = at(geo.gate, geo.gate.len); items.push({ st: "held", ask: 0, d: 0, x, y }); on.ask(0);
+      }
+    }
+    if (reduce) settle(); else draw();
+  }
+
+  let raf = 0, running = false, last = 0;
+  const tick = (now) => {
+    raf = requestAnimationFrame(tick);
+    if (frameGap && now - last < frameGap - 2) return;
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    step(dt); draw();
+  };
+  const play = () => { if (running || reduce) return; running = true; last = performance.now(); raf = requestAnimationFrame(tick); };
+  const pause = () => { running = false; cancelAnimationFrame(raf); };
+  let visible = false;
+  const sync = () => (visible && !document.hidden ? play() : pause());
+  readAccent();
+  const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }); io.observe(canvas);
+  document.addEventListener("visibilitychange", sync);
+  const move = (e) => { if (e.pointerType === "touch") return; const b = canvas.getBoundingClientRect(); mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top; };
+  const leave = () => { mouse.x = mouse.y = -999; };
+  const down = () => { if (!reduce) scatter(1); window.dispatchEvent(new Event("bm:scatter")); };
+  const recolor = () => requestAnimationFrame(() => api.current?.recolor());
+  canvas.addEventListener("pointermove", move); canvas.addEventListener("pointerleave", leave); canvas.addEventListener("pointerdown", down);
+  window.addEventListener("bm:recolor", recolor);
+  return () => {
+    pause(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", sync);
+    canvas.removeEventListener("pointermove", move); canvas.removeEventListener("pointerleave", leave); canvas.removeEventListener("pointerdown", down);
+    window.removeEventListener("bm:recolor", recolor); api.current = null;
+  };
+}
+
+export default function OpsStage() {
+  const canvas = useRef(null), box = useRef(null), api = useRef(null);
+  const { skin } = useSkin();
+  const firstSkin = useRef(skin);
+  const [handled, setHandled] = useState(0);
+  const [ask, setAsk] = useState(null);
+  const [note, setNote] = useState("");
+
+  useEffect(() => startStage(canvas.current, box.current, api, {
+    handled: () => setHandled((n) => n + 1),
+    ask: (i) => { setNote(""); setAsk(i); },
+  }, firstSkin.current), []);
+
+  useEffect(() => {
+    if (skin === firstSkin.current) return;
+    firstSkin.current = skin;
+    const id = requestAnimationFrame(() => api.current?.skin(skin));
+    return () => cancelAnimationFrame(id);
+  }, [skin]);
+
+  const decide = useCallback((text) => { setAsk(null); setNote(text); api.current?.decide(); }, []);
+  const d = ask === null ? null : DECISIONS[ask];
+
+  return (
+    <div className="ops-stage" ref={box}>
+      <canvas ref={canvas} role="img" aria-label="Simulated run: work arrives from orders, quotes, invoices and support inboxes, an agent swarm handles it, and exceptions stop for a person." />
+      <div className="ops-desk">
+        <div className="ops-card" data-waiting={d ? "true" : "false"}>
+          <p className="ops-card-head">{d ? <>NEEDS YOU <span>{INBOXES[d.from]}</span></> : "NOTHING WAITING ON YOU"}</p>
+          <div className="ops-card-body" aria-live="off">
+            {d ? <p>{d.text}</p> : <p className="ops-idle">{note || "The agent is working through the inbox. It stops here when something needs a decision."}</p>}
+          </div>
+          {d && (
+            <div className="ops-card-actions">
+              <button type="button" onClick={() => decide(d.yesNote)}>{d.yes}</button>
+              <button type="button" onClick={() => decide(d.noNote)}>{d.no}</button>
+            </div>
+          )}
+        </div>
+        <p className="ops-meta">Simulated run, sample data. <b>{handled}</b> handled so far.</p>
+        <p className="sr-only" role="status">{note}</p>
+      </div>
+    </div>
+  );
+}

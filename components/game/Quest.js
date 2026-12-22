@@ -118,10 +118,13 @@ export default function Quest() {
   const seen = state.visited.filter((p) => PLACES.includes(p)).length;
   const pct = Math.round((seen / PLACES.length) * 100);
 
+  // First-time and business visitors see the site before the game: the meter shows up after three places or one achievement.
+  const quiet = pathname === "/sprint" || pathname === "/contact" || (seen < 3 && state.ach.length === 0 && !state.cheat);
+
   return (
     <>
       <span ref={ref} hidden />
-      <div className="quest-hud">
+      <div className="quest-hud" hidden={quiet}>
         <button className="quest-chip" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="quest-panel">
           <span>EXPLORED {seen}/{PLACES.length}</span>
           <span className="quest-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>

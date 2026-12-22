@@ -2,7 +2,6 @@ import SkinProvider from "@/components/SkinProvider";
 import Frame from "@/components/Frame";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
-import SkinToggle from "@/components/SkinToggle";
 import PointerGlow from "@/components/PointerGlow";
 import Parallax from "@/components/Parallax";
 import Quest from "@/components/game/Quest";
@@ -14,7 +13,6 @@ export default async function SiteLayout({ children }) {
     <SkinProvider>
       <Frame />
       <Nav />
-      <SkinToggle />
       <PointerGlow />
       <Parallax />
       <Quest />
