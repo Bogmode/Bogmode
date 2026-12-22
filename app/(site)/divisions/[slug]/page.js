@@ -9,6 +9,7 @@ import GlitchMark from "@/components/GlitchMark";
 import ProjectCard from "@/components/ProjectCard";
 import SystemCard from "@/components/SystemCard";
 import DivisionPipeline from "@/components/DivisionPipeline";
+import ScaleStrip from "@/components/ScaleStrip";
 import { getDivisions, getEcosystem } from "@/lib/content";
 
 export async function generateStaticParams() {
@@ -59,6 +60,7 @@ export default async function DivisionPage({ params }) {
           <p className="division-empty">In the workshop. First pieces land here soon.</p>
         )}
       </Rise>
+      {slug === "lab" && <ScaleStrip />}
       <div className="division-others" role="navigation" aria-label="Other divisions">
         {others.map((o) => (
           <Link key={o.slug} href={`/divisions/${o.slug}`}><TotemMark totem={o.totem} size={26} /><span>{o.name}</span></Link>
