@@ -15,8 +15,22 @@ function clean(node) {
   return node;
 }
 
+// ![alt](src "caption") → framed image. Spans, because Markdown puts images inside a <p>.
+function RichImage({ src, alt, title }) {
+  return (
+    <span className="rich-fig">
+      <img src={src} alt={alt || ""} loading="lazy" decoding="async" />
+      {title && <span className="rich-cap">{title}</span>}
+    </span>
+  );
+}
+
+const config = {
+  nodes: { image: { render: "RichImage", attributes: { src: { type: String, required: true }, alt: { type: String }, title: { type: String } } } },
+};
+
 export default function RichText({ node }) {
   if (!node) return null;
-  const tree = Markdoc.transform(clean(node));
-  return <div className="rich">{Markdoc.renderers.react(tree, React)}</div>;
+  const tree = Markdoc.transform(clean(node), config);
+  return <div className="rich">{Markdoc.renderers.react(tree, React, { components: { RichImage } })}</div>;
 }

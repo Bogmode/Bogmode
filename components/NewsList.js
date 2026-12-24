@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import ProjectIdentity from "./ProjectIdentity";
 
@@ -13,9 +14,11 @@ export default function NewsList({ posts }) {
   return (
     <div className="news-list">
       {posts.map((p) => (
-        <Link key={p.slug} href={`/news/${p.slug}`} className={`news-item${p.art ? " has-art" : ""}`}>
+        <Link key={p.slug} href={`/news/${p.slug}`} className={`news-item${p.cover || p.art ? " has-art" : ""}`}>
           <span className="news-date">{formatDate(p.date)}</span>
-          {p.art && <div className="news-thumb"><ProjectIdentity kind={p.art} thumb /></div>}
+          {p.cover
+            ? <div className="news-thumb news-thumb-img"><Image src={p.cover} alt="" fill sizes="(max-width: 720px) 360px, 150px" /></div>
+            : p.art && <div className="news-thumb"><ProjectIdentity kind={p.art} thumb /></div>}
           <div>
             <h3>{p.title}</h3>
             <p>{p.summary}</p>

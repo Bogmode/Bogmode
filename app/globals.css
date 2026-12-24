@@ -597,6 +597,12 @@ body { background: #F1F3F5; overflow-x: hidden; }
 .bm .rich ul { margin: 0 0 16px; padding-left: 18px; }
 .bm .rich li { margin: 0 0 8px; }
 .bm .rich strong { font-weight: 600; }
+.bm .news-cover { position: relative; aspect-ratio: 1200 / 630; margin: 0 0 28px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+.bm .news-cover img, .bm .news-thumb-img img { object-fit: cover; }
+.bm .news-thumb-img { position: relative; aspect-ratio: 4 / 3; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+.bm .rich-fig { display: block; margin: 24px 0; }
+.bm .rich-fig img { display: block; width: 100%; height: auto; aspect-ratio: 1034 / 718; object-fit: cover; border: 1px solid var(--line); background: var(--panel); }
+.bm .rich-cap { display: block; margin-top: 8px; font: 11px/1.5 var(--mono); color: var(--muted); }
 .bm .rich a { color: var(--ink); text-decoration-color: var(--accent); }
 @media (max-width: 720px) {
   .bm .news-item { grid-template-columns: 1fr 20px; gap: 6px 12px; }
