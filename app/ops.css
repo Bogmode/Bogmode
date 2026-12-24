@@ -25,6 +25,7 @@
 /* The black panel steps up on a diagonal, like the armour plates the skins are named after */
 .bm .ops-stage { position: relative; height: clamp(430px, 56vh, 600px); margin-top: -8px; background: #111214; color: #f3f4f6; clip-path: polygon(0 72px, 54% 72px, calc(54% + 72px) 0, 100% 0, 100% 100%, 0 100%); }
 .bm .ops-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+.bm .ops-stage .ops-dust { position: absolute; inset: auto; margin: 0; pointer-events: none; }
 .bm .ops-hero-copy { position: relative; z-index: 1; padding-bottom: 28px; }
 .bm .ops-desk { position: absolute; right: max(28px, calc(50vw - 632px)); top: 0; bottom: 0; width: min(330px, 27vw); display: flex; flex-direction: column; justify-content: center; gap: 14px; pointer-events: none; }
 .bm .ops-card { pointer-events: auto; min-height: 236px; display: flex; flex-direction: column; background: #1c1e22; border: 1px solid #3a3d42; }

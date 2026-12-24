@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSkin } from "./SkinProvider";
 import { SKIN_TOTEM, sampleTotem } from "./totems";
+import { createDust } from "./dust";
 
 // Homepage hero: a simulated operations run. Work arrives from four inboxes, a swarm shaped
-// like the active totem handles it, and anything that needs judgment stops and waits for the visitor.
+// like the active totem handles it (it breathes as a sphere, gathers into the animal, then lets go), and anything that needs judgment stops and waits for the visitor.
 // Sample data only. Pauses off-screen and in background tabs; reduced motion gets one still frame.
 
 const INBOXES = ["ORDERS", "QUOTES", "INVOICES", "SUPPORT"];
@@ -17,20 +18,36 @@ const DECISIONS = [
   { from: 3, text: "A support email mentions an injury on site.", yes: "I'll call them", no: "Draft a reply", yesNote: "Yours now. Thread moved to you.", noNote: "Draft ready. Nothing goes out until you read it." },
 ];
 
-function startStage(canvas, box, api, on, skin) {
+function startStage(canvas, dustCanvas, box, api, on, skin) {
   const g = canvas.getContext("2d");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = matchMedia("(max-width: 820px)").matches;
-  const N = small ? 1100 : 2600;
+  const N = small ? 3200 : 9000;
   const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
   const frameGap = small ? 1000 / 20 : 0;
 
   let W = 0, H = 0, geo = null, accent = "#FF5A1F";
   let shape = sampleTotem(SKIN_TOTEM[skin] || "wolf", N, 2);
   const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N), rnd = new Float32Array(N);
-  for (let i = 0; i < N; i++) rnd[i] = Math.random();
+  const hotDot = new Float32Array(N), ball = new Float32Array(N * 3), dots = new Float32Array(N * 4);
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) {
+    rnd[i] = Math.random(); hotDot[i] = Math.random() < 0.4 ? 1 : 0;
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), shell = 0.82 + 0.18 * Math.random();
+    ball[i * 3] = Math.cos(golden * i) * r * shell; ball[i * 3 + 1] = y * shell; ball[i * 3 + 2] = Math.sin(golden * i) * r * shell;
+  }
+  const dust = createDust(dustCanvas, hotDot);
 
-  const readAccent = () => { accent = getComputedStyle(box).getPropertyValue("--accent").trim() || accent; };
+  // swarm → gather into the totem → hold → let go
+  const CYCLE = 13, ease = (x) => x * x * (3 - 2 * x);
+  let cycleStart = 0;
+  const gathered = () => {
+    if (reduce) return 1;
+    const u = (t - cycleStart) % CYCLE;
+    return u < 2.6 ? 0 : u < 4.4 ? ease((u - 2.6) / 1.8) : u < 11.2 ? 1 : 1 - ease((u - 11.2) / 1.8);
+  };
+
+  const readAccent = () => { accent = getComputedStyle(box).getPropertyValue("--accent").trim() || accent; dust?.color(accent); };
 
   function layout() {
     const tall = W <= 1100; // same breakpoint as ops.css
@@ -92,7 +109,7 @@ function startStage(canvas, box, api, on, skin) {
       if (it) { it.st = "back"; it.d = 0; it.ask = -1; }
       asking = false; nextAsk = t + 7;
     },
-    skin(s) { shape = sampleTotem(SKIN_TOTEM[s] || "wolf", N, 2); readAccent(); scatter(0.5); if (reduce) settle(); },
+    skin(s) { shape = sampleTotem(SKIN_TOTEM[s] || "wolf", N, 2); readAccent(); cycleStart = t - 1.8; scatter(0.5); if (reduce) settle(); },
     recolor() { readAccent(); if (reduce) draw(); },
   };
 
@@ -126,15 +143,27 @@ function startStage(canvas, box, api, on, skin) {
         if (it.d >= geo.back.len) { it.st = "work"; it.wait = 0.5; }
       } else { [it.x, it.y] = at(geo.gate, geo.gate.len); }
     }
-    const { c, R } = geo, damp = Math.exp(-dt * 4.2);
+    const { c, R } = geo, damp = Math.exp(-dt * 4.2), g01 = gathered(), reach = geo.tall ? 1000 : 3600; // how far (px²) a work item pulls the swarm
+    const ca = Math.cos(t * 0.16), sa = Math.sin(t * 0.16), breathe = 0.86 + Math.sin(t * 1.1) * 0.035;
     for (let i = 0; i < N; i++) {
-      const wob = 2.2 + rnd[i] * 2.4;
-      let hx = c.x + shape[i * 3] * R + Math.cos(t * (0.8 + rnd[i]) + i) * wob;
-      let hy = c.y - shape[i * 3 + 1] * R + Math.sin(t * (0.7 + rnd[i]) + i * 1.7) * wob;
+      const k3 = i * 3, k4 = i * 4, q0 = rnd[i];
+      const u = Math.max(0, Math.min(1, g01 * 1.5 - q0 * 0.5)), m = u * u * (3 - 2 * u);
+      // sphere: turn it, then push the surface in and out with slow waves
+      const bx = ball[k3] * ca + ball[k3 + 2] * sa, by = ball[k3 + 1], bz = ball[k3 + 2] * ca - ball[k3] * sa;
+      const wave = Math.sin(bx * 3.1 + t * 0.7) * Math.cos(by * 3.7 - t * 0.5) + 0.5 * Math.sin(bz * 5.3 + by * 2.3 + t * 0.9);
+      const lift = breathe * (1 + wave * 0.11) * 3.4 / (3.4 - bz);
+      const near = (bz + 1) * 0.5;
+      const sx = c.x + bx * lift * R, sy = c.y - by * lift * R;
+      const tx = c.x + shape[k3] * R + Math.cos(t * (0.8 + q0) + i) * 1.8, ty = c.y - shape[k3 + 1] * R + Math.sin(t * (0.7 + q0) + i * 1.7) * 1.8;
+      const hx = sx + (tx - sx) * m, hy = sy + (ty - sy) * m;
+      const lit = Math.max(0, Math.min(1, wave * 0.5 + 0.45));
+      const ballSize = 0.8 + near * 0.9 + lit * 1.1, ballA = Math.min(1, (0.16 + 0.95 * near) * (0.42 + 0.7 * lit));
+      dots[k4 + 2] = ballSize + (1.1 + q0 * 1.1 - ballSize) * m;
+      dots[k4 + 3] = ballA + (0.5 + 0.35 * hotDot[i] + 0.15 * q0 - ballA) * m;
       let ax = (hx - px[i]) * 22, ay = (hy - py[i]) * 22;
       for (const it of hot) {
         const dx = it.x - px[i], dy = it.y - py[i], q = dx * dx + dy * dy;
-        if (q < 3600) { const f = 1 - q / 3600; ax += (-dy * 40 + dx * 26) * f; ay += (dx * 40 + dy * 26) * f; }
+        if (q < reach) { const f = 1 - q / reach; ax += (-dy * 40 + dx * 26) * f; ay += (dx * 40 + dy * 26) * f; }
       }
       const mx = px[i] - mouse.x, my = py[i] - mouse.y, mq = mx * mx + my * my;
       if (mq < 4900 && mq > 1) { const f = (1 - mq / 4900) * 2600 / Math.sqrt(mq); ax += mx * f; ay += my * f; }
@@ -151,10 +180,13 @@ function startStage(canvas, box, api, on, skin) {
     geo.ins.forEach(line); geo.outs.forEach(line);
     g.strokeStyle = accent; g.globalAlpha = 0.55; g.setLineDash([5, 6]); line(geo.gate); g.setLineDash([]); g.globalAlpha = 1;
 
-    g.fillStyle = "#e9ebee";
-    for (let i = 0; i < N; i++) if (i % 4) { const s = 1.2 + rnd[i] * 0.9; g.fillRect(px[i], py[i], s, s); }
-    g.fillStyle = accent;
-    for (let i = 0; i < N; i += 4) { const s = 1.6 + rnd[i] * 1.2; g.fillRect(px[i], py[i], s, s); }
+    if (dust) {
+      for (let i = 0; i < N; i++) { dots[i * 4] = px[i]; dots[i * 4 + 1] = py[i]; }
+      dust.draw(dots, W, H, dpr);
+    } else {
+      // no WebGL: a lighter 2D version, every third point
+      for (let i = 0; i < N; i += 3) { g.fillStyle = hotDot[i] ? accent : "#e9ebee"; const s = 1 + rnd[i] * 0.7; g.fillRect(px[i], py[i], s, s); }
+    }
 
     const font = getComputedStyle(box).getPropertyValue("--mono") || "monospace";
     g.font = `500 ${geo.tall ? 10 : 11}px ${font}`; g.textBaseline = "middle"; g.fillStyle = "#aeb3ba";
@@ -173,7 +205,7 @@ function startStage(canvas, box, api, on, skin) {
     }
   }
   function settle() {
-    for (let i = 0; i < N; i++) { px[i] = geo.c.x + shape[i * 3] * geo.R; py[i] = geo.c.y - shape[i * 3 + 1] * geo.R; }
+    for (let i = 0; i < N; i++) { px[i] = geo.c.x + shape[i * 3] * geo.R; py[i] = geo.c.y - shape[i * 3 + 1] * geo.R; dots[i * 4 + 2] = 1.1 + rnd[i] * 1.1; dots[i * 4 + 3] = 0.5 + 0.35 * hotDot[i] + 0.15 * rnd[i]; }
     draw();
   }
 
@@ -182,6 +214,8 @@ function startStage(canvas, box, api, on, skin) {
     W = canvas.clientWidth; H = canvas.clientHeight;
     if (!W || !H) return;
     canvas.width = W * dpr; canvas.height = H * dpr; layout();
+    dustCanvas.width = canvas.width; dustCanvas.height = canvas.height;
+    Object.assign(dustCanvas.style, { top: `${canvas.offsetTop}px`, left: `${canvas.offsetLeft}px`, width: `${W}px`, height: `${H}px` });
     if (first) {
       first = false;
       for (let i = 0; i < N; i++) { px[i] = reduce ? 0 : Math.random() * W; py[i] = reduce ? 0 : Math.random() * H; }
@@ -217,19 +251,19 @@ function startStage(canvas, box, api, on, skin) {
   return () => {
     pause(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", sync);
     canvas.removeEventListener("pointermove", move); canvas.removeEventListener("pointerleave", leave); canvas.removeEventListener("pointerdown", down);
-    window.removeEventListener("bm:recolor", recolor); api.current = null;
+    window.removeEventListener("bm:recolor", recolor); dust?.dispose(); api.current = null;
   };
 }
 
 export default function OpsStage() {
-  const canvas = useRef(null), box = useRef(null), api = useRef(null);
+  const canvas = useRef(null), dust = useRef(null), box = useRef(null), api = useRef(null);
   const { skin } = useSkin();
   const firstSkin = useRef(skin);
   const [handled, setHandled] = useState(0);
   const [ask, setAsk] = useState(null);
   const [note, setNote] = useState("");
 
-  useEffect(() => startStage(canvas.current, box.current, api, {
+  useEffect(() => startStage(canvas.current, dust.current, box.current, api, {
     handled: () => setHandled((n) => n + 1),
     ask: (i) => { setNote(""); setAsk(i); },
   }, firstSkin.current), []);
@@ -246,6 +280,7 @@ export default function OpsStage() {
 
   return (
     <div className="ops-stage" ref={box}>
+      <canvas ref={dust} className="ops-dust" aria-hidden="true" />
       <canvas ref={canvas} role="img" aria-label="Simulated run: work arrives from orders, quotes, invoices and support inboxes, an agent swarm handles it, and exceptions stop for a person." />
       <div className="ops-desk">
         <div className="ops-card" data-waiting={d ? "true" : "false"}>
