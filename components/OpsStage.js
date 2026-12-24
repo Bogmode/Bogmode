@@ -24,7 +24,8 @@ function startStage(canvas, dustCanvas, box, api, on, skin) {
   const small = matchMedia("(max-width: 820px)").matches;
   const N = small ? 3200 : 9000;
   const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
-  const frameGap = small ? 1000 / 20 : 0;
+  const frameGap = small ? 1000 / 60 : 0; // no point drawing 120 fps on a phone
+  let live = N; // points in play; drops if the device can't hold the frame rate
 
   let W = 0, H = 0, geo = null, accent = "#FF5A1F";
   let shape = sampleTotem(SKIN_TOTEM[skin] || "wolf", N, 2);
@@ -35,6 +36,11 @@ function startStage(canvas, dustCanvas, box, api, on, skin) {
     rnd[i] = Math.random(); hotDot[i] = Math.random() < 0.4 ? 1 : 0;
     const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), shell = 0.82 + 0.18 * Math.random();
     ball[i * 3] = Math.cos(golden * i) * r * shell; ball[i * 3 + 1] = y * shell; ball[i * 3 + 2] = Math.sin(golden * i) * r * shell;
+  }
+  // Shuffled, so thinning the swarm thins it evenly instead of cutting the bottom off the sphere.
+  for (let i = N - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    for (let k = 0; k < 3; k++) { const v = ball[i * 3 + k]; ball[i * 3 + k] = ball[j * 3 + k]; ball[j * 3 + k] = v; }
   }
   const dust = createDust(dustCanvas, hotDot);
 
@@ -48,6 +54,7 @@ function startStage(canvas, dustCanvas, box, api, on, skin) {
   };
 
   const readAccent = () => { accent = getComputedStyle(box).getPropertyValue("--accent").trim() || accent; dust?.color(accent); };
+  let monoFont = "monospace"; // read on resize: asking for computed style every frame is slow
 
   function layout() {
     const tall = W <= 1100; // same breakpoint as ops.css
@@ -109,8 +116,8 @@ function startStage(canvas, dustCanvas, box, api, on, skin) {
       if (it) { it.st = "back"; it.d = 0; it.ask = -1; }
       asking = false; nextAsk = t + 7;
     },
-    skin(s) { shape = sampleTotem(SKIN_TOTEM[s] || "wolf", N, 2); readAccent(); cycleStart = t - 1.8; scatter(0.5); if (reduce) settle(); },
-    recolor() { readAccent(); if (reduce) draw(); },
+    skin(s) { shape = sampleTotem(SKIN_TOTEM[s] || "wolf", N, 2); readAccent(); drawBoard(); cycleStart = t - 1.8; scatter(0.5); if (reduce) settle(); },
+    recolor() { readAccent(); drawBoard(); if (reduce) draw(); },
   };
 
   const mouse = { x: -999, y: -999 };
@@ -145,21 +152,24 @@ function startStage(canvas, dustCanvas, box, api, on, skin) {
     }
     const { c, R } = geo, damp = Math.exp(-dt * 4.2), g01 = gathered(), reach = geo.tall ? 1000 : 3600; // how far (px²) a work item pulls the swarm
     const ca = Math.cos(t * 0.16), sa = Math.sin(t * 0.16), breathe = 0.86 + Math.sin(t * 1.1) * 0.035;
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < live; i++) {
       const k3 = i * 3, k4 = i * 4, q0 = rnd[i];
       const u = Math.max(0, Math.min(1, g01 * 1.5 - q0 * 0.5)), m = u * u * (3 - 2 * u);
-      // sphere: turn it, then push the surface in and out with slow waves
-      const bx = ball[k3] * ca + ball[k3 + 2] * sa, by = ball[k3 + 1], bz = ball[k3 + 2] * ca - ball[k3] * sa;
-      const wave = Math.sin(bx * 3.1 + t * 0.7) * Math.cos(by * 3.7 - t * 0.5) + 0.5 * Math.sin(bz * 5.3 + by * 2.3 + t * 0.9);
-      const lift = breathe * (1 + wave * 0.11) * 3.4 / (3.4 - bz);
-      const near = (bz + 1) * 0.5;
-      const sx = c.x + bx * lift * R, sy = c.y - by * lift * R;
-      const tx = c.x + shape[k3] * R + Math.cos(t * (0.8 + q0) + i) * 1.8, ty = c.y - shape[k3 + 1] * R + Math.sin(t * (0.7 + q0) + i * 1.7) * 1.8;
-      const hx = sx + (tx - sx) * m, hy = sy + (ty - sy) * m;
-      const lit = Math.max(0, Math.min(1, wave * 0.5 + 0.45));
-      const ballSize = 0.8 + near * 0.9 + lit * 1.1, ballA = Math.min(1, (0.16 + 0.95 * near) * (0.42 + 0.7 * lit));
-      dots[k4 + 2] = ballSize + (1.1 + q0 * 1.1 - ballSize) * m;
-      dots[k4 + 3] = ballA + (0.5 + 0.35 * hotDot[i] + 0.15 * q0 - ballA) * m;
+      let hx = 0, hy = 0, size = 0, alpha = 0;
+      if (m < 1) {
+        // sphere: turn it, then push the surface in and out with slow waves
+        const bx = ball[k3] * ca + ball[k3 + 2] * sa, by = ball[k3 + 1], bz = ball[k3 + 2] * ca - ball[k3] * sa;
+        const wave = Math.sin(bx * 3.1 + t * 0.7) * Math.cos(by * 3.7 - t * 0.5) + 0.5 * Math.sin(bz * 5.3 + by * 2.3 + t * 0.9);
+        const lift = breathe * (1 + wave * 0.11) * 3.4 / (3.4 - bz), near = (bz + 1) * 0.5, lit = Math.max(0, Math.min(1, wave * 0.5 + 0.45)), w = 1 - m;
+        hx = (c.x + bx * lift * R) * w; hy = (c.y - by * lift * R) * w;
+        size = (0.8 + near * 0.9 + lit * 1.1) * w; alpha = Math.min(1, (0.16 + 0.95 * near) * (0.42 + 0.7 * lit)) * w;
+      }
+      if (m > 0) {
+        hx += (c.x + shape[k3] * R + Math.cos(t * (0.8 + q0) + i) * 1.8) * m;
+        hy += (c.y - shape[k3 + 1] * R + Math.sin(t * (0.7 + q0) + i * 1.7) * 1.8) * m;
+        size += (1.1 + q0 * 1.1) * m; alpha += (0.5 + 0.35 * hotDot[i] + 0.15 * q0) * m;
+      }
+      dots[k4 + 2] = size; dots[k4 + 3] = alpha;
       let ax = (hx - px[i]) * 22, ay = (hy - py[i]) * 22;
       for (const it of hot) {
         const dx = it.x - px[i], dy = it.y - py[i], q = dx * dx + dy * dy;
@@ -173,23 +183,14 @@ function startStage(canvas, dustCanvas, box, api, on, skin) {
   }
 
   function line(path) { g.beginPath(); path.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
-  function draw() {
+  // Lines and labels. With WebGL these are drawn once and left alone; everything that moves is on the other canvas.
+  function drawBoard() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     g.lineWidth = 1; g.strokeStyle = "rgba(255,255,255,.13)";
     geo.ins.forEach(line); geo.outs.forEach(line);
     g.strokeStyle = accent; g.globalAlpha = 0.55; g.setLineDash([5, 6]); line(geo.gate); g.setLineDash([]); g.globalAlpha = 1;
-
-    if (dust) {
-      for (let i = 0; i < N; i++) { dots[i * 4] = px[i]; dots[i * 4 + 1] = py[i]; }
-      dust.draw(dots, W, H, dpr);
-    } else {
-      // no WebGL: a lighter 2D version, every third point
-      for (let i = 0; i < N; i += 3) { g.fillStyle = hotDot[i] ? accent : "#e9ebee"; const s = 1 + rnd[i] * 0.7; g.fillRect(px[i], py[i], s, s); }
-    }
-
-    const font = getComputedStyle(box).getPropertyValue("--mono") || "monospace";
-    g.font = `500 ${geo.tall ? 10 : 11}px ${font}`; g.textBaseline = "middle"; g.fillStyle = "#aeb3ba";
+    g.font = `500 ${geo.tall ? 10 : 11}px ${monoFont}`; g.textBaseline = "middle"; g.fillStyle = "#aeb3ba";
     INBOXES.forEach((n, i) => {
       const [x, y] = geo.ins[i].pts[0];
       if (geo.tall) { g.textAlign = "center"; g.fillText(n, x, y - 14); } else { g.textAlign = "left"; g.fillText(n, geo.left, y); }
@@ -198,10 +199,24 @@ function startStage(canvas, dustCanvas, box, api, on, skin) {
       const p = geo.outs[i].pts, [x, y] = p[p.length - 1];
       if (geo.tall) { g.textAlign = "center"; g.fillText(n.split(" ")[0], x, y + 16); } else { g.textAlign = "left"; g.fillText(n, x + 12, y); }
     });
+  }
+  function draw() {
     for (const it of items) {
-      const done = it.st === "out" || it.st === "back", s = it.st === "held" ? 13 : 9;
-      if (done || it.ask >= 0 && it.st !== "in") { g.fillStyle = accent; g.fillRect(it.x - s / 2, it.y - s / 2, s, s); }
-      else { g.fillStyle = "#111214"; g.fillRect(it.x - s / 2, it.y - s / 2, s, s); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.strokeRect(it.x - s / 2, it.y - s / 2, s, s); }
+      it.open = !(it.st === "out" || it.st === "back" || (it.ask >= 0 && it.st !== "in"));
+      it.size = (it.st === "held" ? 13 : 9) + (it.open ? 1.5 : 0);
+    }
+    if (dust) {
+      for (let i = 0; i < live; i++) { dots[i * 4] = px[i]; dots[i * 4 + 1] = py[i]; }
+      dust.draw(dots, W, H, dpr, live, items);
+      return;
+    }
+    // no WebGL: a lighter 2D version, every third point
+    drawBoard();
+    for (let i = 0; i < live; i += 3) { g.fillStyle = hotDot[i] ? accent : "#e9ebee"; const s = 1 + rnd[i] * 0.7; g.fillRect(px[i], py[i], s, s); }
+    for (const it of items) {
+      const s = it.size;
+      g.fillStyle = it.open ? "#fff" : accent; g.fillRect(it.x - s / 2, it.y - s / 2, s, s);
+      if (it.open) { g.fillStyle = "#111214"; g.fillRect(it.x - s / 2 + 1.5, it.y - s / 2 + 1.5, s - 3, s - 3); }
     }
   }
   function settle() {
@@ -213,6 +228,7 @@ function startStage(canvas, dustCanvas, box, api, on, skin) {
   function resize() {
     W = canvas.clientWidth; H = canvas.clientHeight;
     if (!W || !H) return;
+    monoFont = getComputedStyle(box).getPropertyValue("--mono") || "monospace";
     canvas.width = W * dpr; canvas.height = H * dpr; layout();
     dustCanvas.width = canvas.width; dustCanvas.height = canvas.height;
     Object.assign(dustCanvas.style, { top: `${canvas.offsetTop}px`, left: `${canvas.offsetLeft}px`, width: `${W}px`, height: `${H}px` });
@@ -224,21 +240,33 @@ function startStage(canvas, dustCanvas, box, api, on, skin) {
         const [x, y] = at(geo.gate, geo.gate.len); items.push({ st: "held", ask: 0, d: 0, x, y }); on.ask(0);
       }
     }
+    drawBoard();
     if (reduce) settle(); else draw();
+  }
+
+  // Every 45 frames: if they came in slower than ~50 fps, or our own work ate over 7 ms each, drop a quarter of the points.
+  let seen = 0, gapSum = 0, workSum = 0, warm = 0;
+  function pace(gap, work) {
+    if (gap > 120 || ++warm < 60) return; // page still loading, or a one-off hitch
+    seen++; gapSum += gap; workSum += work;
+    if (seen < 45) return;
+    if ((gapSum / seen > 20 || workSum / seen > 7) && live > N * 0.4) live = Math.max(N * 0.4, live * 0.75) | 0;
+    seen = gapSum = workSum = 0;
   }
 
   let raf = 0, running = false, last = 0;
   const tick = (now) => {
     raf = requestAnimationFrame(tick);
     if (frameGap && now - last < frameGap - 2) return;
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    step(dt); draw();
+    const gap = now - last, dt = Math.min(gap / 1000, 0.05), began = performance.now(); last = now;
+    step(dt); draw(); pace(gap, performance.now() - began);
   };
   const play = () => { if (running || reduce) return; running = true; last = performance.now(); raf = requestAnimationFrame(tick); };
   const pause = () => { running = false; cancelAnimationFrame(raf); };
   let visible = false;
   const sync = () => (visible && !document.hidden ? play() : pause());
   readAccent();
+  document.fonts?.ready.then(() => { if (api.current && geo) drawBoard(); }); // labels were drawn before the mono font arrived
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }); io.observe(canvas);
   document.addEventListener("visibilitychange", sync);
@@ -280,8 +308,8 @@ export default function OpsStage() {
 
   return (
     <div className="ops-stage" ref={box}>
-      <canvas ref={dust} className="ops-dust" aria-hidden="true" />
       <canvas ref={canvas} role="img" aria-label="Simulated run: work arrives from orders, quotes, invoices and support inboxes, an agent swarm handles it, and exceptions stop for a person." />
+      <canvas ref={dust} className="ops-dust" aria-hidden="true" />
       <div className="ops-desk">
         <div className="ops-card" data-waiting={d ? "true" : "false"}>
           <p className="ops-card-head">{d ? <>NEEDS YOU <span>{INBOXES[d.from]}</span></> : "NOTHING WAITING ON YOU"}</p>
