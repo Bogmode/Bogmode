@@ -236,7 +236,17 @@ export default config({
           label: "Card art",
           description: "Identity art shown on the list and as the post banner. A project slug (e.g. drone-sim) or a news art key (provensky, game-layer). Leave empty for none.",
         }),
-        body: fields.markdoc({ label: "Update" }),
+        cover: fields.image({
+          label: "Cover image",
+          description: "Shown on the news list, at the top of the post and when the link is shared. Wins over card art. 1200 × 630 or larger.",
+          directory: "public/images/news",
+          publicPath: "/images/news/",
+        }),
+        coverAlt: fields.text({ label: "Cover image description" }),
+        body: fields.markdoc({
+          label: "Update",
+          options: { image: { directory: "public/images/news", publicPath: "/images/news/" } },
+        }),
       },
     }),
     playground: collection({
