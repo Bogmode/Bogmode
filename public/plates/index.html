@@ -1059,20 +1059,21 @@ function setOrb(e){const p=V(...e.cam.p),t=V(...e.cam.t),d=p.clone().sub(t).norm
 function fitDist(c,e){const tv_=Math.tan(c.fov*Math.PI/360)*.9,th_=tv_*c.aspect,w=V(Math.cos(orb.el)*Math.sin(orb.az),Math.sin(orb.el),Math.cos(orb.el)*Math.cos(orb.az)),u=V(0,1,0).cross(w).normalize(),v=w.clone().cross(u),b=e.box;let D=0;
  for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){const q=V(x,y,z).sub(orb.t),zz=q.dot(w);D=Math.max(D,zz+Math.abs(q.dot(u))/th_,zz+Math.abs(q.dot(v))/tv_)}return D}
 function place(c=cam,e=E[cur],intro=1){if(!orb.D||orb.Da!==c.aspect||orb.De!==e){orb.D=fitDist(c,e);orb.Da=c.aspect;orb.De=e}const r=orb.D*orb.z*intro;c.position.set(orb.t.x+r*Math.cos(orb.el)*Math.sin(orb.az),orb.t.y+r*Math.sin(orb.el),orb.t.z+r*Math.cos(orb.el)*Math.cos(orb.az));c.lookAt(orb.t)}
-let cur=0,time=0,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,labels=[],lastS='',lastK=-1,showL=innerWidth>=600;
+let cur=0,time=0,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,labels=[],lastS='',lastK=-1,hud=null,showL=innerWidth>=600;
 const svgNS='http://www.w3.org/2000/svg';
 function show(i,push=true){cur=(i+E.length)%E.length;const e=E[cur];time=0;setOrb(e);cv.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>cv.style.opacity=1));
  $('pn').textContent=`${e.n} / ${E.length}`;$('sec').textContent=e.sec;$('tt').textContent=e.title;$('lede').textContent=e.lede;
  $('bd').innerHTML=e.body.map(p=>`<p>${p}</p>`).join('');$('key').innerHTML='<span>Key idea</span>';$('key').append(e.key);$('ref').textContent=e.ref+' · original drawing';
- const sp=$('steps');sp.innerHTML=(e.steps||[]).map((s,j)=>`<li>${s}</li>`).join('');sp.hidden=!e.steps;
+ const sp=$('steps');sp.innerHTML=(e.steps||[]).map((s,j)=>`<li>${s}</li>`).join('');sp.hidden=!e.steps;hud=null;
  lb.innerHTML='';const svg=document.createElementNS(svgNS,'svg');lb.appendChild(svg);
  labels=e.api.labels.map(([txt,o,al])=>{const d=document.createElement('div');d.className='lb';d.textContent=txt;const dt=document.createElement('i');dt.className='dt';const ln=document.createElementNS(svgNS,'line');svg.appendChild(ln);lb.append(dt,d);return{d,dt,ln,o,l:!!al,w:0,h:0}});
  document.querySelectorAll('.card').forEach((c,j)=>{c.setAttribute('aria-current',j===cur);if(j===cur&&c.parentNode.scrollWidth>c.parentNode.clientWidth)c.parentNode.scrollTo({left:c.offsetLeft-c.parentNode.offsetLeft-8,behavior:'smooth'})});if(push&&location.hash!=='#'+e.id){try{history.replaceState(null,'','#'+e.id)}catch(_){try{location.hash=e.id}catch(__){}}}lastS='';lastK=-1;frame(0)}
 const tv=V(0,0,0);
-function frame(dt){const e=E[cur];let s=e.api.update(time,dt),k=-1;if(Array.isArray(s))[s,k]=s;if(s!==lastS){$('st').textContent=s;lastS=s}
+function frame(dt){const e=E[cur];let s=e.api.update(time,dt),k=-1;if(Array.isArray(s))[s,k]=s;if(s!==lastS){$('st').textContent=s;lastS=s;hud=null}
  if(k!==lastK){[...$('steps').children].forEach((li,j)=>li.classList.toggle('on',j===k));lastK=k}
  const ik=clamp((performance.now()-orb.a0)/900,0,1);place(cam,e,1+.16*(1-ease(ik)));R.render(e.scene,cam);
- if(!showL)return;const W=stage.clientWidth,H=stage.clientHeight,placed=[];
+ if(!showL)return;const W=stage.clientWidth,H=stage.clientHeight;
+ if(!hud){const h=document.querySelector('.hud');hud={x:h.offsetLeft,y:h.offsetTop,w:h.offsetWidth,h:h.offsetHeight}}const placed=[hud]; // labels keep clear of the caption box
  const L=labels.map(l=>{if(l.o.isVector3)tv.copy(l.o);else l.o.getWorldPosition(tv);tv.project(cam);if(!l.w){l.w=l.d.offsetWidth;l.h=l.d.offsetHeight}return{l,x:(tv.x+1)/2*W,y:(1-tv.y)/2*H,vis:tv.z<1&&Math.abs(tv.x)<1.02&&Math.abs(tv.y)<1.02}}).sort((a,b)=>a.y-b.y);
  for(const q of L){const l=q.l;for(const el of [l.d,l.dt,l.ln])el.style.display=q.vis?'':'none';if(!q.vis)continue;
   let left=l.l?true:q.x+18+l.w>W-12;if(!l.l&&left&&q.x-18-l.w<12)left=false;let bx=left?q.x-18-l.w:q.x+18,by=q.y-l.h-8;bx=clamp(bx,12,W-l.w-12);
@@ -1080,7 +1081,7 @@ function frame(dt){const e=E[cur];let s=e.api.update(time,dt),k=-1;if(Array.isAr
   by=clamp(by,10,H-l.h-10);placed.push({x:bx,y:by,w:l.w,h:l.h});
   l.d.style.transform=`translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;l.dt.style.transform=`translate(${(q.x-4).toFixed(1)}px,${(q.y-4).toFixed(1)}px)`;
   const ex=left?bx+l.w:bx,ey=by+l.h/2;l.ln.setAttribute('x1',q.x.toFixed(1));l.ln.setAttribute('y1',q.y.toFixed(1));l.ln.setAttribute('x2',ex.toFixed(1));l.ln.setAttribute('y2',ey.toFixed(1))}}
-const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();labels.forEach(l=>l.w=0);frame(0)});ro.observe(stage);
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();labels.forEach(l=>l.w=0);hud=null;frame(0)});ro.observe(stage);
 let visible=true,dirty=true,acc=0,lt=performance.now();new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)dirty=true},{threshold:.02}).observe(stage);document.addEventListener('visibilitychange',()=>{lt=performance.now();dirty=true});
 function loop(n){requestAnimationFrame(loop);const raw=Math.max(0,Math.min(.05,(n-lt)/1000));lt=n;if(!visible||document.hidden)return;acc+=raw;if(MOB&&acc<1/20)return;const dt=Math.min(.05,acc);acc=0;const anim=performance.now()-orb.a0<1000;
  if(playing){time+=dt*speed;frame(dt*speed)}else if(dirty||drag||anim){frame(0);dirty=false}}
