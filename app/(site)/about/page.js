@@ -2,6 +2,7 @@ import Link from "next/link";
 import Crosshair from "@/components/Crosshair";
 import Rise from "@/components/Rise";
 import Scramble from "@/components/Scramble";
+import TotemSwarm from "@/components/TotemSwarm";
 import PlayerCard from "@/components/game/PlayerCard";
 import { getSite } from "@/lib/content";
 
@@ -48,6 +49,7 @@ export default async function AboutPage() {
           <PlayerCard portrait={site.portrait} />
         </Rise>
       </div>
+      <TotemSwarm />
     </section>
   );
 }
