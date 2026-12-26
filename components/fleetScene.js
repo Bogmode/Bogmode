@@ -5,8 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // Homepage story: one operator, one fleet. Scroll drives p from 0 (hero) to 4 (agent cards).
 // Renders only while on screen; browsers stop the loop in background tabs. Reduced motion jumps between still frames.
 export default function startFleet(story, stage, canvas) {
-let gl; try { gl = new T.WebGLRenderer({ canvas, antialias: true }); } catch (e) { return () => {}; }
-story.dataset.live = "true";
+let gl; try { gl = new T.WebGLRenderer({ canvas, antialias: true }); } catch (e) { story.dataset.off = "true"; return () => {}; }
 const off = new AbortController(), on_ = { signal: off.signal };
 gsap.registerPlugin(ScrollTrigger);
 
@@ -128,6 +127,6 @@ function frame(ms) {
 }
 const io = new IntersectionObserver(e => { seen = e[0].isIntersecting; dirty = true; }); io.observe(stage);
 gl.setAnimationLoop(frame);
-return () => { off.abort(); gl.setAnimationLoop(null); ro.disconnect(); io.disconnect(); tl.scrollTrigger?.kill(); tl.kill(); delete story.dataset.live;
+return () => { off.abort(); gl.setAnimationLoop(null); ro.disconnect(); io.disconnect(); tl.scrollTrigger?.kill(); tl.kill();
   scene.traverse((o) => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); gl.dispose(); };
 }

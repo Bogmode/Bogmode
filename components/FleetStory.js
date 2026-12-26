@@ -9,16 +9,18 @@ const STOPS = [
   ["Same job. Different fleet.", "AI agents. One of them needs you."],
 ];
 
-// The 3D loads after the page is readable. Without it the words stack up as a normal section.
+// The 3D loads after the page is readable, over a still of its first frame. If it can't run (no WebGL, no JS, failed load)
+// the story turns into a normal section with the four lines side by side.
 export default function FleetStory({ headline, lede }) {
   const story = useRef(null), stage = useRef(null), canvas = useRef(null);
   useEffect(() => {
     let stop = null, gone = false;
-    import("./fleetScene").then((m) => { if (!gone) stop = m.default(story.current, stage.current, canvas.current); }).catch(() => {});
+    import("./fleetScene").then((m) => { if (!gone) stop = m.default(story.current, stage.current, canvas.current); }).catch(() => { if (!gone && story.current) story.current.dataset.off = "true"; });
     return () => { gone = true; stop?.(); };
   }, []);
   return (
     <div className="fleet" ref={story}>
+      <noscript><style>{`.bm .fleet{height:auto!important}.bm .fleet .fleet-stage{position:relative!important;height:auto!important;background-image:none!important}.bm .fleet .fleet-cap{position:static!important;transform:none!important;width:auto!important;opacity:1!important;visibility:visible!important}`}</style></noscript>
       <div className="fleet-stage" ref={stage}>
         <canvas ref={canvas} aria-hidden="true" />
         <header className="fleet-hero bp-host">

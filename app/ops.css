@@ -280,7 +280,10 @@
 .bm .fleet, .bm .home-agents, .bm .home-sprint { width: 100vw; margin-left: calc(50% - 50vw); }
 .bm .fleet-in { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 0 28px; }
 .bm .fleet { position: relative; color: #fff; }
-.bm .fleet-stage { position: relative; overflow: hidden; background: #0f1113 url("/images/fleet-poster.jpg") center bottom / cover; }
+.bm .fleet-stage { position: relative; overflow: hidden; background: #0f1113 url("/images/fleet-poster.jpg") center / cover; }
+.bm .fleet[data-off] .fleet-stage { background-image: none; }
+.bm .fleet[data-off] canvas { display: none; }
+@media (min-width: 821px) { .bm .fleet[data-off] .fleet-stage { display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: 56px; } .bm .fleet[data-off] .fleet-hero { grid-column: 1 / -1; margin-bottom: 40px; } .bm .fleet[data-off] .fleet-cap h2 { font-size: 26px; } }
 .bm .fleet-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .bm .fleet-hero { position: relative; z-index: 2; overflow: hidden; color: var(--ink); background-color: var(--paper); padding: clamp(40px, 7vh, 84px) 0 clamp(52px, 8vh, 84px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), 64% calc(100% - 28px), calc(64% - 28px) 100%, 0 100%);
   --g1: color-mix(in srgb, var(--accent-text) 11%, transparent); --g2: color-mix(in srgb, var(--accent-text) 4.5%, transparent);
@@ -289,9 +292,9 @@
 .bm .fleet-hero h1 { margin: 0; font-size: clamp(40px, 6.4vw, 92px); font-weight: 700; line-height: 1.02; letter-spacing: -.04em; } .bm .fleet-hero h1 span { display: block; white-space: nowrap; }
 .bm .fleet-hero .lede { margin: 0 0 18px; font-size: 18px; max-width: 34ch; }
 .bm .fleet-cap { position: relative; z-index: 2; padding: 28px; } .bm .fleet-cap h2 { margin: 0; font-size: clamp(30px, 3.8vw, 48px); font-weight: 700; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; } .bm .fleet-cap p { margin: 12px 0 0; font-size: 18px; color: #d5d8db; }
-.bm .fleet[data-live] { height: 560vh; }
-.bm .fleet[data-live] .fleet-stage { position: sticky; top: 62px; height: calc(100vh - 62px); height: calc(100svh - 62px); background-image: none; }
-.bm .fleet[data-live] .fleet-cap { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: min(40%, 500px); padding: 32px 28px; padding-left: max(28px, calc(50vw - 632px)); width: max(420px, calc(50vw - 200px)); background: #0f1113; opacity: 0; visibility: hidden; }
+.bm .fleet:not([data-off]) { height: 560vh; }
+.bm .fleet:not([data-off]) .fleet-stage { position: sticky; top: 62px; height: calc(100vh - 62px); height: calc(100svh - 62px); }
+.bm .fleet:not([data-off]) .fleet-cap { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: min(40%, 500px); padding: 32px 28px; padding-left: max(28px, calc(50vw - 632px)); width: max(420px, calc(50vw - 200px)); background: #0f1113; opacity: 0; visibility: hidden; }
 .bm .split-head { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px 56px; align-items: end; } .bm .split-head p { margin: 0 0 18px; max-width: 34ch; font-size: 17px; line-height: 1.55; }
 .bm :is(.split-head, .home-agents, .home-sprint) h2 { margin: 0; font-size: clamp(28px, 3.6vw, 50px); font-weight: 700; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
 .bm .home-shot { position: relative; display: block; overflow: hidden; margin-top: 40px; height: clamp(280px, 48vw, 640px); background: #111214; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%); }
@@ -312,8 +315,13 @@
   .bm .fleet-in { padding: 0 18px; }
   .bm .fleet-hero .fleet-in, .bm .split-head, .bm .home-agents .fleet-in, .bm .home-sprint .fleet-in { grid-template-columns: minmax(0, 1fr); }
   .bm .fleet-hero .fleet-in { gap: 16px; } .bm .fleet-hero h1 { font-size: clamp(38px, 11.6vw, 56px); } .bm .fleet-hero .lede { margin-bottom: 12px; }
-  .bm .fleet[data-live] .fleet-stage { top: 95px; height: calc(100svh - 95px); }
-  .bm .fleet[data-live] .fleet-cap { top: auto; bottom: 0; transform: none; width: 100%; padding: 0 18px 32px; background: none; }
+  .bm .fleet:not([data-off]) .fleet-stage { top: 95px; height: calc(100svh - 95px); }
+  .bm .fleet:not([data-off]) .fleet-cap { top: auto; bottom: 0; transform: none; width: 100%; padding: 0 18px 32px; background: none; }
   .bm .alive-rows li { grid-template-columns: 112px 1fr; padding: 0 16px; } .bm .alive-rows .alive-line { font-size: 15px; }
 }
 .bm { overflow-x: clip; }
+
+/* No WebGL: the dark stage stays, with the animal as a line drawing instead of particles */
+.bm .totem-swarm > .totem-mark { display: none; }
+.bm .totem-swarm[data-off] { display: grid; place-items: center; } .bm .totem-swarm[data-off] canvas { display: none; }
+.bm .totem-swarm[data-off] > .totem-mark { display: block; height: 62%; width: auto; } .bm .totem-swarm[data-off] polygon { stroke-width: 1; }
