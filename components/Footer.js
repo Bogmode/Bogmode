@@ -15,12 +15,10 @@ export default function Footer({ site }) {
           {contact.email && <a href={`mailto:${contact.email}`}>Email</a>}
           {SPRINT_LIVE && <Link href="/sprint">Agent Setup Sprint</Link>}
           <Link href="/contact">Contact</Link>
-          <Link href="/playground">Playground</Link>
-          <Link href="/feeds">Feeds</Link>
           <Link href="/privacy">Privacy & cookies</Link>
           <Link href="/terms">Site terms</Link>
         </div>
-        <div className="signoff"><GlitchMark /> · bogmode.ca — built by hand</div>
+        <div className="signoff"><GlitchMark /> · built by hand</div>
       </div>
     </footer>
   );

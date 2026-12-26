@@ -1,73 +1,66 @@
+import Image from "next/image";
 import Link from "next/link";
-import OpsStage from "@/components/OpsStage";
-import BuildWall from "@/components/BuildWall";
-import NewsList from "@/components/NewsList";
-import TotemMark from "@/components/TotemMark";
+import Alive from "@/components/Alive";
+import Blueprint, { Note } from "@/components/Blueprint";
+import FleetStory from "@/components/FleetStory";
+import { AGENT_JOBS } from "@/lib/agentJobs";
 import { SPRINT_LIVE } from "@/lib/flags.mjs";
-import { getSite, getProjects, getNews, getDivisions } from "@/lib/content";
+import { getSite } from "@/lib/content";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
-  const [site, projects, news, divisions] = await Promise.all([getSite(), getProjects(), getNews(), getDivisions()]);
-
+  const site = await getSite();
   return (
     <>
-      <header className="ops-hero">
-        <div className="ops-hero-copy">
-          <h1>{site.headline}</h1>
+      <FleetStory headline={site.headline} lede={site.lede} />
+
+      <section className="home-game bp-host" id="work">
+        <Blueprint kind="field" className="at-wide" />
+        <div className="split-head">
+          <h2>Drone Shepherd</h2>
+          <div><p>The drones herd the flock. You shepherd the drones.</p><Link href="/drone-shepherd" className="action primary">SEE THE GAME</Link></div>
+        </div>
+        <Link href="/drone-shepherd" className="home-shot">
+          <Image src="/images/news/drone-shepherd-is-coming/cover.webp" alt="Two drones over a flock of sheep at sunset, with a red barn in the distance" fill data-parallax="-0.05" sizes="(max-width: 1320px) 100vw, 1264px" />
+          <Note className="light">you run these.</Note>
+        </Link>
+      </section>
+
+      <section className="home-agents">
+        <div className="fleet-in">
           <div>
-            <p className="lede">{site.lede}</p>
-            <div className="hero-actions">
-              <Link href="#work" className="action primary">SEE THE WORK</Link>
-              {SPRINT_LIVE ? <Link href="/sprint" className="action secondary">AGENT SETUP SPRINT</Link> : <Link href="/contact" className="action secondary">SEND A NOTE</Link>}
+            <h2>See every agent. Step in when it matters.</h2>
+            <p>One window for every AI agent on your Mac.</p>
+            <Link href="/agents" className="action primary">SEE THE APP</Link>
+          </div>
+          <Alive areas={AGENT_JOBS} panel />
+        </div>
+      </section>
+
+      {SPRINT_LIVE && (
+        <section className="home-sprint">
+          <div className="fleet-in">
+            <div>
+              <h2>One workflow. Two weeks. One fixed price.</h2>
+              <p>I set up an agent in your business. You decide the exceptions.</p>
+              <Link href="/sprint" className="action primary">HOW THE SPRINT WORKS</Link>
+              <Note className="ink" tilt={-2}>i take one at a time.</Note>
+            </div>
+            <div>
+              <div className="week"><h3>Week one</h3><p>Map it. Build it on the tools you already use.</p></div>
+              <div className="week"><h3>Week two</h3><p>Run it next to your team. Fix it. Hand it over.</p></div>
             </div>
           </div>
-        </div>
-        <OpsStage />
-      </header>
-
-      <section id="work">
-        <div className="big-head">
-          <h2>Built because I wanted it to exist.</h2>
-          <p>Simulators, explorers and toys from my own workshop. Open any of them. <Link href="/systems">All work</Link></p>
-        </div>
-        <BuildWall projects={projects} />
-      </section>
-
-      {SPRINT_LIVE && <section className="sprint-band">
-        <div className="sprint-band-in">
-          <h2>One workflow. Two weeks. One fixed price.</h2>
-          <div>
-            <p>The Agent Setup Sprint takes one repeating process off your team and leaves you with an agent that flags what needs a person.</p>
-            <Link href="/sprint" className="action primary">HOW THE SPRINT WORKS</Link>
-          </div>
-        </div>
-      </section>}
-
-      <section id="divisions">
-        <div className="big-head"><h2>One studio, five divisions.</h2></div>
-        <div className="division-strip">
-          {divisions.map((d) => (
-            <Link key={d.slug} href={`/divisions/${d.slug}`} className="panel division-tile">
-              <TotemMark totem={d.totem} size={56} />
-              <strong>{d.name}</strong>
-              <span className="division-tag">{d.tagline}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {news.length > 0 && (
-        <section id="news">
-          <div className="big-head"><h2>Latest from the workshop.</h2><p><Link href="/news">All news</Link></p></div>
-          <NewsList posts={news.slice(0, 3)} />
         </section>
       )}
 
-      <section className="home-personal">
-        <div><h2>Everything, all at once.</h2><p>Business and technology. Cameras and communities. One thread runs through all of it: I like making things happen.</p><Link href="/about" className="tag-link">MEET BOGDAN</Link></div>
-        <div className="home-invitation"><h3>Have something in mind?</h3><p>A workflow that eats your week, or an idea you want to exist. Send a note and I will reply personally.</p><Link href="/contact" className="action secondary">SEND A NOTE</Link></div>
+      <section className="home-end bp-host">
+        <Blueprint kind="drone" className="at-right" />
+        <div className="split-head">
+          <h2>I'm Bogdan. I build this in Winnipeg.</h2>
+          <div><p>Got an idea or a problem? I reply to everything.</p><Link href="/contact" className="action primary">SEND A NOTE</Link></div>
+        </div>
       </section>
     </>
   );

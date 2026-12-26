@@ -1,7 +1,7 @@
 {
-  "headline": "I build agents that run real operations.",
+  "headline": "One person. A whole fleet.",
   "subhead": "",
-  "lede": "Inboxes, quotes, orders, records. The agent handles the checks and flags the exceptions. You only get involved when something needs a decision.",
+  "lede": "I make a game about running drones and an app for running AI agents.",
   "telemetry": [
     {
       "k": "FOCUS",
@@ -17,10 +17,9 @@
     }
   ],
   "about": [
-    "I build the things I'd want to stumble on online: drone simulators, science toys, data machines and small worlds you can poke at.",
-    "By day I work in B2B marketing. By night it's БОГMODE: five divisions, five totems, too many tabs open.",
-    "I fly GPS and FPV drones, train Muay Thai, and think in English, Ukrainian and Russian, sometimes in the same sentence.",
-    "Got an idea that needs building, a drone problem, or just want to trade notes? Come say hi. I reply to everything."
+    "I like systems that run on their own and call you when it matters. Right now I'm building two: a game about drones and an app for AI agents.",
+    "By day I work in B2B marketing. I fly drones, train Muay Thai, and think in English, Ukrainian and Russian.",
+    "Got an idea or a problem? I reply to everything."
   ],
   "portrait": "/photos/bogdan-studio.jpg",
   "workshop": "/photos/bogdan-muay-thai.jpeg",

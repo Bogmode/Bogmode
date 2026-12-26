@@ -13,7 +13,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 **What this is:** БОГMODE, Bogdan Tkachuk's studio site. Next.js (app router) + Keystatic (content in `content/`) + three.js, deployed on Vercel from `main`.
 
 **Look & feel — keep it coherent**
-- Five skins (`components/SkinProvider.js`, CSS `.bm[data-skin=…]` in `app/globals.css`): asiimov, vulcan, manticore, donatello, mono. Each has a totem animal (`components/totems.js`) and a division (`content/divisions/`).
+- Six skins (`components/SkinProvider.js`, CSS `.bm[data-skin=…]` in `app/globals.css`): asiimov, verdant, vulcan, manticore, donatello, mono. A skin changes the accent and the totem animal (`components/totems.js`), never the base. Drone Shepherd is verdant, Agents and Sprint are vulcan.
+- Blueprint drawings (`Blueprint`) are background texture behind real content, never their own section. Handwriting (`Note`) points at real things, sparingly.
+- Body copy is Geologica 300 and short. Leave space empty.
 - Zero border-radius, mono labels in caps, crosshair/corner-bracket motifs, faint grid, film grain.
 - The wordmark is always `<GlitchMark />` (БОГMODE ⇄ GODMODE melt). Never hard-code "БОГMODE" as plain text in UI.
 - Colours come from CSS variables (`--paper --panel --ink --muted --line --accent --accent-ink --glow`). No hard-coded colours in components except inside dark overlays.
@@ -30,5 +32,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 **Workflow**
 - Branch from `main`, open a PR, include desktop + mobile screenshots for any visual change.
-- Check: `npm run build` passes; no console errors on `/`, `/systems`, `/divisions/swarm`, `/work/drone-sim`, `/news`.
+- Check: `npm run build` passes; no console errors on `/`, `/drone-shepherd`, `/agents`, `/sprint`, `/about`, `/contact`.
 - Log notable changes in `docs/devlog/` (Logseq outline format).

@@ -2,6 +2,8 @@ import Link from "next/link";
 import Crosshair from "@/components/Crosshair";
 import Rise from "@/components/Rise";
 import Scramble from "@/components/Scramble";
+import Blueprint, { Note } from "@/components/Blueprint";
+import TotemSwarm from "@/components/TotemSwarm";
 import PlayerCard from "@/components/game/PlayerCard";
 import { getSite } from "@/lib/content";
 
@@ -15,7 +17,8 @@ export default async function AboutPage() {
   const site = await getSite();
   const email = site.contact?.email;
   return (
-    <section className="about-v2">
+    <section className="about-v2 bp-host">
+      <Blueprint kind="wolf" className="at-left" />
       <Rise mode="mount">
         <div className="sec-head">
           <span className="xh"><Crosshair size={16} /></span>
@@ -45,9 +48,11 @@ export default async function AboutPage() {
           </Rise>
         </div>
         <Rise mode="mount" delay={160}>
+          <p className="photo-note"><Note arrow="down" tilt={-4}>me.</Note></p>
           <PlayerCard portrait={site.portrait} />
         </Rise>
       </div>
+      <TotemSwarm />
     </section>
   );
 }

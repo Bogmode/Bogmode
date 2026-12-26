@@ -4,27 +4,27 @@ import "@fontsource-variable/geologica/full.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./ops.css";
 
-const DESCRIPTION = "Bogdan Tkachuk builds agents that run real operations: inboxes, quotes, orders and records, with a person on the exceptions. Based in Winnipeg. Also home to БОГMODE drones, 3D worlds and interactive science.";
+const DESCRIPTION = "Drone Shepherd, a game about running drones. Agents, an app for running AI agents. Built by Bogdan Tkachuk in Winnipeg.";
 
 export const metadata = {
   metadataBase: new URL("https://bogmode.ca"),
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION || "zT3WEs0CmnA5zPx7wuHpFaxDqGlPm0pPnIcOcyntrb8" },
-  title: "БОГMODE — agents that run real operations",
+  title: "БОГMODE · One person. A whole fleet.",
   description: DESCRIPTION,
   applicationName: "БОГMODE",
   authors: [{ name: "Bogdan Tkachuk", url: "https://bogmode.ca" }],
   creator: "Bogdan Tkachuk",
-  keywords: ["БОГMODE", "bogmode", "Bogdan Tkachuk", "Winnipeg", "AI agents", "workflow automation", "drone simulator", "multi-drone mission planning", "three.js", "Godot", "interactive science", "data tools", "portfolio"],
+  keywords: ["БОГMODE", "bogmode", "Bogdan Tkachuk", "Winnipeg", "Drone Shepherd", "drone game", "AI agents", "workflow automation"],
   openGraph: {
     type: "website",
     url: "https://bogmode.ca",
     siteName: "БОГMODE",
-    title: "БОГMODE — agents that run real operations",
+    title: "БОГMODE · One person. A whole fleet.",
     description: DESCRIPTION,
     locale: "en_CA",
-    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "БОГMODE. I build agents that run real operations." }],
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "БОГMODE. One person. A whole fleet." }],
   },
-  twitter: { card: "summary_large_image", title: "БОГMODE — agents that run real operations", description: DESCRIPTION, images: ["/opengraph-image.png"] },
+  twitter: { card: "summary_large_image", title: "БОГMODE · One person. A whole fleet.", description: DESCRIPTION, images: ["/opengraph-image.png"] },
   robots: { index: true, follow: true },
 };
 
