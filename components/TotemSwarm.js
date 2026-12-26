@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSkin } from "./SkinProvider";
+import TotemMark from "./TotemMark";
 import { SKIN_TOTEM, sampleTotem } from "./totems";
 import { createDust } from "./dust";
 
@@ -120,5 +121,5 @@ export default function TotemSwarm({ tour = false }) {
     const id = requestAnimationFrame(() => api.current?.(skin));
     return () => cancelAnimationFrame(id);
   }, [skin]);
-  return <div className="totem-swarm" ref={box} aria-hidden="true"><canvas ref={canvas} />{tour && <span className="swarm-name" style={{ opacity: name ? 1 : 0 }}>{name}</span>}</div>;
+  return <div className="totem-swarm" ref={box} aria-hidden="true"><canvas ref={canvas} /><TotemMark totem={SKIN_TOTEM[skin]} size={260} />{tour && <span className="swarm-name" style={{ opacity: name ? 1 : 0 }}>{name}</span>}</div>;
 }
