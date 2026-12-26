@@ -75,7 +75,8 @@ export default function SprintPage() {
         <ol className="days">{DAYS.map(([when, name, body]) => <li key={when}><span>{when}</span><h3>{name}</h3><p>{body}</p></li>)}</ol>
       </section>
 
-      <section className="fit-split">
+      <section className="fit-split bp-host">
+        <Blueprint kind="hare" className="at-right" />
         <div>
           <h2>Good fit</h2>
           <ul><li>It happens every week and follows rules</li><li>It lives in email, documents, spreadsheets or a CRM</li><li>One person owns it</li></ul>

@@ -29,7 +29,7 @@ export default async function NewsPost({ params }) {
     <article className="detail">
       <NumberRain />
       <Rise mode="mount">
-        <Link href="/news" className="back">← NEWS</Link>
+        <Link href="/drone-shepherd" className="back">← DRONE SHEPHERD</Link>
         <div className="eyebrow"><Crosshair size={13} /> {formatDate(p.date)}</div>
       </Rise>
       <Rise mode="mount" delay={90}>

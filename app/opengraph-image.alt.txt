@@ -1,1 +1,1 @@
-I build agents that run real operations. A simulated run with a wolf made of particles.
+One person. A whole fleet. A swarm of drones around one operator.

@@ -7,10 +7,8 @@ import TotemMark from "../TotemMark";
 // Exploration meter, achievements and the GODMODE cheat. Progress lives in this browser only.
 
 const KEY = "bm-quest-v1";
-const PLACES = ["/", "/systems", "/divisions/swarm", "/divisions/worlds", "/divisions/lab", "/divisions/tools", "/divisions/ventures", "/news", "/about", "/contact"];
+const PLACES = ["/", "/drone-shepherd", "/agents", "/sprint", "/about", "/contact"];
 const ACHIEVEMENTS = [
-  { id: "first-steps", name: "FIRST STEPS", hint: "Open any project", totem: "hare" },
-  { id: "pack-leader", name: "PACK LEADER", hint: "Visit all five divisions", totem: "wolf" },
   { id: "scatterbrain", name: "SCATTERBRAIN", hint: "Scatter the swarm 10 times", totem: "manticore" },
   { id: "seen-god", name: "SAW GOD", hint: "Catch GODMODE with your cursor", totem: "dragon" },
   { id: "shapeshifter", name: "SHAPESHIFTER", hint: "Play as every totem", totem: "bear" },
@@ -48,8 +46,6 @@ export default function Quest() {
 
   const unlock = (s, id) => { if (!s.ach.includes(id)) s.ach.push(id); return s; };
   const checkMap = (s) => {
-    const divs = PLACES.filter((p) => p.startsWith("/divisions/"));
-    if (divs.every((d) => s.visited.includes(d))) unlock(s, "pack-leader");
     if (PLACES.every((p) => s.visited.includes(p))) unlock(s, "cartographer");
     return s;
   };
@@ -71,7 +67,6 @@ export default function Quest() {
     if (!state || !pathname) return;
     update((s) => {
       if (PLACES.includes(pathname) && !s.visited.includes(pathname)) s.visited.push(pathname);
-      if (pathname.startsWith("/work/") || pathname.startsWith("/systems/")) unlock(s, "first-steps");
       return checkMap(s);
     });
   }, [pathname, state === null]); // eslint-disable-line react-hooks/exhaustive-deps

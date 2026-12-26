@@ -17,7 +17,8 @@ export default async function AboutPage() {
   const site = await getSite();
   const email = site.contact?.email;
   return (
-    <section className="about-v2">
+    <section className="about-v2 bp-host">
+      <Blueprint kind="wolf" className="at-left" />
       <Rise mode="mount">
         <div className="sec-head">
           <span className="xh"><Crosshair size={16} /></span>
@@ -45,7 +46,6 @@ export default async function AboutPage() {
               </div>
             </div>
           </Rise>
-          <Blueprint kind="wolf" className="only-desk"><Note at={["58%", "10%"]} arrow="left">good boy.</Note></Blueprint>
         </div>
         <Rise mode="mount" delay={160}>
           <p className="photo-note"><Note arrow="down" tilt={-4}>me.</Note></p>

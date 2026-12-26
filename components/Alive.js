@@ -35,7 +35,7 @@ function runArea(lines, i, busy, say) {
   return { stop() { stopped = true; clearTimeout(timer); if (waiting) busy.current = false; release?.(); }, answer() { release?.(); release = null; } };
 }
 
-export default function Alive({ areas }) {
+export default function Alive({ areas, panel = false }) {
   const box = useRef(null), jobs = useRef([]), busy = useRef(false);
   const [state, setState] = useState(() => areas.map(([, lines]) => ({ text: lines[0], on: true })));
 
@@ -59,9 +59,9 @@ export default function Alive({ areas }) {
   }, [areas]);
 
   return (
-    <div className="alive" ref={box}>
-      <TotemSwarm />
-      <ul className="alive-areas" aria-label="A sample run: several jobs worked on at the same time">
+    <div className={panel ? "alive-panel" : "alive"} ref={box}>
+      {panel ? <p className="alive-title">Your fleet</p> : <TotemSwarm />}
+      <ul className={panel ? "alive-rows" : "alive-areas"} aria-label="A sample run: several jobs worked on at the same time">
         {areas.map(([name], i) => {
           const s = state[i];
           return (

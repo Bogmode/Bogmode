@@ -2,7 +2,8 @@
 import { useEffect, useRef } from "react";
 import { TOTEMS } from "./totems";
 
-// Construction drawings in the accent colour, faint, on the page itself. Scrolling opens them up:
+// Construction drawings in the accent colour. Background texture only: put one first inside a `.bp-host`, behind real content,
+// never as a section of its own. Scrolling opens them up:
 // --p runs 0 → 1 as the drawing comes in (parts fly out from the centre, lines draw), --s is its place on screen (-1 to 1) for depth.
 // Totems are measured from the same silhouettes the swarm gathers into. Reduced motion and no-JS get the finished drawing.
 
@@ -62,7 +63,7 @@ function Field() {
 
 const DRAWINGS = { drone: [Drone, "40 0 1160 470"], field: [Field, "40 0 1160 440"] };
 
-export default function Blueprint({ kind, children, className = "" }) {
+export default function Blueprint({ kind, className = "" }) {
   const box = useRef(null);
   const [Draw, view] = DRAWINGS[kind] || [() => <Totem name={kind} />, "20 0 600 460"];
   useEffect(() => {
@@ -72,7 +73,7 @@ export default function Blueprint({ kind, children, className = "" }) {
     const place = () => {
       raf = 0;
       const r = el.getBoundingClientRect(), vh = innerHeight, mid = r.top + r.height / 2;
-      const p = Math.max(0, Math.min(1, (vh * 1.02 - r.top) / Math.min(vh * 0.62, r.height * 0.9 + vh * 0.25)));
+      const p = r.top + scrollY < vh * 0.5 ? Math.min(1, 0.55 + scrollY / vh) : Math.max(0, Math.min(1, (vh * 1.02 - r.top) / Math.min(vh * 0.62, r.height * 0.9 + vh * 0.25)));
       el.style.setProperty("--p", (1 - (1 - p) ** 2).toFixed(3));
       el.style.setProperty("--s", Math.max(-1, Math.min(1, (mid - vh / 2) / (vh / 2))).toFixed(3));
     };
@@ -83,9 +84,8 @@ export default function Blueprint({ kind, children, className = "" }) {
     return () => { io.disconnect(); cancelAnimationFrame(raf); removeEventListener("scroll", ask); removeEventListener("resize", ask); };
   }, []);
   return (
-    <div className={`bp bp-${DRAWINGS[kind] ? kind : "totem"} ${className}`} ref={box}>
+    <div className={`bp bp-${DRAWINGS[kind] ? kind : "totem"} ${className}`} ref={box} aria-hidden="true">
       <svg viewBox={view} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><Draw /></svg>
-      {children}
     </div>
   );
 }
@@ -93,10 +93,10 @@ export default function Blueprint({ kind, children, className = "" }) {
 const ARROWS = { down: "M22 3C10 14 9 30 20 46M20 46L9 38M20 46L24 33", left: "M56 8C38 2 20 8 5 24M5 24L8 10M5 24L19 21", right: "M4 8C22 2 40 8 55 24M55 24L52 10M55 24L41 21", up: "M20 47C8 34 9 18 22 4M22 4L10 11M22 4L25 18" };
 
 // A line in Bogdan's own handwriting (letters and basic punctuation only: the font has no digits, dashes or Cyrillic).
-export function Note({ children, at, on, arrow, tilt = -3, className = "" }) {
-  const pos = at ? { "--x": at[0], "--y": at[1], "--mx": (on || at)[0], "--my": (on || at)[1] } : {};
+// Use it to point at something real, sparingly.
+export function Note({ children, arrow, tilt = -3, className = "" }) {
   return (
-    <span className={`note${at ? " pinned" : ""}${arrow ? ` to-${arrow}` : ""} ${className}`} style={{ ...pos, "--tilt": `${tilt}deg` }}>
+    <span className={`note${arrow ? ` to-${arrow}` : ""} ${className}`} style={{ "--tilt": `${tilt}deg` }}>
       {children}{arrow && <svg viewBox="0 0 60 50" aria-hidden="true"><path d={ARROWS[arrow]} /></svg>}
     </span>
   );

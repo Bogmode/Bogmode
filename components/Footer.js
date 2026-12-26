@@ -14,11 +14,7 @@ export default function Footer({ site }) {
           {links.github && <a href={links.github} target="_blank" rel="noreferrer">GitHub</a>}
           {contact.email && <a href={`mailto:${contact.email}`}>Email</a>}
           {SPRINT_LIVE && <Link href="/sprint">Agent Setup Sprint</Link>}
-          <Link href="/news">News</Link>
-          <Link href="/systems">Past work</Link>
           <Link href="/contact">Contact</Link>
-          <Link href="/playground">Playground</Link>
-          <Link href="/feeds">Feeds</Link>
           <Link href="/privacy">Privacy & cookies</Link>
           <Link href="/terms">Site terms</Link>
         </div>
