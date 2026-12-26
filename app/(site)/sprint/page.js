@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SPRINT_LIVE } from "@/lib/flags.mjs";
+import { SPRINT_LIVE, SPRINT_PRICE as PRICE } from "@/lib/flags.mjs";
 import WorkflowEstimator from "@/components/WorkflowEstimator";
 import Blueprint, { Note } from "@/components/Blueprint";
 import Alive from "@/components/Alive";
 
-const DESC = "One repeating workflow, automated with an AI agent and human review, in two weeks for one fixed price. For Canadian small and mid-size businesses.";
+const DESC = "One repeating workflow, automated with an AI agent and human review, in two weeks for a fixed $5,000 CAD. For Canadian small and mid-size businesses.";
 
 export const metadata = {
   title: "Agent Setup Sprint · БОГMODE",
@@ -14,8 +14,6 @@ export const metadata = {
   openGraph: { title: "Agent Setup Sprint", description: DESC, url: "/sprint", images: ["/opengraph-image.png"] },
 };
 
-// Set this once the price is decided, e.g. "$3,500 CAD". Until then the page says how the price is set.
-const PRICE = null;
 
 const DAYS = [
   ["Start of week 1", "Map it", "You walk me through it. I write down the steps, rules and exceptions."],
@@ -57,7 +55,7 @@ export default function SprintPage() {
         <div className="ops-hero-copy">
           <h1>Agent Setup Sprint</h1>
           <div>
-            <p className="lede">One workflow. Two weeks. One fixed price. The agent does the routine part and stops when it needs a person.</p>
+            <p className="lede">One workflow. Two weeks. {PRICE}, fixed. The agent does the routine part and stops when it needs a person.</p>
             <div className="hero-actions"><Link href={BRIEF} className="action primary">TELL ME ABOUT YOUR WORKFLOW</Link></div>
           </div>
         </div>

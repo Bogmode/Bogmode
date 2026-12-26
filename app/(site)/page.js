@@ -4,7 +4,7 @@ import Alive from "@/components/Alive";
 import Blueprint, { Note } from "@/components/Blueprint";
 import FleetStory from "@/components/FleetStory";
 import { AGENT_JOBS } from "@/lib/agentJobs";
-import { SPRINT_LIVE } from "@/lib/flags.mjs";
+import { SPRINT_LIVE, SPRINT_PRICE } from "@/lib/flags.mjs";
 import { getSite } from "@/lib/content";
 
 export const metadata = { alternates: { canonical: "/" } };
@@ -43,7 +43,7 @@ export default async function Home() {
           <div className="fleet-in">
             <div>
               <h2>One workflow. Two weeks. One fixed price.</h2>
-              <p>I set up an agent in your business. You decide the exceptions.</p>
+              <p>{SPRINT_PRICE}. I set up an agent in your business. You decide the exceptions.</p>
               <Link href="/sprint" className="action primary">HOW THE SPRINT WORKS</Link>
               <Note className="ink" tilt={-2}>i take one at a time.</Note>
             </div>
