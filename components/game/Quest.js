@@ -81,7 +81,7 @@ export default function Quest() {
     if (!state) return;
     update((s) => {
       if (!s.totems.includes(skin)) s.totems.push(skin);
-      if (s.totems.length >= 5) unlock(s, "shapeshifter");
+      if (s.totems.length >= 6) unlock(s, "shapeshifter");
       return s;
     });
   }, [skin, state === null]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -119,7 +119,7 @@ export default function Quest() {
   const pct = Math.round((seen / PLACES.length) * 100);
 
   // First-time and business visitors see the site before the game: the meter shows up after three places or one achievement.
-  const quiet = pathname === "/sprint" || pathname === "/contact" || (seen < 3 && state.ach.length === 0 && !state.cheat);
+  const quiet = ["/sprint", "/agents", "/drone-shepherd"].includes(pathname) || pathname === "/contact" || (seen < 3 && state.ach.length === 0 && !state.cheat);
 
   return (
     <>

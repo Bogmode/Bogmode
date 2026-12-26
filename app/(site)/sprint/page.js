@@ -2,13 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SPRINT_LIVE } from "@/lib/flags.mjs";
 import WorkflowEstimator from "@/components/WorkflowEstimator";
-import Image from "next/image";
-import { SHOTS } from "@/components/BuildWall";
+import Blueprint, { Note } from "@/components/Blueprint";
+import Alive from "@/components/Alive";
 
 const DESC = "One repeating workflow, automated with an AI agent and human review, in two weeks for one fixed price. For Canadian small and mid-size businesses.";
 
 export const metadata = {
-  title: "Agent Setup Sprint — БОГMODE",
+  title: "Agent Setup Sprint · БОГMODE",
   description: DESC,
   alternates: { canonical: "/sprint" },
   openGraph: { title: "Agent Setup Sprint", description: DESC, url: "/sprint", images: ["/opengraph-image.png"] },
@@ -18,10 +18,21 @@ export const metadata = {
 const PRICE = null;
 
 const DAYS = [
-  ["Start of week 1", "Map it", "You walk me through the workflow as it really happens. I write down the steps, the rules and the exceptions."],
-  ["Rest of week 1", "Build it", "I build the agent on real examples from your business and connect it to the tools you already use."],
-  ["Week 2", "Run it side by side", "The agent works next to your team. We compare results and fix what it gets wrong."],
-  ["End of week 2", "Hand it over", "Your team gets the running agent, a short guide and a walkthrough."],
+  ["Start of week 1", "Map it", "You walk me through it. I write down the steps, rules and exceptions."],
+  ["Rest of week 1", "Build it", "I build the agent on your real examples and connect it to your tools."],
+  ["Week 2", "Run it side by side", "It works next to your team. We fix what it gets wrong."],
+  ["End of week 2", "Hand it over", "You get the running agent, a guide and a walkthrough."],
+];
+
+const BRIEF = "/contact?brief=Workflow%3A%20%0AHow%20often%3A%20%0ATools%20we%20use%3A%20%0AWhat%20goes%20wrong%20today%3A%20%0A";
+
+const AREAS = [
+  ["INBOX", ["reading the new ones", "sorting by who it's for", "drafting a reply"]],
+  ["QUOTES", ["pulling the price list", "writing it up", "ready to send"]],
+  ["INVOICES", ["matching it to the order", "adds up", "filed"]],
+  ["CRM", ["finding the last note", "updating the record", "setting a reminder"]],
+  ["DOCUMENTS", ["opening the scan", "copying out the fields", "saved"]],
+  ["REPORTS", ["collecting the week", "checking the totals", "on your desk"]],
 ];
 
 const FAQ = [
@@ -42,25 +53,32 @@ export default function SprintPage() {
   return (
     <div className="sprint">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
-      <header className="sprint-hero">
-        <h1>Agent Setup Sprint</h1>
-        <p className="lede">I take one repeating workflow off your team. Two weeks, one fixed price. The agent does the routine part and stops when something needs a person.</p>
+      <header className="ops-hero">
+        <div className="ops-hero-copy">
+          <h1>Agent Setup Sprint</h1>
+          <div>
+            <p className="lede">One workflow. Two weeks. One fixed price. The agent does the routine part and stops when it needs a person.</p>
+            <div className="hero-actions"><Link href={BRIEF} className="action primary">TELL ME ABOUT YOUR WORKFLOW</Link></div>
+          </div>
+        </div>
+        <Alive areas={AREAS} />
       </header>
 
       <section className="sprint-est" aria-labelledby="est-h">
-        <h2 id="est-h">What is that workflow costing you now?</h2>
+        <h2 id="est-h">What does it cost you now?</h2>
+        <Note className="light est-note" tilt={-3}>be honest.</Note>
         <WorkflowEstimator />
       </section>
 
       <section>
-        <div className="big-head"><h2>Two weeks, start to finish</h2></div>
+        <div className="big-head"><h2>Two weeks</h2><p><Note arrow="down" tilt={-2}>the real test is week two.</Note></p></div>
         <ol className="days">{DAYS.map(([when, name, body]) => <li key={when}><span>{when}</span><h3>{name}</h3><p>{body}</p></li>)}</ol>
       </section>
 
       <section className="fit-split">
         <div>
           <h2>Good fit</h2>
-          <ul><li>It happens every week and follows rules someone can explain</li><li>It lives in email, documents, spreadsheets or a CRM</li><li>One person owns it and can answer questions during the sprint</li></ul>
+          <ul><li>It happens every week and follows rules</li><li>It lives in email, documents, spreadsheets or a CRM</li><li>One person owns it</li></ul>
         </div>
         <div>
           <h2>Not a fit</h2>
@@ -68,19 +86,10 @@ export default function SprintPage() {
         </div>
       </section>
 
-      <section className="same-idea">
-        <Link href="/work/multi-drone-mission-planner" className="build-shot"><Image src={SHOTS["multi-drone-mission-planner"].src} alt={SHOTS["multi-drone-mission-planner"].alt} fill sizes="(max-width: 820px) 100vw, 640px" /></Link>
-        <div>
-          <h2>The same idea, on a drone map</h2>
-          <p>My mission planner checks every route against Canadian drone rules. When a flight needs authorization, it stops, says why and shows what would clear it. The Sprint brings that pattern to your workflow: check the rules, flag the exception, leave the call to a person.</p>
-          <p><Link href="/work/multi-drone-mission-planner">See the planner prototype</Link></p>
-        </div>
-      </section>
-
       <section>
-        <div className="big-head"><h2>Cost, risk and what comes after</h2></div>
-        <dl className="faq">{FAQ.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
-        <Link href="/contact?brief=Workflow%3A%20%0AHow%20often%3A%20%0ATools%20we%20use%3A%20%0AWhat%20goes%20wrong%20today%3A%20%0A" className="action primary sprint-end">TELL ME ABOUT YOUR WORKFLOW</Link>
+        <div className="big-head"><h2>Questions</h2></div>
+        <div className="faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+        <Link href={BRIEF} className="action primary sprint-end">TELL ME ABOUT YOUR WORKFLOW</Link>
       </section>
     </div>
   );

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Crosshair from "@/components/Crosshair";
 import Rise from "@/components/Rise";
 import Scramble from "@/components/Scramble";
+import Blueprint, { Note } from "@/components/Blueprint";
 import TotemSwarm from "@/components/TotemSwarm";
 import PlayerCard from "@/components/game/PlayerCard";
 import { getSite } from "@/lib/content";
@@ -44,8 +45,10 @@ export default async function AboutPage() {
               </div>
             </div>
           </Rise>
+          <Blueprint kind="wolf" className="only-desk"><Note at={["58%", "10%"]} arrow="left">good boy.</Note></Blueprint>
         </div>
         <Rise mode="mount" delay={160}>
+          <p className="photo-note"><Note arrow="down" tilt={-4}>me.</Note></p>
           <PlayerCard portrait={site.portrait} />
         </Rise>
       </div>
