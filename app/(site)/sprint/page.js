@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SPRINT_LIVE, SPRINT_PRICE as PRICE } from "@/lib/flags.mjs";
+import { SPRINT_LIVE, SPRINT_PRICE as PRICE, FIRST_CLIENT } from "@/lib/flags.mjs";
 import WorkflowEstimator from "@/components/WorkflowEstimator";
 import Blueprint, { Note } from "@/components/Blueprint";
 import Alive from "@/components/Alive";
@@ -34,7 +34,7 @@ const AREAS = [
 ];
 
 const FAQ = [
-  ["What does it cost?", PRICE ? `${PRICE} for one workflow. The price is fixed before work starts.` : "One fixed price for one workflow. You get the number in writing after the first call, before any work starts."],
+  ["What does it cost?", PRICE ? `${PRICE} for one workflow. The price is fixed before work starts.${FIRST_CLIENT ? ` My first client pays ${FIRST_CLIENT}, in return for a testimonial and real numbers.` : ""}` : "One fixed price for one workflow. You get the number in writing after the first call, before any work starts."],
   ["What if the agent gets something wrong?", "It will meet cases it has not seen. That is why anything outside your rules stops and waits for a person instead of going out."],
   ["Do we need to change our software?", "Usually not. I start with the inbox, spreadsheet, CRM or accounting tool you use now. If a tool cannot be connected, I tell you on the first call."],
   ["When do we talk?", "Evenings after 4:30 or weekends, Central Time. I run sprints outside my day job, so I take one at a time. Between calls you get written updates."],
@@ -56,6 +56,7 @@ export default function SprintPage() {
           <h1>Agent Setup Sprint</h1>
           <div>
             <p className="lede">One workflow. Two weeks. {PRICE}, fixed. The agent does the routine part and stops when it needs a person.</p>
+            {FIRST_CLIENT && <p className="first-client">First client: {FIRST_CLIENT}, in return for a testimonial and real numbers.</p>}
             <div className="hero-actions"><Link href={BRIEF} className="action primary">TELL ME ABOUT YOUR WORKFLOW</Link></div>
           </div>
         </div>

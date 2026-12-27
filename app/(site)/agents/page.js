@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Blueprint from "@/components/Blueprint";
 import { AGENT_JOBS } from "@/lib/agentJobs";
+import AgentBuild from "@/components/AgentBuild";
 import Alive from "@/components/Alive";
 import { SPRINT_LIVE } from "@/lib/flags.mjs";
 
@@ -30,6 +31,10 @@ export default function AgentsPage() {
 
       <div className="bp-host">
         <Blueprint kind="hare" className="at-right" />
+        <section className="ab-section">
+          <h2>They build. You decide.</h2>
+          <AgentBuild />
+        </section>
         <section className="facts">
           <div><h2>Send</h2><p>Give a task to one agent, or to all of them at once.</p></div>
           <div><h2>Watch</h2><p>See what's running, what's done and what failed. Stop any run.</p></div>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import FeedEmbed from "@/components/FeedEmbed";
 import { getFeed, feedConfig } from "@/lib/feeds";
-export const metadata = { title: "Feeds — БОГMODE", description: "Follow Bogdan: ideas, work, and life outside the brief." };
+export const metadata = { title: "Feeds · БОГMODE", description: "Follow Bogdan: ideas, work, and life outside the brief." };
 export const revalidate = 1800;
 function FeedList({ feed, provider, profile }) {
   return <>{feed.items.length ? <div className="feed-list">{feed.items.map(item => <article key={item.url}><a href={item.url} rel="noreferrer" target="_blank"><h3>{item.title} ↗</h3></a>{item.date && !Number.isNaN(Date.parse(item.date)) && <time dateTime={item.date}>{new Date(item.date).toLocaleDateString("en-CA",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"})}</time>}{provider === "YouTube" && item.videoId && <FeedEmbed provider="YouTube" videoId={item.videoId} />}</article>)}</div> : <p className="contact-note">{feed.state === "empty" ? "No public posts yet." : "Posts aren’t loading right now. Visit the original channel below."}</p>}<a className="tag-link" href={profile} target="_blank" rel="noreferrer">OPEN {provider.toUpperCase()} →</a></>;

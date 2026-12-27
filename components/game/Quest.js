@@ -1,160 +1,71 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { useSkin } from "../SkinProvider";
-import TotemMark from "../TotemMark";
+import { CARDS, TOTAL } from "../deck/cards";
+import { give, onFind, poke, useDeck, visit } from "../deck/store";
+import CardFace from "../deck/CardFace";
 
-// Exploration meter, achievements and the GODMODE cheat. Progress lives in this browser only.
-
-const KEY = "bm-quest-v1";
+// Watches for the things that earn a card, says so when one turns up, and runs the GODMODE cheat.
 const PLACES = ["/", "/drone-shepherd", "/agents", "/sprint", "/about", "/contact"];
-const ACHIEVEMENTS = [
-  { id: "scatterbrain", name: "SCATTERBRAIN", hint: "Scatter the swarm 10 times", totem: "manticore" },
-  { id: "seen-god", name: "SAW GOD", hint: "Catch GODMODE with your cursor", totem: "dragon" },
-  { id: "shapeshifter", name: "SHAPESHIFTER", hint: "Play as every totem", totem: "bear" },
-  { id: "cheater", name: "CHEATER", hint: "Find the cheat code", totem: "manticore" },
-  { id: "cartographer", name: "CARTOGRAPHER", hint: "Explore the whole map", totem: "wolf" },
-];
+const CALM = ["/sprint", "/contact"]; // people here came to talk business: cards still count, nothing pops up
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 
-const load = () => {
-  try { return { visited: [], ach: [], scatters: 0, totems: [], cheat: false, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
-  catch { return { visited: [], ach: [], scatters: 0, totems: [], cheat: false }; }
-};
-const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
-
 export default function Quest() {
-  const pathname = usePathname();
-  const { skin } = useSkin();
-  const [state, setState] = useState(null);
-  const [toasts, setToasts] = useState([]);
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
+  const pathname = usePathname(), { skin } = useSkin(), { cards } = useDeck();
+  const [toasts, setToasts] = useState([]), [cheat, setCheat] = useState(false), [ready, setReady] = useState(false);
+  const ref = useRef(null), first = useRef(true);
+  const n = CARDS.filter((c) => cards[c.id]).length;
 
-  const update = useCallback((fn) => {
-    setState((prev) => {
-      if (!prev) return prev;
-      const next = fn({ ...prev, visited: [...prev.visited], ach: [...prev.ach], totems: [...prev.totems] });
-      const fresh = next.ach.filter((a) => !prev.ach.includes(a));
-      if (fresh.length) {
-        setToasts((t) => [...t, ...fresh.filter((id) => !t.some((x) => x.id === id)).map((id) => ({ id, key: `${id}-${Date.now()}` }))]);
-      }
-      save(next);
-      return next;
-    });
-  }, []);
-
-  const unlock = (s, id) => { if (!s.ach.includes(id)) s.ach.push(id); return s; };
-  const checkMap = (s) => {
-    if (PLACES.every((p) => s.visited.includes(p))) unlock(s, "cartographer");
-    return s;
-  };
-
-  // Load once.
-  useEffect(() => { setState(load()); }, []);
-
-  // Apply the cheat to the skin root.
   useEffect(() => {
-    if (!state) return;
-    const root = ref.current?.closest(".bm");
-    if (!root) return;
-    if (state.cheat) root.setAttribute("data-cheat", "god"); else root.removeAttribute("data-cheat");
-    window.dispatchEvent(new Event("bm:recolor"));
-  }, [state?.cheat]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Track pages.
-  useEffect(() => {
-    if (!state || !pathname) return;
-    update((s) => {
-      if (PLACES.includes(pathname) && !s.visited.includes(pathname)) s.visited.push(pathname);
-      return checkMap(s);
-    });
-  }, [pathname, state === null]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Track totems played.
-  useEffect(() => {
-    if (!state) return;
-    update((s) => {
-      if (!s.totems.includes(skin)) s.totems.push(skin);
-      if (s.totems.length >= 6) unlock(s, "shapeshifter");
-      return s;
-    });
-  }, [skin, state === null]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Events from the scene and the wordmark, plus the cheat code.
-  useEffect(() => {
-    if (!state) return;
-    const onScatter = () => update((s) => { s.scatters += 1; if (s.scatters >= 10) unlock(s, "scatterbrain"); return s; });
-    const onGod = () => update((s) => unlock(s, "seen-god"));
+    setReady(true);
+    try { setCheat(localStorage.getItem("bm-cheat") === "1"); } catch {}
+    const stop = onFind((id) => setToasts((t) => [...t, id]));
+    if (new Date().getHours() < 5) give("night");
     let buf = [], typed = "";
+    const onGod = () => give("god");
     const onKey = (e) => {
       if (e.target?.closest?.("input, textarea, [contenteditable]")) return;
-      buf = [...buf, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-KONAMI.length);
-      typed = (typed + (e.key.length === 1 ? e.key.toLowerCase() : "")).slice(-7);
-      if (KONAMI.every((k, i) => buf[i] === k) || typed === "godmode") {
-        buf = []; typed = "";
-        update((s) => { s.cheat = !s.cheat; return unlock(s, "cheater"); });
-      }
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      buf = [...buf, k].slice(-KONAMI.length); typed = (typed + (k.length === 1 ? k : "")).slice(-7);
+      if (KONAMI.every((x, i) => buf[i] === x) || typed === "godmode") { buf = []; typed = ""; give("cheat"); setCheat((c) => { try { localStorage.setItem("bm-cheat", c ? "0" : "1"); } catch {} return !c; }); }
     };
-    window.addEventListener("bm:scatter", onScatter);
-    window.addEventListener("bm:god", onGod);
-    window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("bm:scatter", onScatter); window.removeEventListener("bm:god", onGod); window.removeEventListener("keydown", onKey); };
-  }, [state === null, update]); // eslint-disable-line react-hooks/exhaustive-deps
+    window.addEventListener("bm:scatter", poke); window.addEventListener("bm:god", onGod); window.addEventListener("keydown", onKey);
+    return () => { stop(); window.removeEventListener("bm:scatter", poke); window.removeEventListener("bm:god", onGod); window.removeEventListener("keydown", onKey); };
+  }, []);
 
-  // Toasts fade out.
+  useEffect(() => {
+    const root = ref.current?.closest(".bm");
+    if (cheat) root?.setAttribute("data-cheat", "god"); else root?.removeAttribute("data-cheat");
+    window.dispatchEvent(new Event("bm:recolor"));
+  }, [cheat]);
+  useEffect(() => { if (PLACES.includes(pathname)) { const seen = visit(pathname); if (PLACES.every((p) => seen.includes(p))) give("map"); } }, [pathname]);
+  useEffect(() => { give(skin, first.current); first.current = false; }, [skin]); // the totem you arrive with is just there, no announcement
   useEffect(() => {
     if (!toasts.length) return;
-    const t = setTimeout(() => setToasts((x) => x.slice(1)), 3600);
+    const t = setTimeout(() => setToasts((x) => x.slice(1)), 4200);
     return () => clearTimeout(t);
   }, [toasts]);
 
-  if (!state) return <span ref={ref} hidden />;
-  const seen = state.visited.filter((p) => PLACES.includes(p)).length;
-  const pct = Math.round((seen / PLACES.length) * 100);
-
-  // First-time and business visitors see the site before the game: the meter shows up after three places or one achievement.
-  const quiet = ["/sprint", "/agents", "/drone-shepherd"].includes(pathname) || pathname === "/contact" || (seen < 3 && state.ach.length === 0 && !state.cheat);
-
+  const calm = CALM.includes(pathname), found = !calm && CARDS.find((c) => c.id === toasts[0]);
   return (
     <>
       <span ref={ref} hidden />
-      <div className="quest-hud" hidden={quiet}>
-        <button className="quest-chip" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="quest-panel">
-          <span>EXPLORED {seen}/{PLACES.length}</span>
-          <span className="quest-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
-          <span className="quest-ach">★ {state.ach.length}/{ACHIEVEMENTS.length}</span>
-          {state.cheat && <span className="quest-cheat">CHEATS ENABLED</span>}
-        </button>
-        {open && (
-          <div className="quest-panel" id="quest-panel">
-            <div className="quest-panel-head"><span>ACHIEVEMENTS</span><button onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
-            <ul>
-              {ACHIEVEMENTS.map((a) => {
-                const got = state.ach.includes(a.id);
-                return (
-                  <li key={a.id} className={got ? "got" : ""}>
-                    <TotemMark totem={a.totem} size={26} />
-                    <span><b>{got ? a.name : "???"}</b><small>{a.hint}</small></span>
-                    <em>{got ? "UNLOCKED" : "LOCKED"}</em>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="quest-tip">Saved in this browser only.</p>
-          </div>
-        )}
+      <div className="quest-hud" hidden={!ready || calm || pathname === "/deck" || n < 2}>
+        <Link className="quest-chip" href="/deck">
+          <span>DECK {n}/{TOTAL}</span>
+          <span className="quest-bar" aria-hidden="true"><i style={{ width: `${(n / TOTAL) * 100}%` }} /></span>
+          {cheat && <span className="quest-cheat">CHEATS ENABLED</span>}
+        </Link>
       </div>
       <div className="quest-toasts" aria-live="polite">
-        {toasts.slice(0, 1).map((t) => {
-          const a = ACHIEVEMENTS.find((x) => x.id === t.id);
-          return (
-            <div className="quest-toast" key={t.key}>
-              <TotemMark totem={a.totem} size={34} />
-              <span><small>ACHIEVEMENT UNLOCKED</small><b>{a.name}</b><em>{a.hint}</em></span>
-            </div>
-          );
-        })}
+        {found && cards[found.id] && (
+          <Link className="quest-toast" href="/deck" key={found.id}>
+            <CardFace card={found} got={cards[found.id]} mini width={80} />
+            <span><small>{cards[found.id].foil ? "FOIL CARD FOUND" : "CARD FOUND"}</small><b>{found.name}</b><em>{n} of {TOTAL}. See the deck.</em></span>
+          </Link>
+        )}
       </div>
     </>
   );

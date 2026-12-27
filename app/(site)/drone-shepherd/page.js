@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import Blueprint from "@/components/Blueprint";
+import ThermalReveal from "@/components/ThermalReveal";
+import Give from "@/components/deck/Give";
 import TotemSwarm from "@/components/TotemSwarm";
 
 const DESC = "A game about running drones. They herd the flock, you shepherd the drones.";
@@ -24,7 +26,7 @@ export default function DroneShepherdPage() {
             <div className="hero-actions"><Link href="/news/drone-shepherd-is-coming" className="action primary">FOLLOW THE BUILD</Link></div>
           </div>
         </div>
-        <div className="game-shot"><Image src={`${ART}/cover.webp`} alt="Two drones over a flock of sheep at sunset, with a red barn in the distance" fill data-parallax="-0.05" priority sizes="100vw" /></div>
+        <div className="game-shot"><Image src={`${ART}/cover.webp`} alt="Two drones over a flock of sheep at sunset, with a red barn in the distance" fill data-parallax="-0.05" priority sizes="100vw" /><ThermalReveal src={`${ART}/thermal.webp`} width={1200} height={630} /></div>
       </header>
 
       <div className="bp-host">
@@ -37,7 +39,7 @@ export default function DroneShepherdPage() {
 
       <section className="shots" aria-label="Screenshots from the prototype">
         <figure><div><Image src={`${ART}/crew.webp`} alt="Six drones and a van beside a hay field, each drone labelled with its trade" fill data-parallax="-0.05" sizes="(max-width: 820px) 100vw, 640px" /></div><figcaption>Hay to cut before the rain.</figcaption></figure>
-        <figure><div><Image src={`${ART}/coast.webp`} alt="Four drones over dark water, steering a school of herring past rocks" fill data-parallax="-0.05" sizes="(max-width: 820px) 100vw, 640px" /></div><figcaption>Herring to steer across a bay.</figcaption></figure>
+        <figure><div><Give id="herring" label="Tap the herring"><Image src={`${ART}/coast.webp`} alt="Four drones over dark water, steering a school of herring past rocks" fill data-parallax="-0.05" sizes="(max-width: 820px) 100vw, 640px" /></Give></div><figcaption>Herring to steer across a bay.</figcaption></figure>
       </section>
 
       <section>

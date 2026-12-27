@@ -4,7 +4,7 @@ import GmailOutreachStudio from "@/components/GmailOutreachStudio";
 import Rise from "@/components/Rise";
 
 export const metadata = {
-  title: "Gmail Outreach Studio — БОГMODE Playground",
+  title: "Gmail Outreach Studio · БОГMODE Playground",
   description: "A local-first campaign composer with CSV personalization, HTML preview, attachments, dry-run checks, and guarded Gmail sending.",
 };
 
