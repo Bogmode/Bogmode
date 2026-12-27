@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useSkin } from "./SkinProvider";
+import Link from "next/link";
 import TotemMark from "./TotemMark";
 import { TOTEM_CARDS } from "./game/totemData";
 
@@ -91,6 +92,7 @@ export default function SkinToggle() {
             <button type="button" className="action" onClick={surprise}>SURPRISE ME</button>
             <button type="button" className="action primary" onClick={() => dialog.current.close()}>KEEP THE {current.totem.toUpperCase()}</button>
           </div>
+          <p className="drum-deck"><Link href="/deck" onClick={() => dialog.current.close()}>Each one is a card. See your deck</Link></p>
         </div>
       </dialog>
     </div>

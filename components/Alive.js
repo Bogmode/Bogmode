@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { give } from "./deck/store";
 import TotemSwarm from "./TotemSwarm";
 
 // The swarm at work: several areas busy at the same time, each typing what it is doing, then letting it go.
@@ -68,7 +69,7 @@ export default function Alive({ areas, panel = false }) {
             <li key={name} data-ask={s.ask ? "true" : undefined} data-on={s.text ? "true" : undefined}>
               <span className="alive-name">{name}</span>
               {s.ask
-                ? <button type="button" onClick={() => jobs.current[i]?.answer()} aria-label={`${name}: your call. Tap to answer.`}>{s.text}</button>
+                ? <button type="button" onClick={() => { jobs.current[i]?.answer(); give("call"); }} aria-label={`${name}: your call. Tap to answer.`}>{s.text}</button>
                 : <span className="alive-line" aria-hidden="true">{s.text}{s.on && <i />}</span>}
             </li>
           );

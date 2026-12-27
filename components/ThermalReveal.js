@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { give } from "./deck/store";
 
 // The drone's thermal camera over a game shot. The pointer stirs a small feedback buffer (the "liquid"); where it is wet,
 // the thermal picture shows. Until someone touches it, a slow sweep shows what it does.
@@ -14,6 +15,13 @@ void main(){float w=texture2D(m,v).r;float a=smoothstep(.26,.31,w);float rim=a*(
 
 export default function ThermalReveal({ src, width, height }) {
   const ref = useRef(null);
+  useEffect(() => { // a proper look around, not one accidental pass
+    const host = ref.current.parentElement; let n = 0;
+    const look = (e) => { n += e.type === "pointerdown" ? 12 : 1; if (n > 36) { give("warm"); off(); } };
+    const off = () => { host.removeEventListener("pointermove", look); host.removeEventListener("pointerdown", look); };
+    host.addEventListener("pointermove", look); host.addEventListener("pointerdown", look);
+    return off;
+  }, []);
   useEffect(() => {
     const cv = ref.current, host = cv.parentElement;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

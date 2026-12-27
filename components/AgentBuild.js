@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { give } from "./deck/store";
 
 // A small team builds a page in front of you, then stops for your answer. A scripted sample, not a live run.
 // Each step: [ms until the next one, { agent: [left %, top %, what it says] }]. The page parts appear at the step in PARTS.
@@ -46,7 +47,7 @@ export default function AgentBuild() {
     return () => clearTimeout(id);
   }, [go, run]);
 
-  const no = () => setRun((r) => (matchMedia("(prefers-reduced-motion: reduce)").matches ? { ...r, sheep: 215 } : { list: AGAIN, i: 0, sheep: r.sheep, state: "work" }));
+  const no = () => { give("215"); setRun((r) => (matchMedia("(prefers-reduced-motion: reduce)").matches ? { ...r, sheep: 215 } : { list: AGAIN, i: 0, sheep: r.sheep, state: "work" })); };
   const step = run.list === STEPS ? run.i : ASK, at = run.list[run.i][1], on = (n) => (step >= n ? "" : undefined);
   const sheep = run.list === AGAIN && run.i === 1 ? 215 : run.sheep;
   return (
@@ -69,7 +70,7 @@ export default function AgentBuild() {
       </div>
       <div className="ab-foot" role="status">
         {run.state === "work" && <p>Three agents are working.</p>}
-        {run.state === "ask" && <><p>{sheep === 215 ? "They fixed the count. Put it live?" : "They're done. Put it live?"}</p><div><button type="button" className="action primary" onClick={() => setRun((r) => ({ ...r, state: "live" }))}>SHIP IT</button>{sheep === 214 && <button type="button" className="action" onClick={no}>NOT YET</button>}</div></>}
+        {run.state === "ask" && <><p>{sheep === 215 ? "They fixed the count. Put it live?" : "They're done. Put it live?"}</p><div><button type="button" className="action primary" onClick={() => { give("shipped"); setRun((r) => ({ ...r, state: "live" })); }}>SHIP IT</button>{sheep === 214 && <button type="button" className="action" onClick={no}>NOT YET</button>}</div></>}
         {run.state === "live" && <><p>You made one decision. They did the rest.</p><div><button type="button" className="action" onClick={() => setRun({ list: STEPS, i: 0, sheep: 214, state: matchMedia("(prefers-reduced-motion: reduce)").matches ? "ask" : "work" })}>RUN IT AGAIN</button></div></>}
       </div>
     </div>

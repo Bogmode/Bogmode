@@ -376,3 +376,24 @@
   .bm .ab-foot { flex-direction: column; align-items: stretch; min-height: 132px; padding: 18px; justify-content: flex-start; } .bm .ab-foot > div { flex-wrap: nowrap; } .bm .ab-foot .action { flex: 1; } .bm .ab-cur em { font-size: 13px; }
   .bm .nav-links { gap: 0; } .bm .nav-links a { letter-spacing: 0; }
 }
+
+/* The deck */
+.bm .fleet-end { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; }
+.bm .give { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; } .bm .give:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.bm .deck-page { padding-top: clamp(40px, 7vh, 84px); } .bm .deck-page h1 { margin: 0 0 14px; font-size: clamp(44px, 6.4vw, 92px); font-weight: 700; line-height: 1; letter-spacing: -.04em; } .bm .deck-page .lede { max-width: 36ch; }
+.bm .deck-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 40px; } .bm .deck-bar p { margin: 0; font-size: 18px; } .bm .deck-bar b { font-size: 34px; letter-spacing: -.03em; }
+.bm .deck-msg { min-height: 24px; margin: 6px 0; font-size: 14px; text-align: right; }
+.bm .deck { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+.bm .card-face { display: block; width: 100%; aspect-ratio: 300 / 420; }
+.bm .deck-card { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; overflow: hidden; } .bm button.deck-card { cursor: pointer; transition: transform .35s cubic-bezier(.2, .8, .2, 1); } .bm button.deck-card:hover { transform: translateY(-8px) rotate(-1.2deg); } .bm button.deck-card:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 4px; }
+.bm .deck-card.out p { position: absolute; inset: auto 12px 12px; margin: 0; font-size: 15px; line-height: 1.35; color: #c9ced3; }
+.bm .foil::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .7) 50%, transparent 62%) var(--mx, 20%) 0 / 300% 100%; mix-blend-mode: soft-light; }
+.bm .card-dialog { width: min(340px, calc(100vw - 40px)); max-height: none; margin: auto; padding: 0; border: 0; background: none; color: #fff; overflow: visible; perspective: 900px; } .bm .card-dialog::backdrop { background: rgb(8 8 10 / .86); }
+.bm .card-tilt { position: relative; touch-action: none; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .18s ease-out; outline: 1px solid #3a3e44; }
+.bm .card-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; } .bm .card-act .action:not(.primary) { border: 1px solid #6b7179; background: none; color: #fff; } .bm .card-dialog .deck-msg { text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .bm .card-dialog[open] .card-tilt { animation: card-in .55s cubic-bezier(.2, .8, .2, 1); } @keyframes card-in { from { transform: rotateY(-90deg) scale(.86); } } }
+@media (prefers-reduced-motion: reduce) { .bm .card-tilt, .bm button.deck-card:hover { transform: none; } }
+.bm .quest-chip { text-decoration: none; } .bm .quest-toast { pointer-events: auto; text-decoration: none; } .bm .quest-toast .card-face { width: 54px; }
+.bm .drum-deck { margin: 12px 0 0; text-align: center; font-size: 14px; } .bm .drum-deck a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 4px; }
+@media (max-width: 1000px) { .bm .deck { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 720px) { .bm .deck { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
