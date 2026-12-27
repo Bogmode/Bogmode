@@ -11,7 +11,7 @@ const nextConfig = {
   // To reopen one, take its path out of CLOSED (and put it back in the sitemap or a menu).
   async redirects() { return [
     ...CLOSED.flatMap((p) => [p, `${p}/:path*`]).map((source) => ({ source, destination: "/", permanent: false })),
-    { source: "/news/:slug((?!drone-shepherd-is-coming$).+)", destination: "/", permanent: false },
+    { source: "/news/:slug((?!(?:drone-shepherd-is-coming|you-agree-with-a-bison)$).+)", destination: "/", permanent: false },
     ...(SPRINT_LIVE ? [] : [{ source: "/sprint", destination: "/", permanent: false }]),
   ]; },
   async headers() { return [{ source: "/:path*", headers: [
