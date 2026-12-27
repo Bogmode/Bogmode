@@ -1,4 +1,5 @@
 import GlitchMark from "./GlitchMark";
+import TriMark from "./TriMark";
 import Link from "next/link";
 import { SPRINT_LIVE } from "@/lib/flags.mjs";
 
@@ -19,7 +20,7 @@ export default function Footer({ site }) {
           <Link href="/privacy">Privacy & cookies</Link>
           <Link href="/terms">Site terms</Link>
         </div>
-        <div className="signoff"><GlitchMark /> · built by hand</div>
+        <div className="signoff"><TriMark size={92} animal /><span><GlitchMark /> · built by hand</span></div>
       </div>
     </footer>
   );

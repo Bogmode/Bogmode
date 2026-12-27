@@ -1,7 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import Crosshair from "./Crosshair";
+import TriMark from "./TriMark";
 import GlitchMark from "./GlitchMark";
 import { SPRINT_LIVE } from "@/lib/flags.mjs";
 import SkinToggle from "./SkinToggle";
@@ -14,7 +14,7 @@ export default function Nav() {
     <nav aria-label="Main navigation">
       <div className="nav-in">
         <Link href="/" className="mark">
-          <span className="xh"><Crosshair size={15} /></span>
+          <span className="xh"><TriMark size={24} /></span>
           <GlitchMark />
         </Link>
         <div className="nav-links">
