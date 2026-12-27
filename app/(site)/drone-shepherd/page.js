@@ -23,7 +23,7 @@ export default function DroneShepherdPage() {
           <h1>Drone Shepherd</h1>
           <div>
             <p className="lede">The drones herd the flock. You shepherd the drones.</p>
-            <div className="hero-actions"><Link href="/news/drone-shepherd-is-coming" className="action primary">FOLLOW THE BUILD</Link></div>
+            <div className="hero-actions"><Link href="/news/you-agree-with-a-bison" className="action primary">FOLLOW THE BUILD</Link></div>
           </div>
         </div>
         <div className="game-shot"><Image src={`${ART}/cover.webp`} alt="Two drones over a flock of sheep at sunset, with a red barn in the distance" fill data-parallax="-0.05" priority sizes="100vw" /><ThermalReveal src={`${ART}/thermal.webp`} width={1200} height={630} /></div>
