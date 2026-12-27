@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Lines from "@/components/Lines";
 import Alive from "@/components/Alive";
 import Blueprint, { Note } from "@/components/Blueprint";
 import FleetStory from "@/components/FleetStory";
@@ -30,7 +31,7 @@ export default async function Home() {
       <section className="home-agents">
         <div className="fleet-in">
           <div>
-            <h2>See every agent. Step in when it matters.</h2>
+            <h2><Lines>See every agent. Step in when it matters.</Lines></h2>
             <p>One window for every AI agent on your Mac.</p>
             <Link href="/agents" className="action primary">SEE THE APP</Link>
           </div>
@@ -42,7 +43,7 @@ export default async function Home() {
         <section className="home-sprint">
           <div className="fleet-in">
             <div>
-              <h2>One workflow. Two weeks. One fixed price.</h2>
+              <h2><Lines>One workflow. Two weeks. One fixed price.</Lines></h2>
               <p>{SPRINT_PRICE}. I set up an agent in your business. You decide the exceptions.</p>
               <Link href="/sprint" className="action primary">HOW THE SPRINT WORKS</Link>
               <Note className="ink" tilt={-2}>i take one at a time.</Note>
@@ -58,7 +59,7 @@ export default async function Home() {
       <section className="home-end bp-host">
         <Blueprint kind="drone" className="at-right" />
         <div className="split-head">
-          <h2>I'm Bogdan. I build this in Winnipeg.</h2>
+          <h2><Lines>I'm Bogdan. I build this in Winnipeg.</Lines></h2>
           <div><p>Got an idea or a problem? I reply to everything.</p><Link href="/contact" className="action primary">SEND A NOTE</Link></div>
         </div>
       </section>

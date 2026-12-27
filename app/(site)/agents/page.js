@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Lines from "@/components/Lines";
 import Blueprint from "@/components/Blueprint";
 import { AGENT_JOBS } from "@/lib/agentJobs";
 import AgentBuild from "@/components/AgentBuild";
@@ -20,7 +21,7 @@ export default function AgentsPage() {
     <>
       <header className="ops-hero">
         <div className="ops-hero-copy">
-          <h1>See every agent. Step in when it matters.</h1>
+          <h1><Lines>See every agent. Step in when it matters.</Lines></h1>
           <div>
             <p className="lede">One window for every AI agent on your Mac.</p>
             <div className="hero-actions"><Link href={`/contact?brief=${encodeURIComponent(ASK)}`} className="action primary">ASK FOR EARLY ACCESS</Link></div>
@@ -32,7 +33,7 @@ export default function AgentsPage() {
       <div className="bp-host">
         <Blueprint kind="hare" className="at-right" />
         <section className="ab-section">
-          <h2>They build. You decide.</h2>
+          <h2><Lines>They build. You decide.</Lines></h2>
           <AgentBuild />
         </section>
         <section className="facts">
