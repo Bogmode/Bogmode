@@ -4,7 +4,7 @@ import NewsList from "@/components/NewsList";
 import Scramble from "@/components/Scramble";
 import { getNews } from "@/lib/content";
 
-export const metadata = { title: "News — БОГMODE", description: "Weekly updates on what I'm building." };
+export const metadata = { title: "News · БОГMODE", description: "Weekly updates on what I'm building." };
 
 export default async function NewsPage() {
   const posts = await getNews();

@@ -27,7 +27,8 @@ const arms = merge([new T.BoxGeometry(1.05, .05, .07).rotateY(.75), new T.BoxGeo
 const rotors = merge(corners.map(([x, z]) => new T.CylinderGeometry(.25, .25, .015, 14).translate(x * .38, .13, z * .36)));
 const inst = (g, m, n) => { const i = new T.InstancedMesh(g, m, n); i.frustumCulled = false; scene.add(i); return i; };
 const lam = (c, o) => new T.MeshLambertMaterial({ color: c, ...o });
-const parts = [inst(body, lam(0xffffff), N), inst(arms, lam(0x7d838b), N), inst(rotors, lam(0xdfe3e6, { transparent: true, opacity: .42, depthWrite: false }), N)];
+const parts = [inst(body, lam(0xffffff), N), inst(arms, lam(0x7d838b), N), inst(rotors, lam(0xdfe3e6, { transparent: true, opacity: .42, depthWrite: false }), N),
+  inst(new T.BoxGeometry(.11, .1, .05).translate(0, -.11, .3), new T.MeshBasicMaterial({ color: ORANGE }), N)]; // the lit camera: shows which way each drone looks
 for (let i = 0; i < N; i++) parts[0].setColorAt(i, new T.Color(i % 4 === 0 ? ORANGE : 0xf1f3f4));
 
 // Sheep
@@ -53,6 +54,11 @@ const ring = new T.Mesh(new T.RingGeometry(.85, .92, 4).rotateZ(Math.PI / 4).rot
 const L = 10, lineG = new T.BufferGeometry(); lineG.setAttribute('position', new T.BufferAttribute(new Float32Array(L * 6), 3));
 const lines = new T.LineSegments(lineG, new T.LineBasicMaterial({ color: ORANGE, transparent: true, opacity: .55 })); lines.frustumCulled = false; scene.add(lines);
 
+// Flight trails: a streak behind anything that moves fast
+const trailG = new T.BufferGeometry(), tp = new Float32Array(N * 6), tc = new Float32Array(N * 6);
+trailG.setAttribute('position', new T.BufferAttribute(tp, 3)); trailG.setAttribute('color', new T.BufferAttribute(tc, 3));
+const trails = new T.LineSegments(trailG, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false })); trails.frustumCulled = false; scene.add(trails);
+
 // Agent cards
 const names = [['Inbox triage', 'Running'], ['Quote builder', 'Needs you'], ['Invoice check', 'Running'], ['CRM follow-up', 'Running'], ['Order intake', 'Running'], ['Weekly report', 'Done']];
 const draw = (c, [n, s]) => { const x = c.getContext('2d'), hot = s === 'Needs you'; x.fillStyle = hot ? '#ff5a1f' : '#1f2227'; x.fillRect(0, 0, 640, 320); x.strokeStyle = hot ? '#ff5a1f' : '#555b63'; x.lineWidth = 5; x.strokeRect(2, 2, 636, 316);
@@ -68,7 +74,7 @@ const D = Array.from({ length: N }, (_, i) => { const y = 1 - 2 * (i + .5) / N, 
     i < 10 ? [Math.sin(arc) * 4.8, 1.9 + (i % 2) * .5, Math.cos(arc) * 3.7 - .3, 1] : [Math.cos(a) * 15, 11, -12 + Math.sin(a) * 6, 0],
     [gx * (cols > 12 ? 2.1 : 2.5), 3 + (i % 3) * .35, gz * 2.3, 1],
     i < 6 ? [card.x, card.y, -.2, .05] : [Math.cos(a) * (7 + rnd() * 6), 5.5 + (rnd() - .5) * 9, -5 - rnd() * 9, .6]],
-    d: rnd() * .35, t: rnd() * 9, p: new T.Vector3(), b: new T.Vector3(), o: new T.Vector3(), w: new T.Vector3(), sc: 0, rx: 0, rz: 0 }; });
+    d: rnd() * .35, t: rnd() * 9, p: new T.Vector3(), b: new T.Vector3(), o: new T.Vector3(), w: new T.Vector3(), sc: 0, rx: 0, rz: 0, yaw: 0, vel: new T.Vector3() }; });
 const OP = [[0, 0, 0], [-2, .32, 2], [0, .32, 5.4], [0, .5, 0], [0, 1.95, 0]];
 const CAM = [[0, 1.6, 14.5, 0, 0, 0], [3.2, 3, 9.8, 0, 1.2, .8], [1.5, 7.5, 13.5, 0, .7, .6], [0, 18, 23, 0, 0, -1], [0, 6, 14.6, 0, 5.6, 0]];
 
@@ -87,7 +93,7 @@ tl.to(hero, { yPercent: -110, duration: .55, ease: 'power1.in' }, 0);
   tl.to(S, { p: k, duration: .75, ease: still ? 'steps(1)' : 'power1.inOut' }, at); tl.fromTo(caps[i], { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, at + .45); if (k < 4) tl.to(caps[i], { autoAlpha: 0, duration: .15 }, at + 1.15); });
 tl.to({}, { duration: .35 });
 
-const O = new T.Object3D(), ray = new T.Raycaster(), plane = new T.Plane(), hit = new T.Vector3(), nrm = new T.Vector3(), tmp = new T.Vector3(), opT = new T.Vector3(), away = new T.Vector3(), was = new T.Vector3();
+const O = new T.Object3D(), stare = new T.Vector3(), ray = new T.Raycaster(), plane = new T.Plane(), hit = new T.Vector3(), nrm = new T.Vector3(), tmp = new T.Vector3(), opT = new T.Vector3(), away = new T.Vector3(), was = new T.Vector3();
 let first = true, last = 0, rush = 0, chase = 0, tracked = false;
 function frame(ms) {
   if (!seen || (still && !dirty)) return; dirty = false;
@@ -108,7 +114,8 @@ function frame(ms) {
   if (on && p < .9) { tmp.copy(hit).sub(opT).clampLength(0, 1.6); opT.addScaledVector(tmp, 1 - h); }
   op.position.lerp(opT, k); op.scale.setScalar(mix(.75, 1, near(3) + near(2) * .3)); op.rotation.y = t * .5; ring.position.copy(op.position); ring.position.y -= .28; ring.scale.setScalar(1 + .12 * Math.sin(t * 2.4)); ring.material.opacity = 1 - smooth(p - 3);
 
-  D.forEach((d, i) => { const g = smooth((f * 1.35) - d.d), A = d.s[a], B = d.s[a + 1], x0 = d.p.x, z0 = d.p.z;
+  stare.copy(hit).addScaledVector(nrm, -5); // the whole flock turns its cameras to the cursor
+  D.forEach((d, i) => { const g = smooth((f * 1.35) - d.d), A = d.s[a], B = d.s[a + 1], x0 = d.p.x, z0 = d.p.z, y0 = d.p.y;
     let x = mix(A[0], B[0], g), y = mix(A[1], B[1], g) + Math.sin(g * Math.PI) * .8, z = mix(A[2], B[2], g);
     const q = near(0); if (q) { const w = t * .16 * q, cs = Math.cos(w), sn = Math.sin(w), X = x * cs - z * sn; z = x * sn + z * cs; x = X; x += op.position.x * .5 * q; y += op.position.y * .5 * q; }
     if (a === 0 || i) { x += Math.sin(t * .9 + d.t) * .12; } else { x += Math.sin(t * .7) * 1.3 * near(1); }
@@ -122,14 +129,19 @@ function frame(ms) {
     d.w.addScaledVector(d.o, -13 * dt).multiplyScalar(Math.exp(-dt * 3.4)); d.o.addScaledVector(d.w, dt).clampLength(0, 5); d.p.copy(d.b).add(d.o);
     d.sc = mix(d.sc, mix(mix(A[3], B[3], g), 1.15, scout), k);
     const vx = first ? 0 : (d.p.x - x0) / dt, vz = first ? 0 : (d.p.z - z0) / dt; d.rx = mix(d.rx, Math.max(-.5, Math.min(.5, vz * .07)), .15); d.rz = mix(d.rz, Math.max(-.5, Math.min(.5, -vx * .07)), .15);
-    O.position.copy(d.p); O.rotation.set(d.rx, a === 1 || a === 2 ? Math.PI * near(2) : 0, d.rz); O.scale.setScalar(Math.max(.0001, d.sc)); O.updateMatrix(); for (const m of parts) m.setMatrixAt(i, O.matrix); });
+    const base = a === 1 || a === 2 ? Math.PI * near(2) : 0, look = chase > .02 ? mix(base, Math.atan2(stare.x - d.p.x, stare.z - d.p.z), chase) : base;
+    d.yaw = first || still ? look : mix(d.yaw, look, 1 - Math.exp(-dt * (3 + d.d * 14))); const nod = chase * .7 * Math.atan2(d.p.y - stare.y, Math.hypot(stare.x - d.p.x, stare.z - d.p.z) + 1);
+    d.vel.lerp(tmp.set(vx, first ? 0 : (d.p.y - y0) / dt, vz), .3); const sp = d.vel.length(), tl_ = Math.min(.3, 2.6 / (sp + .01)) * Math.min(1, d.sc * 2), glow = smooth((sp - 1.6) / 5) * .8, j = i * 6;
+    tp[j] = d.p.x; tp[j + 1] = d.p.y; tp[j + 2] = d.p.z; tp[j + 3] = d.p.x - d.vel.x * tl_; tp[j + 4] = d.p.y - d.vel.y * tl_; tp[j + 5] = d.p.z - d.vel.z * tl_; tc[j] = glow; tc[j + 1] = glow * .35; tc[j + 2] = glow * .12;
+    O.position.copy(d.p); O.rotation.set(d.rx + nod, d.yaw, d.rz, 'XZY'); O.scale.setScalar(Math.max(.0001, d.sc)); O.updateMatrix(); for (const m of parts) m.setMatrixAt(i, O.matrix); });
   for (const m of parts) m.instanceMatrix.needsUpdate = true;
+  trailG.attributes.position.needsUpdate = trailG.attributes.color.needsUpdate = true;
 
   const farm = smooth((p - 2.15) / .7) * (1 - smooth((p - 3.15) / .5)), ground = smooth((p - .25) / .5) * (1 - smooth((p - 3.2) / .5));
   fMats.forEach(m => m.opacity = farm); fields.visible = farm > .01; grid.visible = ground > .01; grid.position.y = mix(-6, 0, ground);
   sheep.forEach((s, i) => { const vis = s.pen ? farm : ground, [px, pz] = pens[s.pen]; let x = px + s.x + Math.sin(t * .3 + s.t) * .2, z = pz + s.z + Math.cos(t * .25 + s.t) * .2;
     if (!s.pen) { x += Math.sin(t * .7 - .7) * .6 * near(1); const w = D[0].p, ux = x - w.x, uz = z - w.z, r = Math.hypot(ux, uz); if (r < 2) { x += ux / (r + .1) * (2 - r) * .6; z += uz / (r + .1) * (2 - r) * .6; } }
-    O.position.set(x, Math.abs(Math.sin(t * 3 + s.t)) * .05, z); O.rotation.set(0, Math.sin(s.t * 5 + t * .2) * 1.2 + 2.6, 0); O.scale.setScalar(Math.max(.0001, vis * .95)); O.updateMatrix(); for (const m of flock) m.setMatrixAt(i, O.matrix); });
+    O.position.set(x, Math.abs(Math.sin(t * 3 + s.t)) * .05, z); O.rotation.set(0, Math.sin(s.t * 5 + t * .2) * 1.2 + 2.6, 0, 'XYZ'); O.scale.setScalar(Math.max(.0001, vis * .95)); O.updateMatrix(); for (const m of flock) m.setMatrixAt(i, O.matrix); });
   for (const m of flock) m.instanceMatrix.needsUpdate = true;
 
   cards.forEach(({ m }, i) => { const s = smooth((p - 3.35 - i * .05) / .35); m.scale.setScalar(Math.max(.0001, s)); m.visible = s > .01; });

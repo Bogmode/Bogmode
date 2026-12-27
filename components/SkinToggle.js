@@ -5,47 +5,37 @@ import { useSkin } from "./SkinProvider";
 import TotemMark from "./TotemMark";
 import { TOTEM_CARDS } from "./game/totemData";
 
-const optionPositions = TOTEM_CARDS.map((_, index) => {
-  const angle = (index / TOTEM_CARDS.length) * 2 * Math.PI;
-  return {
-    "--wheel-x": `${50 + 36 * Math.sin(angle)}%`,
-    "--wheel-y": `${50 - 36 * Math.cos(angle)}%`,
-  };
-});
+const N = TOTEM_CARDS.length;
 
+// Six totems on a drum. Turn it by dragging, with the arrow keys or by tapping a side card; the site changes with it.
 export default function SkinToggle() {
   const { skin, setSkin } = useSkin();
   const selected = Math.max(0, TOTEM_CARDS.findIndex((card) => card.skin === skin));
-  const [preview, setPreview] = useState(null);
   const current = TOTEM_CARDS[selected];
-  const featured = TOTEM_CARDS[preview ?? selected];
-  const dialog = useRef(null);
-  const trigger = useRef(null);
-  const options = useRef([]);
+  const [turn, setTurn] = useState(0); // keeps counting past 6 so the drum never spins the long way round
+  const [drag, setDrag] = useState(null);
+  const dialog = useRef(null), trigger = useRef(null), options = useRef([]), moved = useRef(false);
 
-  function openWheel() {
-    setPreview(null);
-    dialog.current.showModal();
-    options.current[selected]?.focus();
+  function open() { setTurn(selected); dialog.current.showModal(); options.current[selected]?.focus(); }
+  function spin(next, focus) {
+    const i = ((next % N) + N) % N;
+    setTurn(next); setSkin(TOTEM_CARDS[i].skin);
+    if (focus) options.current[i]?.focus({ preventScroll: true });
   }
-
-  function selectForm(form) {
-    setSkin(form);
-    dialog.current.close();
+  function toCard(i) { const d = ((i - turn) % N + N) % N; return turn + (d > N / 2 ? d - N : d); }
+  function surprise() { spin(turn + N + 1 + Math.floor(Math.random() * (N - 1))); }
+  function keys(e) {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (d) { e.preventDefault(); spin(turn + d, true); }
   }
-
-  function moveFocus(event, index) {
-    const direction = {
-      ArrowRight: 1,
-      ArrowDown: 1,
-      ArrowLeft: -1,
-      ArrowUp: -1,
-    }[event.key];
-    if (!direction) return;
-    event.preventDefault();
-    const count = TOTEM_CARDS.length;
-    options.current[(index + direction + count) % count]?.focus();
+  function down(e) { moved.current = false; setDrag({ x: e.clientX, by: 0 }); }
+  function move(e) {
+    if (!drag) return;
+    const by = (drag.x - e.clientX) / 110;
+    if (Math.abs(by) > .06 && !moved.current) { moved.current = true; e.currentTarget.setPointerCapture(e.pointerId); }
+    setDrag({ ...drag, by });
   }
+  function up() { if (drag && moved.current) spin(Math.round(turn + drag.by)); setDrag(null); }
 
   return (
     <div className="form-bar">
@@ -56,7 +46,7 @@ export default function SkinToggle() {
         aria-haspopup="dialog"
         aria-controls="form-wheel"
         aria-label={`Change totem. Current totem: ${current.skin}`}
-        onClick={openWheel}
+        onClick={open}
       >
         <span className="form-trigger-icon"><TotemMark totem={current.totem} size={20} /></span>
         <span>TOTEM <strong>{current.skin}</strong></span>
@@ -68,47 +58,39 @@ export default function SkinToggle() {
         className="form-dialog"
         aria-labelledby="form-wheel-title"
         onClose={() => trigger.current?.focus()}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current.close();
-        }}
+        onClick={(event) => { if (event.target === event.currentTarget) dialog.current.close(); }}
       >
         <div className="form-panel">
           <header className="form-heading">
             <h2 id="form-wheel-title">Choose a totem</h2>
             <button type="button" className="form-close" aria-label="Close totem picker" onClick={() => dialog.current.close()}>×</button>
           </header>
-          <div className="form-wheel">
-            <div className="form-orbits" aria-hidden="true" />
-            <div className="form-core" data-form={featured.skin} aria-hidden="true">
-              <TotemMark totem={featured.totem} size={52} />
-              <strong>{featured.totem}</strong>
-              <span>{featured.division}</span>
+          <div className="drum" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => setDrag(null)} onKeyDown={keys}>
+            <div className="drum-in" data-drag={drag ? "" : undefined} style={{ "--turn": turn + (drag?.by || 0) }}>
+              {TOTEM_CARDS.map((card, i) => (
+                <button
+                  type="button"
+                  key={card.skin}
+                  ref={(el) => { options.current[i] = el; }}
+                  className="drum-card"
+                  style={{ "--i": i }}
+                  data-form={card.skin}
+                  aria-label={`${card.skin}, ${card.totem}`}
+                  aria-pressed={i === selected}
+                  tabIndex={i === selected ? 0 : -1}
+                  onClick={() => { if (!moved.current) spin(toCard(i)); }}
+                >
+                  <TotemMark totem={card.totem} size={104} />
+                  <span>{card.skin}</span>
+                </button>
+              ))}
             </div>
-            {TOTEM_CARDS.map((card, index) => (
-              <button
-                type="button"
-                key={card.skin}
-                ref={(element) => { options.current[index] = element; }}
-                className="form-option"
-                style={optionPositions[index]}
-                data-form={card.skin}
-                aria-label={`${card.skin}, ${card.totem}, ${card.division}`}
-                aria-pressed={index === selected}
-                onFocus={() => setPreview(index)}
-                onPointerEnter={(event) => { if (event.pointerType === "mouse") setPreview(index); }}
-                onPointerLeave={() => {
-                  const focused = options.current.indexOf(document.activeElement);
-                  setPreview(focused === -1 ? null : focused);
-                }}
-                onKeyDown={(event) => moveFocus(event, index)}
-                onClick={() => selectForm(card.skin)}
-              >
-                <TotemMark totem={card.totem} size={32} />
-                <span>{card.skin}</span>
-              </button>
-            ))}
           </div>
-          <p className="form-detail">{featured.line}</p>
+          <p className="form-detail" aria-live="polite">{current.line}</p>
+          <div className="drum-act">
+            <button type="button" className="action" onClick={surprise}>SURPRISE ME</button>
+            <button type="button" className="action primary" onClick={() => dialog.current.close()}>KEEP THE {current.totem.toUpperCase()}</button>
+          </div>
         </div>
       </dialog>
     </div>

@@ -6,7 +6,7 @@ import ProblemExplorer from "@/components/ProblemExplorer";
 import Link from "next/link";
 import { getPlayground, getSite } from "@/lib/content";
 
-export const metadata = { title: "Playground — БОГMODE" };
+export const metadata = { title: "Playground · БОГMODE" };
 
 export default async function PlaygroundPage() {
   const [playground, site] = await Promise.all([getPlayground(), getSite()]);

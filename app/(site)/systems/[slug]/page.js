@@ -17,7 +17,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const sys = await getSystem(slug);
-  return { title: sys ? `${sys.title} — БОГMODE` : "БОГMODE" };
+  return { title: sys ? `${sys.title} · БОГMODE` : "БОГMODE" };
 }
 
 export default async function SystemDetail({ params }) {

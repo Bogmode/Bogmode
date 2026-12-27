@@ -4,7 +4,7 @@ import FitEngine from "@/components/FitEngine";
 import { getSite, getSystems } from "@/lib/content";
 
 export const metadata = {
-  title: "Fit engine — БОГMODE",
+  title: "Fit engine · БОГMODE",
   description: "Pick the role and the problems. Get the matching proof, tools, and a first-90-days plan.",
 };
 

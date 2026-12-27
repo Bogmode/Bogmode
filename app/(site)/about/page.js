@@ -8,8 +8,8 @@ import PlayerCard from "@/components/game/PlayerCard";
 import { getSite } from "@/lib/content";
 
 export const metadata = {
-  title: "About — БОГMODE",
-  description: "Bogdan, a builder in Winnipeg. Drone sims, science toys, data machines and small worlds. Say hi.",
+  title: "About · БОГMODE",
+  description: "I'm Bogdan. I build a game about drones and an app for AI agents, in Winnipeg.",
   alternates: { canonical: "/about" },
 };
 

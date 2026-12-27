@@ -7,7 +7,7 @@ import DivisionPipeline from "@/components/DivisionPipeline";
 import Rise from "@/components/Rise";
 import { getEcosystem } from "@/lib/content";
 
-export const metadata = { title: "Work — БОГMODE" };
+export const metadata = { title: "Work · БОГMODE" };
 
 export default async function SystemsPage() {
   const { divisions, bySlug } = await getEcosystem();

@@ -5,7 +5,7 @@ import { getSite } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Contact — БОГMODE" };
+export const metadata = { title: "Contact · БОГMODE", description: "Write to Bogdan about the Agent Setup Sprint, the Agents app or Drone Shepherd.", alternates: { canonical: "/contact" } };
 
 export default async function ContactPage({ searchParams }) {
   const [site, params] = await Promise.all([getSite(), searchParams]);
