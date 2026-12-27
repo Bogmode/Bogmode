@@ -1,3 +1,4 @@
+import { pageMeta, share } from "@/lib/meta";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,7 +19,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await getNewsPost(slug);
-  return p ? { title: `${p.title} · БОГMODE`, description: p.summary, alternates: { canonical: `/news/${slug}` }, openGraph: { title: `${p.title} · БОГMODE`, description: p.summary, url: `/news/${slug}`, images: [p.cover || "/opengraph-image.png"] }, twitter: { card: "summary_large_image", title: `${p.title} · БОГMODE`, description: p.summary, images: [p.cover || "/opengraph-image.png"] } } : { title: "БОГMODE" };
+  if (!p) return { title: "БОГMODE" };
+  return pageMeta({ title: p.title, description: p.summary, path: `/news/${slug}`, type: "article", publishedTime: p.date, image: slug === "drone-shepherd-is-coming" ? share("drone-shepherd", p.coverAlt) : p.cover || undefined });
 }
 
 export default async function NewsPost({ params }) {
@@ -27,6 +29,7 @@ export default async function NewsPost({ params }) {
   if (!p) notFound();
   return (
     <article className="detail">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.summary, datePublished: p.date, url: `https://bogmode.ca/news/${slug}`, ...(p.cover && { image: `https://bogmode.ca${p.cover}` }), author: { "@id": "https://bogmode.ca/#bogdan" }, publisher: { "@id": "https://bogmode.ca/#studio" } }) }} />
       <NumberRain />
       <Rise mode="mount">
         <Link href="/drone-shepherd" className="back">← DRONE SHEPHERD</Link>

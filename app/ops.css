@@ -302,9 +302,9 @@
 .bm .home-agents { margin-top: clamp(72px, 10vw, 140px); padding: clamp(64px, 9vw, 128px) 0; background: #0f1113; color: #fff; --accent-text: var(--accent); }
 .bm .home-agents .fleet-in, .bm .home-sprint .fleet-in { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px 72px; align-items: center; }
 .bm .home-agents p, .bm .home-sprint h2 + p { margin: 16px 0 24px; font-size: 17px; max-width: 34ch; }
-.bm .home-sprint { padding: clamp(56px, 8vw, 112px) 0; background: var(--accent); color: var(--accent-ink); } .bm .home-sprint .fleet-in { grid-template-columns: 1.2fr 1fr; align-items: start; } .bm .home-sprint p { font-weight: 400; }
-.bm .home-sprint .action.primary { background: #111214; border-color: #111214; color: #fff; } .bm .home-sprint .note { display: block; width: max-content; margin-top: 24px; color: currentColor; }
-.bm .week { padding: 16px 0 26px; border-top: 2px solid currentColor; } .bm .week h3 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; } .bm .week p { margin: 0; }
+.bm .home-sprint { padding: clamp(56px, 8vw, 112px) 0; background: var(--panel); color: var(--ink); border-bottom: 1px solid var(--line); } .bm .home-sprint .fleet-in { grid-template-columns: 1.2fr 1fr; align-items: start; } .bm .home-sprint p { font-weight: 400; }
+.bm .home-sprint .note { display: block; width: max-content; margin-top: 24px; }
+.bm .week { padding: 16px 0 26px; border-top: 2px solid var(--accent); } .bm .week h3 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; } .bm .week p { margin: 0; }
 .bm .home-end { padding: clamp(90px, 13vw, 190px) 0 clamp(20px, 4vw, 60px); }
 .bm .alive-panel { background: #1b1d21; border: 1px solid #3a3e44; } .bm .alive-panel .alive-title { margin: 0; padding: 15px 20px; max-width: none; font-size: 16px; font-weight: 600; border-bottom: 1px solid #3a3e44; }
 .bm .alive-rows { list-style: none; margin: 0; padding: 0; } .bm .alive-rows li { display: grid; grid-template-columns: 124px 1fr; align-items: center; min-height: 60px; padding: 0 20px; border-bottom: 1px solid #3a3e44; } .bm .alive-rows li:last-child { border: 0; }

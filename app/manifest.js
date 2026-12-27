@@ -1,8 +1,8 @@
 export default function manifest() {
   return {
-    name: "БОГMODE — vision through the build",
+    name: "БОГMODE",
     short_name: "БОГMODE",
-    description: "Bogdan Tkachuk's studio: SWARM, Worlds, Lab, Tools and Ventures.",
+    description: "Drone Shepherd, a game about running drones. Agents, an app for running AI agents.",
     start_url: "/",
     display: "standalone",
     background_color: "#131317",

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
 import Crosshair from "@/components/Crosshair";
 import Rise from "@/components/Rise";
@@ -7,11 +8,7 @@ import TotemSwarm from "@/components/TotemSwarm";
 import PlayerCard from "@/components/game/PlayerCard";
 import { getSite } from "@/lib/content";
 
-export const metadata = {
-  title: "About · БОГMODE",
-  description: "I'm Bogdan. I build a game about drones and an app for AI agents, in Winnipeg.",
-  alternates: { canonical: "/about" },
-};
+export const metadata = pageMeta({ title: "About Bogdan Tkachuk", description: "I'm Bogdan Tkachuk. I build a game about drones and an app for AI agents, in Winnipeg, Canada.", path: "/about" });
 
 export default async function AboutPage() {
   const site = await getSite();

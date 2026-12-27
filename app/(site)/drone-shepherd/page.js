@@ -1,3 +1,4 @@
+import { pageMeta, share } from "@/lib/meta";
 import Image from "next/image";
 import Link from "next/link";
 import Blueprint from "@/components/Blueprint";
@@ -5,19 +6,20 @@ import ThermalReveal from "@/components/ThermalReveal";
 import Give from "@/components/deck/Give";
 import TotemSwarm from "@/components/TotemSwarm";
 
-const DESC = "A game about running drones. They herd the flock, you shepherd the drones.";
+const DESC = "Drone Shepherd is a game about running drones on a farm. The drones herd the sheep. You shepherd the drones. In development in Winnipeg.";
 const ART = "/images/news/drone-shepherd-is-coming";
 
-export const metadata = {
-  title: "Drone Shepherd · БОГMODE",
-  description: DESC,
-  alternates: { canonical: "/drone-shepherd" },
-  openGraph: { title: "Drone Shepherd", description: DESC, url: "/drone-shepherd", images: [`${ART}/cover.webp`] },
+export const metadata = pageMeta({ title: "Drone Shepherd, a drone herding game", description: DESC, path: "/drone-shepherd", image: share("drone-shepherd", "Two drones over a flock of sheep at sunset, with a red barn in the distance") });
+
+const JSON_LD = {
+  "@context": "https://schema.org", "@type": "VideoGame", name: "Drone Shepherd", description: DESC, url: "https://bogmode.ca/drone-shepherd",
+  image: "https://bogmode.ca/images/share/drone-shepherd.jpg", genre: "Simulation", author: { "@id": "https://bogmode.ca/#bogdan" }, publisher: { "@id": "https://bogmode.ca/#studio" },
 };
 
 export default function DroneShepherdPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <header className="ops-hero">
         <div className="ops-hero-copy">
           <h1>Drone Shepherd</h1>

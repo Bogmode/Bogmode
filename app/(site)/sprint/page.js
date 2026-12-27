@@ -1,3 +1,4 @@
+import { pageMeta, share } from "@/lib/meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SPRINT_LIVE, SPRINT_PRICE as PRICE, FIRST_CLIENT } from "@/lib/flags.mjs";
@@ -5,14 +6,9 @@ import WorkflowEstimator from "@/components/WorkflowEstimator";
 import Blueprint, { Note } from "@/components/Blueprint";
 import Alive from "@/components/Alive";
 
-const DESC = "One repeating workflow, automated with an AI agent and human review, in two weeks for a fixed $5,000 CAD. For Canadian small and mid-size businesses.";
+const DESC = `One repeating workflow, automated with an AI agent and human review, in two weeks for a fixed ${PRICE}. For Canadian small and mid-size businesses.`;
 
-export const metadata = {
-  title: "Agent Setup Sprint · БОГMODE",
-  description: DESC,
-  alternates: { canonical: "/sprint" },
-  openGraph: { title: "Agent Setup Sprint", description: DESC, url: "/sprint", images: ["/opengraph-image.png"] },
-};
+export const metadata = pageMeta({ title: "Agent Setup Sprint, one workflow automated in two weeks", description: DESC, path: "/sprint", image: share("sprint", "Agent Setup Sprint. One workflow. Two weeks. One fixed price.") });
 
 
 const DAYS = [
@@ -43,7 +39,7 @@ const FAQ = [
 
 const JSON_LD = {
   "@context": "https://schema.org", "@type": "Service", name: "Agent Setup Sprint", description: DESC,
-  url: "https://bogmode.ca/sprint", areaServed: { "@type": "Country", name: "Canada" }, provider: { "@id": "https://bogmode.ca/#bogdan" },
+  url: "https://bogmode.ca/sprint", areaServed: { "@type": "Country", name: "Canada" }, serviceType: "Workflow automation", provider: { "@id": "https://bogmode.ca/#studio" },
 };
 
 export default function SprintPage() {

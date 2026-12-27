@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/meta";
 import Crosshair from "@/components/Crosshair";
 import Rise from "@/components/Rise";
 import ContactForm from "@/components/ContactForm";
@@ -5,7 +6,7 @@ import { getSite } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Contact · БОГMODE", description: "Write to Bogdan about the Agent Setup Sprint, the Agents app or Drone Shepherd.", alternates: { canonical: "/contact" } };
+export const metadata = pageMeta({ title: "Contact", description: "Write to Bogdan about the Agent Setup Sprint, the Agents app or Drone Shepherd. I reply to everything.", path: "/contact" });
 
 export default async function ContactPage({ searchParams }) {
   const [site, params] = await Promise.all([getSite(), searchParams]);

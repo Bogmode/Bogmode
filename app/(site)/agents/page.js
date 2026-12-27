@@ -1,3 +1,4 @@
+import { pageMeta, share } from "@/lib/meta";
 import Link from "next/link";
 import Lines from "@/components/Lines";
 import Blueprint from "@/components/Blueprint";
@@ -6,19 +7,20 @@ import AgentBuild from "@/components/AgentBuild";
 import Alive from "@/components/Alive";
 import { SPRINT_LIVE } from "@/lib/flags.mjs";
 
-const DESC = "One window for every AI agent on your Mac. Send the work, watch it run, stop it when you need to.";
+const DESC = "One window for every AI agent on your Mac. Send the work, watch it run, stop it when you need to. A desktop app by Bogdan Tkachuk.";
 const ASK = "I'd like early access to Agents.\nAgents I use now: \nWhat I use them for: \n";
 
-export const metadata = {
-  title: "Agents · БОГMODE",
-  description: DESC,
-  alternates: { canonical: "/agents" },
-  openGraph: { title: "Agents", description: DESC, url: "/agents", images: ["/opengraph-image.png"] },
+export const metadata = pageMeta({ title: "Agents, one window for your AI agents", description: DESC, path: "/agents", image: share("agents", "The Agents page. See every agent. Step in when it matters.") });
+
+const JSON_LD = {
+  "@context": "https://schema.org", "@type": "SoftwareApplication", name: "БОГMODE Agents", description: DESC, url: "https://bogmode.ca/agents",
+  applicationCategory: "BusinessApplication", operatingSystem: "macOS", author: { "@id": "https://bogmode.ca/#bogdan" }, publisher: { "@id": "https://bogmode.ca/#studio" },
 };
 
 export default function AgentsPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <header className="ops-hero">
         <div className="ops-hero-copy">
           <h1><Lines>See every agent. Step in when it matters.</Lines></h1>
