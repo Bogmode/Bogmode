@@ -399,3 +399,11 @@
 @media (max-width: 720px) { .bm .deck { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
 
 .bm .ops-hero .first-client { margin: 14px 0 0; padding-left: 12px; border-left: 3px solid var(--accent); font-size: 16px; line-height: 1.45; max-width: 34ch; }
+
+/* One sentence per line in headlines */
+.bm .line { display: block; }
+.bm .ops-hero h1:has(.line) { font-size: clamp(38px, 4.9vw, 66px); }
+.bm .home-agents h2 { font-size: clamp(28px, 3.35vw, 46px); }
+@media (max-width: 820px) { .bm .ops-hero h1:has(.line) { font-size: min(11vw, 56px); } }
+/* Phones: the deck chip floats in the corner instead of sitting under the menu */
+@media (max-width: 500px) { .bm .quest-hud { position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); margin: 0; } .bm .quest-chip { width: auto; min-height: 44px; } .bm .quest-hud .quest-bar { display: none; } }
