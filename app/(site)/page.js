@@ -3,6 +3,7 @@ import Link from "next/link";
 import Lines from "@/components/Lines";
 import Alive from "@/components/Alive";
 import Blueprint, { Note } from "@/components/Blueprint";
+import Symbol from "@/components/Symbol";
 import FleetStory from "@/components/FleetStory";
 import { AGENT_JOBS } from "@/lib/agentJobs";
 import { SPRINT_LIVE, SPRINT_PRICE } from "@/lib/flags.mjs";
@@ -55,6 +56,16 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      <section className="home-symbol">
+        <div className="fleet-in">
+          <Symbol />
+          <div>
+            <h2>It takes the shape of the job.</h2>
+            <p>Every business runs its own way. I build around yours.</p>
+          </div>
+        </div>
+      </section>
 
       <section className="home-end bp-host">
         <Blueprint kind="drone" className="at-right" />

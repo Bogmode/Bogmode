@@ -17,13 +17,21 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Blueprint drawings (`Blueprint`) are background texture behind real content, never their own section. Handwriting (`Note`) points at real things, sparingly.
 - Body copy is Geologica 300 and short. Leave space empty.
 - Zero border-radius, mono labels in caps, crosshair/corner-bracket motifs, faint grid, film grain.
+- The symbol is a triangle with a rotor on each corner and an animal inside. Metal and 3D once, on the homepage (`components/Symbol.js`); flat everywhere else (`components/TriMark.js`). Animal pieces live in `components/shards.js`. The triangle turns, the animal stays upright.
+- Type: headings and the wordmark are Geologica 800–900 with `"SHRP" 100`. Mono (JetBrains Mono) is for labels only. Eight sizes, as `--t-*` variables in `app/ops.css`; don't add more.
 - The wordmark is always `<GlitchMark />` (БОГMODE ⇄ GODMODE melt). Never hard-code "БОГMODE" as plain text in UI.
 - Colours come from CSS variables (`--paper --panel --ink --muted --line --accent --accent-ink --glow`). No hard-coded colours in components except inside dark overlays.
+
+**Adding something new**
+- One big moment per page, or an opener and a closer on the homepage. Drones open the homepage, the metal symbol closes it, the particle hare is it for Agents and Sprint.
+- Motion needs a cause: a scroll, a drag, an agent working.
+- Reuse the triangle, the animals, the drones, the particles or the blueprints. If an idea needs a new style, it doesn't go in.
+- Something in, something out.
 
 **Motion rules (non-negotiable)**
 - Every animation pauses off-screen (IntersectionObserver) and in background tabs.
 - `prefers-reduced-motion: reduce` → still frame / final state, no loops.
-- Mobile: cap frame rate (15–20 fps for canvas/ASCII), DPR ≤ 1.5.
+- Mobile: cap frame rate (15–20 fps for canvas/ASCII), DPR ≤ 1.5. The metal symbol is the one exception to the frame cap: it runs at the screen's refresh rate and lowers its resolution if frames run late.
 
 **Content rules**
 - Never render text that starts with "TODO" — `getProjects()` and `RichText` already filter it; keep it that way.

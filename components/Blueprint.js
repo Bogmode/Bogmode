@@ -4,7 +4,7 @@ import { TOTEMS } from "./totems";
 
 // Construction drawings in the accent colour. Background texture only: put one first inside a `.bp-host`, behind real content,
 // never as a section of its own. Scrolling opens them up:
-// --p runs 0 → 1 as the drawing comes in (parts fly out from the centre, lines draw), --s is its place on screen (-1 to 1) for depth.
+// --p runs 0 → 1 as the drawing comes in (parts fly out from the centre, lines draw), --s is its place on screen (-1 to 1) for depth, --r turns the gears.
 // Totems are measured from the same silhouettes the swarm gathers into. Reduced motion and no-JS get the finished drawing.
 
 const Dim = ({ x1, y1, x2, y2 }) => {
@@ -61,7 +61,47 @@ function Field() {
   );
 }
 
-const DRAWINGS = { drone: [Drone, "40 0 1160 470"], field: [Field, "40 0 1160 440"] };
+// A gear train that really meshes: every pair shares a tooth size, and the ratios come from the tooth counts.
+// Scrolling turns the first gear (--r, in degrees) and the last one carries the propeller.
+const n1 = (v) => Math.round(v * 10) / 10, polar = (r, a) => `${n1(r * Math.cos(a))} ${n1(r * Math.sin(a))}`;
+const TRAIN = (() => {
+  const M = 9, out = [];
+  [[40, 0, 6], [18, -0.75, 0], [30, 0.35, 5], [14, -1.05, 0], [24, 0.15, 4]].forEach(([z, a, spokes]) => {
+    const b = out.at(-1), r = (z * M) / 2, pitch = (2 * Math.PI) / z;
+    if (!b) { out.push({ z, r, spokes, x: 300, y: 430, at: 0, ratio: 1 }); return; }
+    const d = ((b.z + z) * M) / 2;
+    out.push({ z, r, spokes, x: b.x + d * Math.cos(a), y: b.y + d * Math.sin(a), at: a + Math.PI - pitch / 2 + (((a - b.at) % ((2 * Math.PI) / b.z)) * b.z) / z, ratio: (-b.ratio * b.z) / z });
+  });
+  return out.map((g) => {
+    const s = (2 * Math.PI) / g.z, tip = g.r + M * 0.95, root = g.r - M * 1.15, hub = Math.max(16, g.r * 0.2), rim = root - 13;
+    const teeth = Array.from({ length: g.z }, (_, i) => [[root, -0.31], [g.r, -0.25], [tip, -0.12], [tip, 0.12], [g.r, 0.25], [root, 0.31]].map(([r, k]) => polar(r, (i + k) * s)).join("L")).join("L");
+    const holes = Array.from({ length: g.spokes }, (_, k) => { const a = (k * 2 * Math.PI) / g.spokes, w = Math.PI / g.spokes - 0.17, h = hub + 9; return `M${polar(h, a - w * 0.55)}L${polar(rim, a - w)}A${n1(rim)} ${n1(rim)} 0 0 1 ${polar(rim, a + w)}L${polar(h, a + w * 0.55)}A${n1(h)} ${n1(h)} 0 0 0 ${polar(h, a - w * 0.55)}Z`; }).join("");
+    return { ...g, x: n1(g.x), y: n1(g.y), hub: n1(hub), d: `M${teeth}Z${holes}M${n1(-hub * 0.28)} ${n1(-hub * 0.55)}V${n1(-hub * 0.95)}H${n1(hub * 0.28)}V${n1(-hub * 0.55)}` };
+  });
+})();
+
+function Gears() {
+  const a = TRAIN[0], b = TRAIN[2], last = TRAIN.length - 1;
+  return (
+    <>
+      {TRAIN.map((g, i) => (
+        <g key={g.z} transform={`translate(${g.x} ${g.y})`}>
+          <g className="bp-thin"><circle r={g.r} strokeDasharray="10 4 2 4" />{i === last && <circle r="212" />}</g>
+          <path className="bp-axis" d={`M${-g.r - 34} 0H${g.r + 34}M0 ${-g.r - 34}V${g.r + 34}`} />
+          <g className="bp-gear bp-line" style={{ "--k": Math.round(g.ratio * 1e4) / 1e4, "--at": `${Math.round((g.at * 18000) / Math.PI) / 100}deg` }}>
+            <path d={g.d} /><circle r={g.hub} /><circle r={n1(g.hub * 0.6)} />
+            {!g.spokes && [0, 1, 2, 3, 4].map((k) => <circle key={k} cx={n1(g.r * 0.58 * Math.cos(k * 1.2566))} cy={n1(g.r * 0.58 * Math.sin(k * 1.2566))} r={n1(g.r * 0.12)} />)}
+            {i === last && [0, 180].map((q) => <path key={q} transform={`rotate(${q})`} d="M14 -6C60 -26 150 -30 205 -10C212 -6 212 2 204 4C150 6 60 14 14 8ZM60 -16L66 8M95 -20L100 7M130 -21L134 6M165 -18L168 5" />)}
+          </g>
+          <g className="bp-dim"><path d={`M${polar(g.r * 0.72, 0.9)}L${polar(g.r + 44, 0.9)}h46`} /><text x={n1((g.r + 44) * Math.cos(0.9) + 4)} y={n1((g.r + 44) * Math.sin(0.9) - 6)}>z{g.z}</text></g>
+        </g>
+      ))}
+      <Dim x1={a.x} y1={a.y + 250} x2={b.x} y2={a.y + 250} /><text className="bp-dim" x={n1((a.x + b.x) / 2 - 24)} y={a.y + 240}>{n1(b.x - a.x)}</text>
+    </>
+  );
+}
+
+const DRAWINGS = { drone: [Drone, "40 0 1160 470"], field: [Field, "40 0 1160 440"], gears: [Gears, "90 20 1180 690"] };
 
 export default function Blueprint({ kind, className = "" }) {
   const box = useRef(null);
@@ -75,6 +115,7 @@ export default function Blueprint({ kind, className = "" }) {
       const r = el.getBoundingClientRect(), vh = innerHeight, mid = r.top + r.height / 2;
       const p = r.top + scrollY < vh * 0.5 ? Math.min(1, 0.55 + scrollY / vh) : Math.max(0, Math.min(1, (vh * 1.02 - r.top) / Math.min(vh * 0.62, r.height * 0.9 + vh * 0.25)));
       el.style.setProperty("--p", (1 - (1 - p) ** 2).toFixed(3));
+      el.style.setProperty("--r", ((vh - r.top) * 0.11).toFixed(2));
       el.style.setProperty("--s", Math.max(-1, Math.min(1, (mid - vh / 2) / (vh / 2))).toFixed(3));
     };
     const ask = () => { if (live && !raf) raf = requestAnimationFrame(place); };

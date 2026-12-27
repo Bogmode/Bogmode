@@ -71,7 +71,7 @@ export default function SprintPage() {
       </section>
 
       <section className="fit-split bp-host">
-        <Blueprint kind="hare" className="at-right" />
+        <Blueprint kind="gears" className="at-right" />
         <div>
           <h2>Good fit</h2>
           <ul><li>It happens every week and follows rules</li><li>It lives in email, documents, spreadsheets or a CRM</li><li>One person owns it</li></ul>

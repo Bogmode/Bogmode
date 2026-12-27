@@ -33,7 +33,7 @@ export default function AgentsPage() {
       </header>
 
       <div className="bp-host">
-        <Blueprint kind="hare" className="at-right" />
+        <Blueprint kind="gears" className="at-right" />
         <section className="ab-section">
           <h2><Lines>They build. You decide.</Lines></h2>
           <AgentBuild />
