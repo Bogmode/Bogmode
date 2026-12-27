@@ -68,16 +68,18 @@ const D = Array.from({ length: N }, (_, i) => { const y = 1 - 2 * (i + .5) / N, 
     i < 10 ? [Math.sin(arc) * 4.8, 1.9 + (i % 2) * .5, Math.cos(arc) * 3.7 - .3, 1] : [Math.cos(a) * 15, 11, -12 + Math.sin(a) * 6, 0],
     [gx * (cols > 12 ? 2.1 : 2.5), 3 + (i % 3) * .35, gz * 2.3, 1],
     i < 6 ? [card.x, card.y, -.2, .05] : [Math.cos(a) * (7 + rnd() * 6), 5.5 + (rnd() - .5) * 9, -5 - rnd() * 9, .6]],
-    d: rnd() * .35, t: rnd() * 9, p: new T.Vector3(), v: 0, sc: 0, rx: 0, rz: 0 }; });
+    d: rnd() * .35, t: rnd() * 9, p: new T.Vector3(), b: new T.Vector3(), o: new T.Vector3(), w: new T.Vector3(), sc: 0, rx: 0, rz: 0 }; });
 const OP = [[0, 0, 0], [-2, .32, 2], [0, .32, 5.4], [0, .5, 0], [0, 1.95, 0]];
 const CAM = [[0, 1.6, 14.5, 0, 0, 0], [3.2, 3, 9.8, 0, 1.2, .8], [1.5, 7.5, 13.5, 0, .7, .6], [0, 18, 23, 0, 0, -1], [0, 6, 14.6, 0, 5.6, 0]];
 
-const S = { p: 0 }, mouse = { x: 0, y: 0, on: 0 }, hero = story.querySelector('.fleet-hero'), caps = [...story.querySelectorAll('.fleet-cap')];
+const S = { p: 0 }, mouse = { x: 0, y: 0, on: 0, boom: 0 }, hero = story.querySelector('.fleet-hero'), caps = [...story.querySelectorAll('.fleet-cap')];
 let W = 1, H = 1, dirty = true, seen = true, wide = true;
 const size = () => { W = stage.clientWidth; H = stage.clientHeight; wide = W > 760; gl.setPixelRatio(Math.min(devicePixelRatio, wide ? 2 : 1.5)); gl.setSize(W, H, false); cam.aspect = W / H; dirty = true; };
 const ro = new ResizeObserver(size); ro.observe(stage); size();
 stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / r.width * 2 - 1; mouse.y = 1 - (e.clientY - r.top) / r.height * 2; mouse.on = 1; }, on_);
 stage.addEventListener('pointerleave', () => { mouse.on = 0; }, on_);
+// a click or tap bursts the flock; it regroups on its own
+stage.addEventListener('click', e => { if (still) return; const r = stage.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / r.width * 2 - 1; mouse.y = 1 - (e.clientY - r.top) / r.height * 2; mouse.boom = 1; }, on_);
 
 const tl = gsap.timeline({ scrollTrigger: { trigger: story, start: () => `top ${stage.offsetTop + parseFloat(getComputedStyle(stage).top || 0)}px`, end: 'bottom bottom', scrub: still ? true : .6 }, defaults: { ease: 'none' }, onUpdate: () => dirty = true });
 tl.to(hero, { yPercent: -110, duration: .55, ease: 'power1.in' }, 0);
@@ -85,8 +87,8 @@ tl.to(hero, { yPercent: -110, duration: .55, ease: 'power1.in' }, 0);
   tl.to(S, { p: k, duration: .75, ease: still ? 'steps(1)' : 'power1.inOut' }, at); tl.fromTo(caps[i], { autoAlpha: 0 }, { autoAlpha: 1, duration: .2 }, at + .45); if (k < 4) tl.to(caps[i], { autoAlpha: 0, duration: .15 }, at + 1.15); });
 tl.to({}, { duration: .35 });
 
-const O = new T.Object3D(), ray = new T.Raycaster(), plane = new T.Plane(), hit = new T.Vector3(), nrm = new T.Vector3(), tmp = new T.Vector3(), opT = new T.Vector3();
-let first = true, last = 0;
+const O = new T.Object3D(), ray = new T.Raycaster(), plane = new T.Plane(), hit = new T.Vector3(), nrm = new T.Vector3(), tmp = new T.Vector3(), opT = new T.Vector3(), away = new T.Vector3(), was = new T.Vector3();
+let first = true, last = 0, rush = 0, chase = 0, tracked = false;
 function frame(ms) {
   if (!seen || (still && !dirty)) return; dirty = false;
   const t = still ? 0 : ms / 1000, dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms;
@@ -99,7 +101,10 @@ function frame(ms) {
   const h = smooth(p), hs = hero.offsetHeight / H * .5; cam.setViewOffset(W, H, wide ? -W * .17 * h : 0, mix(-H * hs, wide ? 0 : H * .15, h), W, H); cam.updateMatrixWorld();
   // cursor in the world
   cam.getWorldDirection(nrm); ray.setFromCamera(mouse, cam); opT.fromArray(OP[a]).lerp(tmp.fromArray(OP[a + 1]), e);
-  plane.setFromNormalAndCoplanarPoint(nrm, opT); const on = mouse.on && !still && ray.ray.intersectPlane(plane, hit);
+  plane.setFromNormalAndCoplanarPoint(nrm, opT); const cast = !still && (mouse.on || mouse.boom) && ray.ray.intersectPlane(plane, hit), on = mouse.on && cast, boom = mouse.boom && cast && p < 3.5; mouse.boom = 0;
+  // how fast the cursor is moving through the flock: a slow cursor parts it, a fast one scatters it
+  rush = mix(on && tracked ? Math.min(30, hit.distanceTo(was) / dt) : 0, rush, Math.exp(-dt * 9)); tracked = !!on; if (on) was.copy(hit);
+  chase = mix(chase, on ? near(0) : 0, 1 - Math.exp(-dt * 3)); const reach = 2.1 + rush * .05;
   if (on && p < .9) { tmp.copy(hit).sub(opT).clampLength(0, 1.6); opT.addScaledVector(tmp, 1 - h); }
   op.position.lerp(opT, k); op.scale.setScalar(mix(.75, 1, near(3) + near(2) * .3)); op.rotation.y = t * .5; ring.position.copy(op.position); ring.position.y -= .28; ring.scale.setScalar(1 + .12 * Math.sin(t * 2.4)); ring.material.opacity = 1 - smooth(p - 3);
 
@@ -108,8 +113,14 @@ function frame(ms) {
     const q = near(0); if (q) { const w = t * .16 * q, cs = Math.cos(w), sn = Math.sin(w), X = x * cs - z * sn; z = x * sn + z * cs; x = X; x += op.position.x * .5 * q; y += op.position.y * .5 * q; }
     if (a === 0 || i) { x += Math.sin(t * .9 + d.t) * .12; } else { x += Math.sin(t * .7) * 1.3 * near(1); }
     y += Math.sin(t * 1.5 + d.t * 3) * .09; z += Math.cos(t * .8 + d.t) * .12;
-    if (on) { const ux = x - hit.x, uy = y - hit.y, uz = z - hit.z, r2 = ux * ux + uy * uy + uz * uz; if (r2 < 6 && p < 3.5) { const m = (1 - r2 / 6) * 1.1 / Math.sqrt(r2 + .1); x += ux * m; y += uy * m; z += uz * m; } }
-    tmp.set(x, y, z); d.p.lerp(tmp, k); d.sc = mix(d.sc, mix(A[3], B[3], g), k);
+    const scout = i === 0 ? chase : 0; // one drone leaves the flock and follows you
+    if (scout) { x = mix(x, hit.x + Math.sin(t * 1.3) * .5, scout); y = mix(y, hit.y + .75 + Math.sin(t * 2.1) * .12, scout); z = mix(z, hit.z + 3.2, scout); }
+    tmp.set(x, y, z); d.b.lerp(tmp, i ? k : mix(k, first ? 1 : 1 - Math.exp(-dt * 3.2), scout));
+    if ((on || boom) && p < 3.5 && scout < .5) { ray.ray.closestPointToPoint(d.b, away).sub(d.b).negate(); const q = away.length() || .01; away.divideScalar(q);
+      if (on && q < reach) d.w.addScaledVector(away, (1 - q / reach) * (26 + rush * 9) * dt);
+      if (boom) d.w.addScaledVector(away, 20 * far * Math.exp(-q / (2.4 * far))); }
+    d.w.addScaledVector(d.o, -13 * dt).multiplyScalar(Math.exp(-dt * 3.4)); d.o.addScaledVector(d.w, dt).clampLength(0, 5); d.p.copy(d.b).add(d.o);
+    d.sc = mix(d.sc, mix(mix(A[3], B[3], g), 1.15, scout), k);
     const vx = first ? 0 : (d.p.x - x0) / dt, vz = first ? 0 : (d.p.z - z0) / dt; d.rx = mix(d.rx, Math.max(-.5, Math.min(.5, vz * .07)), .15); d.rz = mix(d.rz, Math.max(-.5, Math.min(.5, -vx * .07)), .15);
     O.position.copy(d.p); O.rotation.set(d.rx, a === 1 || a === 2 ? Math.PI * near(2) : 0, d.rz); O.scale.setScalar(Math.max(.0001, d.sc)); O.updateMatrix(); for (const m of parts) m.setMatrixAt(i, O.matrix); });
   for (const m of parts) m.instanceMatrix.needsUpdate = true;

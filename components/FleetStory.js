@@ -27,7 +27,7 @@ export default function FleetStory({ headline, lede }) {
           <Blueprint kind="drone" className="at-hero" />
           <div className="fleet-in">
             <h1>{headline.split(/(?<=\.)\s+/).map((l) => <span key={l}>{l} </span>)}</h1>
-            <div><p className="lede">{lede}</p><Note>start with one.</Note></div>
+            <div><p className="lede">{lede}</p><Note className="poke">go on, poke them.</Note></div>
           </div>
         </header>
         {STOPS.map(([h, p]) => <div className="fleet-cap" key={h}><h2>{h}</h2><p>{p}</p></div>)}

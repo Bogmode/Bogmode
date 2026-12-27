@@ -23,7 +23,7 @@ export default async function ContactPage({ searchParams }) {
         <Rise mode="mount" delay={80}>
           <p className="lede">{site.contact.formIntro}</p>
           <div className="telemetry contact-tel">
-            <div><span className="k">EMAIL</span> — {site.contact.email}</div>
+            <div><span className="k">EMAIL</span> — <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></div>
             <div><span className="k">BASE</span> — Winnipeg, MB · Central Time</div>
             <div><span className="k">LANG</span> — EN · UK · RU</div>
           </div>
