@@ -20,7 +20,7 @@ export default function Footer({ site }) {
           <Link href="/privacy">Privacy & cookies</Link>
           <Link href="/terms">Site terms</Link>
         </div>
-        <div className="signoff"><TriMark size={92} animal /><span><GlitchMark /> · built by hand</span></div>
+        <div className="signoff"><TriMark size={92} animal still /><span><GlitchMark /> · built by hand</span></div>
       </div>
     </footer>
   );

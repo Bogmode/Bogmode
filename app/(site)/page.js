@@ -63,13 +63,12 @@ export default async function Home() {
           <div>
             <h2>It takes the shape of the job.</h2>
             <p>Every business runs its own way. I build around yours.</p>
-            <Note className="light" tilt={-3}>spin it.</Note>
           </div>
         </div>
       </section>
 
       <section className="home-end bp-host">
-        <Blueprint kind="gears" className="at-right" />
+        <Blueprint kind="drone" className="at-right" />
         <div className="split-head">
           <h2><Lines>I'm Bogdan. I build this in Winnipeg.</Lines></h2>
           <div><p>Got an idea or a problem? I reply to everything.</p><Link href="/contact" className="action primary">SEND A NOTE</Link></div>

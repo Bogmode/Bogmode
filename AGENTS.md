@@ -22,6 +22,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The wordmark is always `<GlitchMark />` (БОГMODE ⇄ GODMODE melt). Never hard-code "БОГMODE" as plain text in UI.
 - Colours come from CSS variables (`--paper --panel --ink --muted --line --accent --accent-ink --glow`). No hard-coded colours in components except inside dark overlays.
 
+**Adding something new**
+- One big moment per page, or an opener and a closer on the homepage. Drones open the homepage, the metal symbol closes it, the particle hare is it for Agents and Sprint.
+- Motion needs a cause: a scroll, a drag, an agent working.
+- Reuse the triangle, the animals, the drones, the particles or the blueprints. If an idea needs a new style, it doesn't go in.
+- Something in, something out.
+
 **Motion rules (non-negotiable)**
 - Every animation pauses off-screen (IntersectionObserver) and in background tabs.
 - `prefers-reduced-motion: reduce` → still frame / final state, no loops.
