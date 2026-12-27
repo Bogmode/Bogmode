@@ -29,7 +29,7 @@ const inst = (g, m, n) => { const i = new T.InstancedMesh(g, m, n); i.frustumCul
 const lam = (c, o) => new T.MeshLambertMaterial({ color: c, ...o });
 const parts = [inst(body, lam(0xffffff), N), inst(arms, lam(0x7d838b), N), inst(rotors, lam(0xdfe3e6, { transparent: true, opacity: .42, depthWrite: false }), N),
   inst(new T.BoxGeometry(.11, .1, .05).translate(0, -.11, .3), new T.MeshBasicMaterial({ color: ORANGE }), N)]; // the lit camera: shows which way each drone looks
-for (let i = 0; i < N; i++) parts[0].setColorAt(i, new T.Color(i % 4 === 0 ? ORANGE : 0xf1f3f4));
+for (let i = 0; i < N; i++) parts[0].setColorAt(i, new T.Color(i % 14 === 0 ? ORANGE : 0xf1f3f4));
 
 // Sheep
 const wool = merge([new T.IcosahedronGeometry(.34, 1).scale(1, .85, 1.3).translate(0, .46, 0)]);
@@ -52,7 +52,7 @@ const grid = new T.GridHelper(90, 45, 0x2b2f34, 0x22262a); scene.add(grid);
 const op = new T.Mesh(new T.BoxGeometry(.6, .6, .6), new T.MeshBasicMaterial({ color: ORANGE })); scene.add(op);
 const ring = new T.Mesh(new T.RingGeometry(.85, .92, 4).rotateZ(Math.PI / 4).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: ORANGE, side: T.DoubleSide, transparent: true })); scene.add(ring);
 const L = 10, lineG = new T.BufferGeometry(); lineG.setAttribute('position', new T.BufferAttribute(new Float32Array(L * 6), 3));
-const lines = new T.LineSegments(lineG, new T.LineBasicMaterial({ color: ORANGE, transparent: true, opacity: .55 })); lines.frustumCulled = false; scene.add(lines);
+const lines = new T.LineSegments(lineG, new T.LineBasicMaterial({ color: ORANGE, transparent: true, opacity: .32 })); lines.frustumCulled = false; scene.add(lines);
 
 // Flight trails: a streak behind anything that moves fast
 const trailG = new T.BufferGeometry(), tp = new Float32Array(N * 6), tc = new Float32Array(N * 6);

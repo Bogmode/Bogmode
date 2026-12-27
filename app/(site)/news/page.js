@@ -1,10 +1,11 @@
+import { pageMeta } from "@/lib/meta";
 import Crosshair from "@/components/Crosshair";
 import Rise from "@/components/Rise";
 import NewsList from "@/components/NewsList";
 import Scramble from "@/components/Scramble";
 import { getNews } from "@/lib/content";
 
-export const metadata = { title: "News · БОГMODE", description: "Weekly updates on what I'm building." };
+export const metadata = pageMeta({ title: "News", description: "Updates on what I'm building: Drone Shepherd and Agents.", path: "/news" });
 
 export default async function NewsPage() {
   const posts = await getNews();

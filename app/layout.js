@@ -1,10 +1,11 @@
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import { SHARE } from "@/lib/meta";
 import "./globals.css";
 import "@fontsource-variable/geologica/full.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./ops.css";
 
-const DESCRIPTION = "Drone Shepherd, a game about running drones. Agents, an app for running AI agents. Built by Bogdan Tkachuk in Winnipeg.";
+const DESCRIPTION = "Bogmode is Bogdan Tkachuk's studio in Winnipeg. Drone Shepherd, a game about running drones. Agents, an app for running AI agents.";
 
 export const metadata = {
   metadataBase: new URL("https://bogmode.ca"),
@@ -22,9 +23,9 @@ export const metadata = {
     title: "БОГMODE · One person. A whole fleet.",
     description: DESCRIPTION,
     locale: "en_CA",
-    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "БОГMODE. One person. A whole fleet." }],
+    images: [SHARE],
   },
-  twitter: { card: "summary_large_image", title: "БОГMODE · One person. A whole fleet.", description: DESCRIPTION, images: ["/opengraph-image.png"] },
+  twitter: { card: "summary_large_image", title: "БОГMODE · One person. A whole fleet.", description: DESCRIPTION, images: [SHARE] },
   robots: { index: true, follow: true },
 };
 
@@ -38,10 +39,11 @@ export const viewport = {
 const JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "WebSite", "@id": "https://bogmode.ca/#site", url: "https://bogmode.ca", name: "БОГMODE", inLanguage: "en-CA", publisher: { "@id": "https://bogmode.ca/#bogdan" } },
+    { "@type": "WebSite", "@id": "https://bogmode.ca/#site", url: "https://bogmode.ca", name: "БОГMODE", alternateName: ["Bogmode", "bogmode.ca"], inLanguage: "en-CA", publisher: { "@id": "https://bogmode.ca/#studio" } },
+    { "@type": "Organization", "@id": "https://bogmode.ca/#studio", name: "БОГMODE", alternateName: "Bogmode", url: "https://bogmode.ca", logo: "https://bogmode.ca/icon-512.png", email: "hello@bogmode.ca", founder: { "@id": "https://bogmode.ca/#bogdan" }, address: { "@type": "PostalAddress", addressLocality: "Winnipeg", addressRegion: "MB", addressCountry: "CA" }, sameAs: ["https://github.com/Bogmode", "https://www.instagram.com/bogmoder"] },
     {
-      "@type": "Person", "@id": "https://bogmode.ca/#bogdan", name: "Bogdan Tkachuk", alternateName: "БОГMODE", url: "https://bogmode.ca",
-      image: "https://bogmode.ca/icon-512.png",
+      "@type": "Person", "@id": "https://bogmode.ca/#bogdan", name: "Bogdan Tkachuk", url: "https://bogmode.ca/about",
+      image: "https://bogmode.ca/photos/bogdan-studio.jpg",
       address: { "@type": "PostalAddress", addressLocality: "Winnipeg", addressRegion: "MB", addressCountry: "CA" },
       knowsLanguage: ["en", "uk", "ru"],
       sameAs: ["https://www.linkedin.com/in/bogmode/", "https://github.com/Bogmode", "https://www.instagram.com/bogmoder"],
