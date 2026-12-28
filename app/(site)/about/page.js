@@ -1,7 +1,7 @@
 import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
 import Blueprint, { Note } from "@/components/Blueprint";
-import TotemSwarm from "@/components/TotemSwarm";
+import Symbol from "@/components/Symbol";
 import { SPRINT_LIVE } from "@/lib/flags.mjs";
 import { getSite } from "@/lib/content";
 
@@ -36,13 +36,13 @@ export default async function AboutPage() {
             <p>Neither one had done anything wrong. I had a crew and no view of it.</p>
             <p>The machines were the easy part. Knowing when to step in was the work.</p>
           </div>
-          <TotemSwarm />
+          <Symbol />
         </div>
       </section>
 
       <section className="me-work bp-host">
         <Blueprint kind="drone" className="at-right" />
-        <div className="big-head"><h2>So I build for that.</h2><p>The machines do the routine part. A person makes the call.</p></div>
+        <div className="big-head"><h2>It takes the shape of the job.</h2><p>A game, an app, a service. The machines do the routine part. A person makes the call.</p></div>
         <ul>{WORK.map(([href, name, line]) => <li key={href}><Link href={href}><h3>{name}</h3><p>{line}</p><span aria-hidden="true">→</span></Link></li>)}</ul>
       </section>
 
