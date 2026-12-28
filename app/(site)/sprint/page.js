@@ -33,7 +33,7 @@ const FAQ = [
   ["What does it cost?", PRICE ? `${PRICE} for one workflow. The price is fixed before work starts.${FIRST_CLIENT ? ` My first client pays ${FIRST_CLIENT}, in return for a testimonial and real numbers.` : ""}` : "One fixed price for one workflow. You get the number in writing after the first call, before any work starts."],
   ["What if the agent gets something wrong?", "It will meet cases it has not seen. That is why anything outside your rules stops and waits for a person instead of going out."],
   ["Do we need to change our software?", "Usually not. I start with the inbox, spreadsheet, CRM or accounting tool you use now. If a tool cannot be connected, I tell you on the first call."],
-  ["When do we talk?", "Evenings after 4:30 or weekends, Central Time. I run sprints outside my day job, so I take one at a time. Between calls you get written updates."],
+  ["When do we talk?", "Evenings after 4:30 or weekends, Central Time. I take one at a time. Between calls you get written updates."],
   ["What happens after two weeks?", "You can run it yourself, or keep me on monthly to watch it, fix it and extend it. That part is optional."],
 ];
 
