@@ -1,55 +1,62 @@
 import { pageMeta } from "@/lib/meta";
 import Link from "next/link";
-import Crosshair from "@/components/Crosshair";
-import Rise from "@/components/Rise";
-import Scramble from "@/components/Scramble";
 import Blueprint, { Note } from "@/components/Blueprint";
 import TotemSwarm from "@/components/TotemSwarm";
-import PlayerCard from "@/components/game/PlayerCard";
+import { SPRINT_LIVE } from "@/lib/flags.mjs";
 import { getSite } from "@/lib/content";
 
-export const metadata = pageMeta({ title: "About Bogdan Tkachuk", description: "I'm Bogdan Tkachuk. I build a game about drones and an app for AI agents, in Winnipeg, Canada.", path: "/about" });
+export const metadata = pageMeta({ title: "About Bogdan Tkachuk", description: "I'm Bogdan Tkachuk. I run a crew of AI agents from Winnipeg and build a game, an app and a service around one idea: machines do the routine, a person makes the call.", path: "/about" });
+
+const WORK = [
+  ["/drone-shepherd", "Drone Shepherd", "The game. You run a crew of drones, and pushing harder is usually the wrong move."],
+  ["/agents", "Agents", "The app. Every AI agent in one window. You see who's working and who's stuck."],
+  ...(SPRINT_LIVE ? [["/sprint", "Agent Setup Sprint", "The service. I set up one agent in your business, and your team keeps the final say."]] : []),
+];
 
 export default async function AboutPage() {
   const site = await getSite();
-  const email = site.contact?.email;
   return (
-    <section className="about-v2 bp-host">
-      <Blueprint kind="wolf" className="at-left" />
-      <Rise mode="mount">
-        <div className="sec-head">
-          <span className="xh"><Crosshair size={16} /></span>
-          <h1 className="about-title"><Scramble text="Hi, I'm Bogdan." /></h1>
+    <div className="me">
+      <header className="me-top">
+        <div>
+          <h1>I&apos;m the one person.</h1>
+          {site.about.map((p) => <p className="lede" key={p}>{p}</p>)}
         </div>
-      </Rise>
-      <div className="about-grid">
-        <div className="about-body">
-          {site.about.map((para, i) => (
-            <Rise mode="mount" delay={90 + i * 70} key={i}>
-              <p className="lede">{para}</p>
-            </Rise>
-          ))}
-          <Rise mode="mount" delay={420}>
-            <div className="about-connect">
-              <span className="about-connect-label">PRESS START</span>
-              <div className="hero-actions">
-                {email && <a className="action primary" href={`mailto:${email}`}>SAY HI →</a>}
-                <Link className="action secondary" href="/contact">SEND A NOTE →</Link>
-              </div>
-              <div className="about-links">
-                {site.links?.linkedin && <a href={site.links.linkedin}>LINKEDIN <span>· full CV, roles, dates</span></a>}
-                {site.links?.github && <a href={site.links.github}>GITHUB <span>· the code</span></a>}
-                {site.instagramUrl && <a href={site.instagramUrl}>INSTAGRAM <span>· the behind-the-scenes</span></a>}
-              </div>
-            </div>
-          </Rise>
+        <figure>
+          <Note arrow="down" tilt={-4}>me.</Note>
+          <img src={site.portrait} width="960" height="1440" alt="Bogdan in orange-tinted glasses and a navy work jacket, leaning on a table" />
+        </figure>
+      </header>
+
+      <section className="me-story">
+        <div className="fleet-in">
+          <div>
+            <h2>Two version fours</h2>
+            <p>One week in December I was building the same game in two AI chats at once. Both were going fine. By Wednesday I had two version fours, and they didn&apos;t agree.</p>
+            <p>Neither one had done anything wrong. I had a crew and no view of it.</p>
+            <p>The machines were the easy part. Knowing when to step in was the work.</p>
+          </div>
+          <TotemSwarm />
         </div>
-        <Rise mode="mount" delay={160}>
-          <p className="photo-note"><Note arrow="down" tilt={-4}>me.</Note></p>
-          <PlayerCard portrait={site.portrait} />
-        </Rise>
-      </div>
-      <TotemSwarm />
-    </section>
+      </section>
+
+      <section className="me-work bp-host">
+        <Blueprint kind="drone" className="at-right" />
+        <div className="big-head"><h2>So I build for that.</h2><p>The machines do the routine part. A person makes the call.</p></div>
+        <ul>{WORK.map(([href, name, line]) => <li key={href}><Link href={href}><h3>{name}</h3><p>{line}</p><span aria-hidden="true">→</span></Link></li>)}</ul>
+      </section>
+
+      <section className="me-end">
+        <div>
+          <h2>The name</h2>
+          <p>Bogdan starts with <span lang="uk">Бог</span>. Look it up.</p>
+        </div>
+        <div>
+          <p>Got an idea or a problem? I reply to everything.</p>
+          <div className="hero-actions"><Link className="action primary" href="/contact">SEND A NOTE</Link></div>
+          <p className="me-links">{site.links?.linkedin && <a href={site.links.linkedin}>LinkedIn</a>}{site.instagramUrl && <a href={site.instagramUrl}>Instagram</a>}</p>
+        </div>
+      </section>
+    </div>
   );
 }
