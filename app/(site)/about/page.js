@@ -29,24 +29,27 @@ export default async function AboutPage() {
       </header>
 
       <section className="me-story">
-        <div className="fleet-in">
-          <div>
-            <h2>Two version fours</h2>
-            <p>One week in December I was building the same game in two AI chats at once. Both were going fine. By Wednesday I had two version fours, and they didn&apos;t agree.</p>
-            <p>Neither one had done anything wrong. I had a crew and no view of it.</p>
-            <p>The machines were the easy part. Knowing when to step in was the work.</p>
-          </div>
-          <Symbol />
+        <h2>Two version fours</h2>
+        <div>
+          <p>One week in December I was building the same game in two AI chats at once. Both were going fine. By Wednesday I had two version fours, and they didn&apos;t agree.</p>
+          <p>Neither one had done anything wrong. I had a crew and no view of it.</p>
+          <p>The machines were the easy part. Knowing when to step in was the work.</p>
         </div>
       </section>
 
-      <section className="me-work bp-host">
-        <Blueprint kind="drone" className="at-right" />
-        <div className="big-head"><h2>It takes the shape of the job.</h2><p>A game, an app, a service. The machines do the routine part. A person makes the call.</p></div>
-        <ul>{WORK.map(([href, name, line]) => <li key={href}><Link href={href}><h3>{name}</h3><p>{line}</p><span aria-hidden="true">→</span></Link></li>)}</ul>
+      <section className="me-shape">
+        <div className="fleet-in">
+          <Symbol />
+          <div>
+            <h2>It takes the shape of the job.</h2>
+            <p>A game, an app, a service. The machines do the routine part. A person makes the call.</p>
+            <ul>{WORK.map(([href, name, line]) => <li key={href}><Link href={href}><h3>{name}</h3><p>{line}</p><span aria-hidden="true">→</span></Link></li>)}</ul>
+          </div>
+        </div>
       </section>
 
-      <section className="me-end">
+      <section className="me-end bp-host">
+        <Blueprint kind="drone" className="at-right" />
         <div>
           <h2>The name</h2>
           <p>Bogdan starts with <span lang="uk">Бог</span>. Look it up.</p>
