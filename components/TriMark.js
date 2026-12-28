@@ -5,7 +5,7 @@ import { SKIN_TOTEM } from "./totems";
 import { useSkin } from "./SkinProvider";
 
 // The flat version of the symbol, for small sizes: a triangle with a dot on each corner that turns as the page scrolls, unless `still`.
-// `animal` puts the current totem inside. It stays upright while the triangle turns. The metal version is Symbol.js, used once.
+// `animal` puts the current totem inside. It stays upright while the triangle turns. The metal version is Symbol.js, used once, on the About page.
 const path = (p) => `M${p.map((q) => q.join(" ")).join("L")}Z`;
 const CORNERS = [[0, -164], [142, 82], [-142, 82]];
 

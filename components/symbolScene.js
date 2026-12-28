@@ -86,7 +86,7 @@ normal = normalize(normal + .16 * vec3(sin(vW.y * 3.1 + fl * 1.3 + uT * .6), cos
   const slots = base.map((b, i) => { const g = new T.Group(); ORDER.forEach((n) => seat[n][i] && g.add(seat[n][i].mesh)); beast.add(g); return { g, z: i * 0.012, wait: (b.c[1] + 1.2) / 2.4 }; });
   const eye = new T.Mesh(new T.OctahedronGeometry(0.045), new T.MeshBasicMaterial()); beast.add(eye);
   let from = ANIMALS[animal] ? animal : "dragon", to = from, t = 1; const queue = [], ca = new T.Color(), cb = new T.Color();
-  let angle = 0, speed = 0, mark = 0, forging = forge && !still, begun = false, age = 0;
+  let angle = 0, speed = 0, mark = 0, forging = forge && !still, begun = false, age = 0, real = 0;
   const pose = () => {
     slots.forEach((s, i) => {
       const a = seat[from][i], b = seat[to][i], e = ease(t * 1.6 - Math.min(1, Math.max(0, s.wait)) * 0.6), first = e < 0.5 && from !== to, on = first ? a : b, lift = Math.sin(Math.PI * e);
@@ -167,7 +167,7 @@ void main() {
   }
   const bare = () => { rotors.forEach((r) => { r.back.visible = r.disc.visible = front.value > r.hold.getWorldPosition(new T.Vector3()).y + 0.3; }); eye.visible = front.value > eye.position.y + 0.3; };
   const forgeStep = (dt) => {
-    if (begun) age += dt;
+    if (begun) age += real || dt; // real time, so a slow screen skips ahead instead of dragging the entrance out
     const u = dust.material.uniforms; u.uG.value = Math.max(0, Math.min(1, (age - 0.4) / 1.7)); u.uA.value = angle; u.uD.value = dpr;
     front.value = age < 2.2 ? -3 : -2.5 + 5.4 * ease((age - 2.2) / 1.5); bare();
     if (age < 3.8) return;
@@ -179,7 +179,7 @@ void main() {
   // Runs at the screen's own refresh rate (120 Hz where the browser allows it). If frames run late, it lowers its resolution, never its speed.
   let raf = 0, last = 0, seen = false, late = [], best = 99;
   const loop = (now) => {
-    raf = requestAnimationFrame(loop); const ms = now - last; last = now; step(Math.min(0.05, ms / 1000)); draw();
+    raf = requestAnimationFrame(loop); const ms = now - last; last = now; real = Math.min(0.6, ms / 1000); step(Math.min(0.05, ms / 1000)); draw();
     if (ms < 200) late.push(ms);
     if (late.length >= 60) { const s = [...late].sort((a, b) => a - b), avg = late.reduce((a, b) => a + b) / 60; best = Math.min(best, s[30]); late = []; if ((avg > best * 1.3 || avg > 22) && dpr > 1) { dpr = Math.max(1, dpr - 0.25); size(); } }
   };
