@@ -29,11 +29,11 @@ export default async function AboutPage() {
       </header>
 
       <section className="me-story">
-        <h2>Two version fours</h2>
+        <h2>The same game, twice.</h2>
         <div>
-          <p>One week in December I was building the same game in two AI chats at once. Both were going fine. By Wednesday I had two version fours, and they didn&apos;t agree.</p>
-          <p>Neither one had done anything wrong. I had a crew and no view of it.</p>
-          <p>The machines were the easy part. Knowing when to step in was the work.</p>
+          <p>In December I had two AI chats working on my game at the same time. Both did good work. A few days in I had two different games, and both were called version four.</p>
+          <p>Neither one had made a mistake. They just couldn&apos;t see each other, and I wasn&apos;t looking.</p>
+          <p>So now I build things that show me what the crew is doing, and stop when they need me.</p>
         </div>
       </section>
 

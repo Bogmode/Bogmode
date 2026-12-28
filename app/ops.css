@@ -27,7 +27,7 @@
 .bm .ops-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
 .bm .ops-stage .ops-dust { position: absolute; inset: auto; margin: 0; pointer-events: none; }
 .bm .ops-hero-copy { position: relative; z-index: 1; padding-bottom: clamp(32px, 5vh, 56px); }
-.bm .ops-desk { position: absolute; right: max(28px, calc(50vw - 632px)); top: 0; bottom: 0; width: min(330px, 27vw); display: flex; flex-direction: column; justify-content: center; gap: 14px; pointer-events: none; }
+.bm .ops-desk { position: absolute; right: max(28px, calc(50% - 50cqw)); top: 0; bottom: 0; width: min(330px, 27vw); display: flex; flex-direction: column; justify-content: center; gap: 14px; pointer-events: none; }
 .bm .ops-card { pointer-events: auto; min-height: 236px; display: flex; flex-direction: column; background: #1c1e22; border: 1px solid #3a3d42; }
 .bm .ops-card[data-waiting="true"] { background: #fff; color: #111214; border-color: #fff; }
 .bm .ops-card-head { display: flex; justify-content: space-between; margin: 0; padding: 12px 18px; font: 600 var(--t-label) var(--mono); border-bottom: 1px solid #3a3d42; color: #aeb3ba; }
@@ -120,7 +120,7 @@
 
 /* Full-width swarm under a hero */
 .bm .ops-hero .totem-swarm { height: clamp(400px, 62vh, 680px); margin-top: -8px; border: 0; clip-path: polygon(0 72px, 54% 72px, calc(54% + 72px) 0, 100% 0, 100% 100%, 0 100%); }
-.bm .swarm-name { position: absolute; left: max(28px, calc(50vw - 632px)); bottom: 32px; color: #fff; font-size: var(--t-body); font-weight: 400; pointer-events: none; transition: opacity .5s; }
+.bm .swarm-name { position: absolute; left: max(28px, calc(50% - 50cqw)); bottom: 32px; color: #fff; font-size: var(--t-body); font-weight: 400; pointer-events: none; transition: opacity .5s; }
 
 /* Two doors */
 .bm .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
@@ -255,7 +255,7 @@
 
 /* ── Alive: jobs running at the same time around the swarm ── */
 .bm .alive { position: relative; }
-.bm .alive-areas { position: absolute; inset: 72px max(28px, calc(50vw - 632px)) 0; margin: 0; padding: 36px 0; list-style: none; display: grid; grid-template-columns: repeat(2, 260px); justify-content: space-between; align-content: space-evenly; pointer-events: none; color: #fff; }
+.bm .alive-areas { position: absolute; inset: 72px max(28px, calc(50% - 50cqw)) 0; margin: 0; padding: 36px 0; list-style: none; display: grid; grid-template-columns: repeat(2, 260px); justify-content: space-between; align-content: space-evenly; pointer-events: none; color: #fff; }
 .bm .alive-areas li { min-height: 60px; transition: opacity .6s; opacity: .62; }
 .bm .alive-areas li[data-on] { opacity: 1; }
 .bm .alive-areas li:nth-child(3) { transform: translateX(26px); } .bm .alive-areas li:nth-child(4) { transform: translateX(-26px); }
@@ -293,7 +293,7 @@
 .bm .fleet-cap { position: relative; z-index: 2; padding: 28px; } .bm .fleet-cap h2 { margin: 0; font-size: var(--t-h2); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; } .bm .fleet-cap p { margin: 12px 0 0; font-size: var(--t-body); color: #d5d8db; }
 .bm .fleet:not([data-off]) { height: 560vh; }
 .bm .fleet:not([data-off]) .fleet-stage { position: sticky; top: 62px; height: calc(100vh - 62px); height: calc(100svh - 62px); }
-.bm .fleet:not([data-off]) .fleet-cap { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: min(40%, 500px); padding: 32px 28px; padding-left: max(28px, calc(50vw - 632px)); width: max(420px, calc(50vw - 200px)); background: #0f1113; opacity: 0; visibility: hidden; }
+.bm .fleet:not([data-off]) .fleet-cap { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: min(40%, 500px); padding: 32px 28px; padding-left: max(28px, calc(50% - 50cqw)); width: max(420px, calc(50vw - 200px)); background: #0f1113; opacity: 0; visibility: hidden; }
 .bm .split-head { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px 56px; align-items: end; } .bm .split-head p { margin: 0 0 18px; max-width: 34ch; font-size: var(--t-body); line-height: 1.55; }
 .bm :is(.split-head, .home-agents, .home-sprint) h2 { margin: 0; font-size: var(--t-h2); font-weight: 800; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
 .bm .home-shot { position: relative; display: block; overflow: hidden; margin-top: 40px; height: clamp(280px, 48vw, 640px); background: #111214; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%); }
@@ -452,9 +452,8 @@
 .bm .me-top .note { position: absolute; z-index: 1; left: -74px; top: 8%; }
 .bm .me-story { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 24px 72px; padding-bottom: clamp(56px, 8vw, 104px); border-top: 1px solid var(--line); }
 .bm .me-story h2 { margin: 0; font-size: var(--t-h2); line-height: 1.04; letter-spacing: -.035em; } .bm .me-story p { margin: 0 0 14px; font-size: var(--t-body); line-height: 1.6; }
-.bm .me { container-type: inline-size; } /* keeps the full-width band's content on the page's edges, scrollbar or not */
 .bm .me-shape { position: relative; z-index: 1; width: 100vw; margin-left: calc(50% - 50vw); padding: 0; background: #0f1113; color: #fff; --accent-text: var(--accent); --tri-bg: #0f1113; }
-.bm .me-shape .fleet-in { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px 56px; align-items: center; max-width: 100cqw; padding: 32px 0 40px; }
+.bm .me-shape .fleet-in { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px 56px; align-items: center; padding-block: 32px 40px; }
 .bm .me-shape h2 { margin: 0; font-size: var(--t-h2); line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; } .bm .me-shape h2 + p { margin: 16px 0 28px; max-width: 40ch; font-size: var(--t-body); }
 .bm .me-shape ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #3a3e44; } .bm .me-shape li { border-bottom: 1px solid #3a3e44; }
 .bm .me-shape li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; padding: 18px 0; color: #fff; text-decoration: none; transition: padding .25s; }
@@ -467,3 +466,13 @@
   .bm .me-top, .bm .me-story, .bm .me-shape .fleet-in, .bm .me-end { grid-template-columns: minmax(0, 1fr); } .bm .me-top { padding-top: 32px; gap: 0; } .bm .me-top > div { padding-bottom: 28px; } .bm .me-top h1 { margin-bottom: 22px; }
   .bm .me-top img { height: 108vw; } .bm .me-top .note { left: 18px; top: 18px; color: #111214; }
 }
+
+/* ── One grid. Everything starts on the same left edge as the header, and two-column sections share one right column.
+   100cqw is the width of <main>'s content, so full-width bands line up with the rest even when the browser shows a scrollbar. ── */
+.bm main.wrap { container-type: inline-size; }
+.bm main :is(.ops-hero-copy, .fleet-in, .sprint-band-in) { max-width: 100cqw; padding-inline: 0; }
+@media (min-width: 821px) {
+  .bm main :is(.ops-hero-copy, .big-head, .split-head, .sprint-band-in, .me-top, .me-story, .me-end), .bm main :is(.fleet-hero, .home-sprint, .me-shape) .fleet-in { grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); column-gap: 56px; }
+  .bm main :is(.me-story, .me-end) { align-items: first baseline; }
+}
+.bm .me-end h2 { font-size: var(--t-h2); line-height: 1.04; letter-spacing: -.035em; }

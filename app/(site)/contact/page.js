@@ -1,5 +1,4 @@
 import { pageMeta } from "@/lib/meta";
-import Crosshair from "@/components/Crosshair";
 import Rise from "@/components/Rise";
 import ContactForm from "@/components/ContactForm";
 import { getSite } from "@/lib/content";
@@ -15,7 +14,6 @@ export default async function ContactPage({ searchParams }) {
     <section>
       <Rise mode="mount">
         <div className="sec-head">
-          <span className="xh"><Crosshair size={16} /></span>
           <h1 className="page-title">Contact</h1>
           <span className="tag">CHANNEL — OPEN</span>
         </div>

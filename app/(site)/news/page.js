@@ -1,5 +1,4 @@
 import { pageMeta } from "@/lib/meta";
-import Crosshair from "@/components/Crosshair";
 import Rise from "@/components/Rise";
 import NewsList from "@/components/NewsList";
 import Scramble from "@/components/Scramble";
@@ -13,7 +12,6 @@ export default async function NewsPage() {
     <section>
       <Rise mode="mount">
         <div className="sec-head">
-          <span className="xh"><Crosshair size={16} /></span>
           <h1 className="page-title">News</h1>
           <Scramble className="tag" text="WEEKLY" />
         </div>

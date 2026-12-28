@@ -16,6 +16,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Six skins (`components/SkinProvider.js`, CSS `.bm[data-skin=…]` in `app/globals.css`): asiimov, verdant, vulcan, manticore, donatello, mono. A skin changes the accent and the totem animal (`components/totems.js`), never the base. Drone Shepherd is verdant, Agents and Sprint are vulcan.
 - Blueprint drawings (`Blueprint`) are background texture behind real content, never their own section. Handwriting (`Note`) points at real things, sparingly.
 - Body copy is Geologica 300 and short. Leave space empty.
+- One grid: everything starts on the header's left edge, and two-column sections use the shared right column ("One grid" in `app/ops.css`). Don't set your own columns.
 - Zero border-radius, mono labels in caps, crosshair/corner-bracket motifs, faint grid, film grain.
 - The symbol is a triangle with a rotor on each corner and an animal inside. Metal and 3D once, on the About page (`components/Symbol.js`); flat everywhere else (`components/TriMark.js`). Animal pieces live in `components/shards.js`. The triangle turns, the animal stays upright.
 - Type: headings and the wordmark are Geologica 800–900 with `"SHRP" 100`. Mono (JetBrains Mono) is for labels only. Eight sizes, as `--t-*` variables in `app/ops.css`; don't add more.
