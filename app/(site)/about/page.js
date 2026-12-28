@@ -49,7 +49,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="me-end bp-host">
-        <Blueprint kind="drone" className="at-right" />
+        <Blueprint kind="drone" notes="name" className="at-right" />
         <div>
           <h2>The name</h2>
           <p>Bogdan starts with <span lang="uk">Бог</span>. Look it up.</p>

@@ -14,7 +14,7 @@ export default function Nav() {
     <nav aria-label="Main navigation">
       <div className="nav-in">
         <Link href="/" className="mark">
-          <span className="xh"><TriMark size={24} /></span>
+          <span className="xh"><TriMark size={32} /></span>
           <GlitchMark />
         </Link>
         <div className="nav-links">
