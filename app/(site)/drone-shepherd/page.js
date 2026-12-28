@@ -32,7 +32,7 @@ export default function DroneShepherdPage() {
       </header>
 
       <div className="bp-host">
-        <Blueprint kind="field" className="at-wide" />
+        <Blueprint kind="field" notes="flock" className="at-wide" />
         <section className="facts">
           <div><h2>Herd</h2><p>Bring the flock home before the light goes.</p></div>
           <div><h2>Run the crew</h2><p>Pick the way, send the drones, sort out the trouble.</p></div>

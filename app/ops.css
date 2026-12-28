@@ -186,13 +186,14 @@
   background-image: linear-gradient(var(--g1) 1px, transparent 1px), linear-gradient(90deg, var(--g1) 1px, transparent 1px), linear-gradient(var(--g2) 1px, transparent 1px), linear-gradient(90deg, var(--g2) 1px, transparent 1px); }
 .bm .bp-host { position: relative; }
 .bm .bp-host > *:not(.bp) { position: relative; z-index: 1; }
-.bm .bp { position: absolute; z-index: 0; pointer-events: none; opacity: .38; transform: translateY(calc(var(--s, 0) * -70px)); }
+.bm .bp { position: absolute; z-index: 0; pointer-events: none; transform: translateY(calc(var(--s, 0) * -70px)); }
 .bm .bp.at-hero { width: max(980px, 92vw); right: -34%; top: -46%; }
-.bm .bp.at-wide { width: max(980px, 92vw); left: 34%; top: 8%; }
-.bm .bp.at-right { width: 620px; right: -90px; top: 0; } .bm .bp-drone.at-right { width: max(980px, 84vw); right: -46%; top: -20%; }
+.bm .bp.at-wide { width: clamp(980px, 92vw, 1216px); left: 34%; top: 8%; }
+.bm .bp.at-right { width: 620px; right: -90px; top: 0; } .bm .bp-drone.at-right { width: clamp(980px, 84vw, 1110px); right: -46%; top: -20%; }
 .bm .bp.at-left { width: 640px; left: 120px; top: 30%; }
 .bm .bp > svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: var(--accent-text); }
 .bm .bp :is(path, circle, rect) { vector-effect: non-scaling-stroke; }
+.bm .bp-draw { opacity: .38; }
 .bm .bp-line { stroke-width: 1.4; opacity: .5; }
 .bm .bp-line .bp-line, .bm .bp-spin .bp-line { opacity: .5; }
 .bm .bp-thin { stroke-width: 1; opacity: .16; }
@@ -310,7 +311,7 @@
 .bm .alive-rows .alive-name { margin: 0; } .bm .alive-rows .alive-line { font-size: var(--t-body); color: #d5d8db; } .bm .alive-rows li[data-on] .alive-name { color: #fff; } .bm .alive-rows li[data-on] .alive-name::before { background: var(--accent); border-color: var(--accent); }
 .bm .alive-rows button { justify-self: start; min-height: 44px; padding: 0 4px; border: 0; border-bottom: 2px solid var(--accent); background: none; color: var(--accent); font: 400 36px/1 "Myfont", cursive; -webkit-text-stroke: .6px currentColor; cursor: pointer; }
 @media (max-width: 820px) {
-  .bm .bp { opacity: .3; } .bm .bp.at-hero { width: 900px; right: -560px; top: -60px; } .bm .bp.at-wide { width: 900px; left: 0; top: 46%; } .bm .bp.at-right { width: 460px; right: -120px; } .bm .bp-drone.at-right { width: 900px; right: -480px; top: -20px; } .bm .bp.at-left { width: 460px; left: -40px; top: 34%; }
+  .bm .bp-draw { opacity: .3; } .bm .bp.at-hero { width: 900px; right: -560px; top: -60px; } .bm .bp.at-wide { width: 900px; left: 0; top: 46%; } .bm .bp.at-right { width: 460px; right: -120px; } .bm .bp-drone.at-right { width: 900px; right: -480px; top: -20px; } .bm .bp.at-left { width: 460px; left: -40px; top: 34%; }
   .bm .fleet-in { padding: 0 18px; }
   .bm .fleet-hero .fleet-in, .bm .split-head, .bm .home-agents .fleet-in, .bm .home-sprint .fleet-in { grid-template-columns: minmax(0, 1fr); }
   .bm .fleet-hero .fleet-in { gap: 16px; } .bm .fleet-hero h1 { font-size: var(--t-h1); } .bm .fleet-hero .lede { margin-bottom: 12px; }
@@ -441,7 +442,7 @@
 /* ── Gear train ── */
 .bm .bp-gear { transform: rotate(calc(var(--r, 0) * var(--k) * 1deg + var(--at))); }
 .bm .bp text { fill: var(--accent-text); stroke: none; font: 400 13px var(--mono); }
-.bm .bp-gears.at-right { width: max(860px, 74vw); right: -30%; top: 4%; }
+.bm .bp-gears.at-right { width: clamp(860px, 74vw, 978px); right: -30%; top: 4%; }
 @media (max-width: 820px) { .bm .bp-gears.at-right { width: 760px; right: -420px; top: 24%; } }
 
 /* ── About ── */
@@ -479,3 +480,15 @@
 .bm .me-end h2 { font-size: var(--t-h2); line-height: 1.04; letter-spacing: -.035em; }
 /* The corner brackets frame the page below the header, so the turning mark and the totem picker stay clear. */
 @media (min-width: 821px) { .bm .frame { top: 78px; } }
+
+/* ── Notes on the drawings: written letter by letter as you scroll to them, crossed out, tried again ── */
+.bm .bn { opacity: .78; }
+.bm .bp .bn text { font: 400 46px/1 "Myfont", cursive; letter-spacing: -.02em; fill: var(--accent-text); stroke: var(--accent-text); stroke-width: .7; }
+.bm .bn tspan { transition: fill-opacity .12s linear, stroke-opacity .12s linear; transition-delay: calc(var(--i) * 55ms); }
+.bm .bp .bn .bn-stroke { fill: none; stroke: var(--accent-text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; vector-effect: none; transition: stroke-dashoffset .45s ease-out .75s, stroke-opacity 0s .75s; }
+.bm .bp .bn .bn-cut { transition-delay: .05s; }
+.bm .bp[data-hand] .bn:not([data-on]) tspan { fill-opacity: 0; stroke-opacity: 0; transition-delay: 0s; }
+.bm .bp[data-hand] .bn:not([data-on]) .bn-stroke, .bm .bp[data-hand] .bn:not([data-off]) .bn-cut { stroke-dashoffset: 1; stroke-opacity: 0; transition-delay: 0s; }
+.bm .bn[data-off] text { opacity: .55; transition: opacity .4s; }
+.bm .bn-narrow { display: none; }
+@media (max-width: 820px) { .bm .bn-wide { display: none; } .bm .bn-narrow { display: inline; } }

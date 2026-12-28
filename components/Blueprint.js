@@ -101,20 +101,53 @@ function Gears() {
   );
 }
 
+// Working notes in Bogdan's handwriting, written on the drawing while you scroll past it, sometimes crossed out and tried again.
+// Each set belongs to one spot on the site, because the notes sit where that page has empty room. [text, x, y, tilt, at, extra]
+// `at` is how far down the screen the note is when it gets written (1 = bottom edge). extra: cut = when it's crossed out, line = underlined, to = a pointer line, wide / narrow = desktop or phone only.
+// Letters and basic punctuation only: the font has no digits, dashes or Cyrillic.
+const NOTES = {
+  end: [["test it", -60, 164, -5, 0.66, { wide: true, cut: 0.4 }], ["test it", 330, 70, -5, 0.8, { narrow: true, cut: 0.42 }], ["not this time", 150, 420, -3, 0.8, {}], ["launch it", 372, 484, -5, 0.78, { line: true }]],
+  name: [["too heavy", -190, 150, -4, 0.7, { wide: true, cut: 0.46 }], ["too heavy", 300, 64, -4, 0.8, { narrow: true, cut: 0.42 }], ["thinner arms", -170, 226, -4, 0.56, { wide: true, to: "M64 214C84 206 100 196 112 178M112 178L98 188M112 178L114 194" }], ["there.", 420, 452, -5, 0.78, {}]],
+  gate: [["wind from here", 90, 40, -3, 0.72, { wide: true, to: "M100 62C160 74 230 72 292 58M292 58L278 52M292 58L282 70" }], ["easy now", 640, 150, -5, 0.6, { wide: true }]],
+  flock: [["wide", 40, 158, -4, 0.62, { wide: true, cut: 0.44 }], ["wider", 150, 168, -4, 0.42, { wide: true, line: true }], ["leave her be", 560, 164, -3, 0.36, { wide: true }]],
+  check: [["who checks this?", 60, 140, -4, 0.7, { wide: true }], ["the other one", 120, 206, -3, 0.5, { wide: true, to: "M372 190C394 182 414 182 434 192M434 192L421 182M434 192L418 197" }]],
+  pace: [["too fast", 560, 508, -4, 0.8, { wide: true, cut: 0.62 }], ["slower", 490, 578, -4, 0.68, { wide: true }], ["better", 655, 582, -5, 0.58, { wide: true, line: true }]],
+};
+
+function Handwriting({ set }) {
+  return NOTES[set].map(([text, x, y, tilt, at, { cut, line, to, wide, narrow }]) => {
+    const w = text.length * 17;
+    return (
+      <g key={`${text}${x}`} className={`bn${wide ? " bn-wide" : narrow ? " bn-narrow" : ""}`} data-y={y} data-at={at} data-cut={cut}>
+        {to && <path className="bn-stroke" pathLength="1" d={to} />}
+        <g transform={`rotate(${tilt} ${x} ${y})`}>
+          <text x={x} y={y}>{[...text].map((c, i) => <tspan key={i} style={{ "--i": i }}>{c}</tspan>)}</text>
+          {line && <path className="bn-stroke" pathLength="1" d={`M${x - 4} ${y + 13}C${x + w * 0.3} ${y + 8} ${x + w * 0.7} ${y + 17} ${x + w} ${y + 9}`} />}
+          {cut && <path className="bn-stroke bn-cut" pathLength="1" d={`M${x - 8} ${y - 8}C${x + w * 0.3} ${y - 18} ${x + w * 0.6} ${y - 6} ${x + w + 6} ${y - 17}`} />}
+        </g>
+      </g>
+    );
+  });
+}
+
 const DRAWINGS = { drone: [Drone, "40 0 1160 470"], field: [Field, "40 0 1160 440"], gears: [Gears, "90 20 1180 690"] };
 
-export default function Blueprint({ kind, className = "" }) {
+export default function Blueprint({ kind, notes, className = "" }) {
   const box = useRef(null);
   const [Draw, view] = DRAWINGS[kind] || [() => <Totem name={kind} />, "20 0 600 460"];
   useEffect(() => {
     const el = box.current;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0, live = false;
+    const hand = [...el.querySelectorAll(".bn")].map((g) => ({ g, y: +g.dataset.y, at: +g.dataset.at, cut: +g.dataset.cut || 0 })), [, top, , tall] = view.split(" ").map(Number);
+    if (hand.length) el.dataset.hand = "";
     const place = () => {
       raf = 0;
       const r = el.getBoundingClientRect(), vh = innerHeight, mid = r.top + r.height / 2;
       const p = r.top + scrollY < vh * 0.5 ? Math.min(1, 0.55 + scrollY / vh) : Math.max(0, Math.min(1, (vh * 1.02 - r.top) / Math.min(vh * 0.62, r.height * 0.9 + vh * 0.25)));
       el.style.setProperty("--p", (1 - (1 - p) ** 2).toFixed(3));
+      const last = scrollY + vh > document.documentElement.scrollHeight - 8; // the end of the page finishes every note
+      hand.forEach(({ g, y, at, cut }) => { const f = (r.top + ((y - top) / tall) * r.height) / vh; g.toggleAttribute("data-on", live && (last || f < at)); g.toggleAttribute("data-off", live && cut > 0 && (last || f < cut)); });
       el.style.setProperty("--r", ((vh - r.top) * 0.11).toFixed(2));
       el.style.setProperty("--s", Math.max(-1, Math.min(1, (mid - vh / 2) / (vh / 2))).toFixed(3));
     };
@@ -123,10 +156,10 @@ export default function Blueprint({ kind, className = "" }) {
     io.observe(el); place();
     addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
     return () => { io.disconnect(); cancelAnimationFrame(raf); removeEventListener("scroll", ask); removeEventListener("resize", ask); };
-  }, []);
+  }, [view]);
   return (
     <div className={`bp bp-${DRAWINGS[kind] ? kind : "totem"} ${className}`} ref={box} aria-hidden="true">
-      <svg viewBox={view} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><Draw /></svg>
+      <svg viewBox={view} preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g className="bp-draw"><Draw /></g>{notes && <Handwriting set={notes} />}</svg>
     </div>
   );
 }

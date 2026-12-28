@@ -17,7 +17,7 @@ export default async function Home() {
       <FleetStory headline={site.headline} lede={site.lede} />
 
       <section className="home-game bp-host" id="work">
-        <Blueprint kind="field" className="at-wide" />
+        <Blueprint kind="field" notes="gate" className="at-wide" />
         <div className="split-head">
           <h2>Drone Shepherd</h2>
           <div><p>The drones herd the flock. You shepherd the drones.</p><Link href="/drone-shepherd" className="action primary">SEE THE GAME</Link></div>
@@ -57,7 +57,7 @@ export default async function Home() {
       )}
 
       <section className="home-end bp-host">
-        <Blueprint kind="drone" className="at-right" />
+        <Blueprint kind="drone" notes="end" className="at-right" />
         <div className="split-head">
           <h2><Lines>I'm Bogdan. I build this in Winnipeg.</Lines></h2>
           <div><p>Got an idea or a problem? I reply to everything.</p><Link href="/contact" className="action primary">SEND A NOTE</Link></div>
