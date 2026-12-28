@@ -421,6 +421,7 @@
 .tri-mark { display: block; overflow: visible; flex: none; }
 .tri-frame { fill: none; stroke: var(--accent); stroke-linejoin: miter; }
 .tri-dot, .tri-eye { fill: var(--accent); }
+.tri-lid { fill: #efefea; } .tri-pupil { fill: #131317; }
 .tri-animal > path { fill: #efefea; stroke: var(--tri-bg, #131317); stroke-width: 2.2; }
 .bm .signoff { display: flex; align-items: center; gap: 20px; }
 .bl-tri { position: absolute; inset: 0; margin: auto; height: 100%; fill: none; stroke: var(--accent, #FF5A1F); stroke-width: 8; opacity: .55; }
@@ -476,3 +477,5 @@
   .bm main :is(.me-story, .me-end) { align-items: first baseline; }
 }
 .bm .me-end h2 { font-size: var(--t-h2); line-height: 1.04; letter-spacing: -.035em; }
+/* The corner brackets frame the page below the header, so the turning mark and the totem picker stay clear. */
+@media (min-width: 821px) { .bm .frame { top: 78px; } }

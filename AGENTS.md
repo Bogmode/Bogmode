@@ -18,7 +18,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Body copy is Geologica 300 and short. Leave space empty.
 - One grid: everything starts on the header's left edge, and two-column sections use the shared right column ("One grid" in `app/ops.css`). Don't set your own columns.
 - Zero border-radius, mono labels in caps, crosshair/corner-bracket motifs, faint grid, film grain.
-- The symbol is a triangle with a rotor on each corner and an animal inside. Metal and 3D once, on the About page (`components/Symbol.js`); flat everywhere else (`components/TriMark.js`). Animal pieces live in `components/shards.js`. The triangle turns, the animal stays upright.
+- The symbol is a triangle with a rotor on each corner and an animal inside. Metal and 3D once, on the About page (`components/Symbol.js`); flat everywhere else (`components/TriMark.js`): an eye inside in the header, the visitor's animal in the footer. Animal pieces live in `components/shards.js`. The triangle turns, what's inside stays upright.
 - Type: headings and the wordmark are Geologica 800–900 with `"SHRP" 100`. Mono (JetBrains Mono) is for labels only. Eight sizes, as `--t-*` variables in `app/ops.css`; don't add more.
 - The wordmark is always `<GlitchMark />` (БОГMODE ⇄ GODMODE melt). Never hard-code "БОГMODE" as plain text in UI.
 - Colours come from CSS variables (`--paper --panel --ink --muted --line --accent --accent-ink --glow`). No hard-coded colours in components except inside dark overlays.
